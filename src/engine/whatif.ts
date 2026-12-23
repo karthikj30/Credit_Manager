@@ -1,5 +1,6 @@
-import { FACTORS, forecast, type Facts, type Forecast } from './formulas.ts'
+import { averageUseCurve, FACTORS, forecast, type Facts, type Forecast } from './formulas.ts'
 import { factsOf, startState, type Context } from './planner.ts'
+import { bestSplits, pourLeftover } from './split.ts'
 
 export type ChangeId = 'clear' | 'cards30' | 'cards10' | 'raise' | 'miss' | 'apply' | 'settle'
 export interface Change { id: ChangeId; name: string; good: boolean; /** Money it takes today. */ cost: number }
@@ -58,6 +59,50 @@ export function whatIf(ctx: Context, ids: ChangeId[]): Forecast {
   const order = [...ids].sort((a, b) => +(b === 'raise') - +(a === 'raise'))
   const facts = order.reduce((x, id) => applyTo(x, id, limits, ctx), factsNow(ctx))
   return forecast(ctx.formulas, facts, ctx.anchor)
+}
+
+export interface Payment { id: string; name: string; amount: number; /** Part of it that clears a late bill. */ late: number; /** Share of the limit in use before and after. Cards only. */ from?: number; to?: number }
+export interface Extra { pay: Payment[]; left: number; forecast: Forecast; /** Interest avoided each month. */ interest: number }
+
+/**
+ * Where should a bonus or gift go? Overdue bills first, smallest first so that as many as possible are cleared.
+ * The rest goes over the cards: the knapsack lists every split nobody beats, and the formulas pick one.
+ */
+export function extraMoney(ctx: Context, amount: number): Extra {
+  const { cards, loans } = ctx.profile
+  let left = Math.max(0, Math.floor(amount))
+  const late = new Map<string, number>()
+  for (const a of [...cards, ...loans].filter((x) => x.overdue > 0).sort((a, b) => a.overdue - b.overdue)) {
+    const pay = Math.min(left, a.overdue)
+    if (pay > 0) late.set(a.id, pay)
+    left -= pay
+  }
+  const cleared = [...cards, ...loans].every((a) => a.overdue <= (late.get(a.id) ?? 0))
+  const owed = cards.map((c) => Math.max(0, c.balance - (late.get(c.id) ?? 0)))
+  const limits = cards.map((c) => c.limit)
+  const base = factsNow(ctx)
+  const start = cleared && base.overdue ? applyTo(base, 'clear', limits, ctx) : base
+  const after = (extra: number[]) => {
+    const now = owed.map((b, i) => b - extra[i])
+    return forecast(ctx.formulas, { ...start, cardUse: now.map((b, i) => (limits[i] > 0 ? b / limits[i] : 1)), totalUse: now.reduce((a, b) => a + b, 0) / Math.max(1, limits.reduce((a, b) => a + b, 0)) }, ctx.anchor)
+  }
+  const none = cards.map(() => 0)
+  // Paid today, so next month's spending and interest do not come into it.
+  const today = cards.map((c) => ({ ...c, spend: 0, rate: 0 }))
+  let best = { extra: none, forecast: after(none), interest: 0 }
+  for (const split of bestSplits(today, owed, none, left, averageUseCurve(ctx.formulas))) {
+    const extra = pourLeftover(cards, owed, none, split.extra, left - split.cost)
+    const f = after(extra)
+    const interest = extra.reduce((sum, x, i) => sum + x * cards[i].rate, 0)
+    // Under half a point is noise, so then save interest instead.
+    if (f.mean > best.forecast.mean + 0.5 || (f.mean > best.forecast.mean - 0.5 && interest > best.interest)) best = { extra, forecast: f, interest }
+  }
+  const pay = [
+    ...cards.map((c, i): Payment => ({ id: c.id, name: c.name, late: late.get(c.id) ?? 0, amount: (late.get(c.id) ?? 0) + best.extra[i], from: c.balance / c.limit, to: (owed[i] - best.extra[i]) / c.limit })),
+    ...loans.map((l): Payment => ({ id: l.id, name: l.name, late: late.get(l.id) ?? 0, amount: late.get(l.id) ?? 0 })),
+  ].filter((x) => x.amount > 0)
+  const interest = cards.reduce((sum, c, i) => sum + c.rate * ((late.get(c.id) ?? 0) + best.extra[i]), 0)
+  return { pay, left: left - best.extra.reduce((a, b) => a + b, 0), forecast: best.forecast, interest }
 }
 
 export interface Reason { name: string; /** Points this costs today, on average over the formulas. */ cost: number; why: string }

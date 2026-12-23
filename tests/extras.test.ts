@@ -1,10 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import { drawFormulas } from '../src/engine/formulas'
+import { drawFormulas, forecast } from '../src/engine/formulas'
 import { makePlan } from '../src/engine/plan'
-import { makeContext } from '../src/engine/planner'
+import { factsOf, makeContext, startState } from '../src/engine/planner'
 import { SAMPLES } from '../src/engine/samples'
-import { changesFor, emi, holdingBack, switchLoan, whatIf } from '../src/engine/whatif'
+import { changesFor, emi, extraMoney, holdingBack, switchLoan, whatIf } from '../src/engine/whatif'
 import { ics } from '../src/ics'
+import { BUREAUS, dues, freeReports, isStale } from '../src/reminders'
 import { backup, restore } from '../src/ui/files'
 import { matchLetter, settledLetter } from '../src/ui/words'
 
@@ -60,6 +61,53 @@ it('a higher limit helps, and never less than nothing on top of paying down', ()
   expect(changesFor(makeContext(SAMPLES[1].profile, none, F, today)).map((c) => c.id)).not.toContain('raise')
   expect(whatIf(ctx, ['raise', 'cards30']).mean).toBeGreaterThanOrEqual(whatIf(ctx, ['cards30']).mean - 1e-9)
   expect(whatIf(ctx, ['raise', 'cards30']).mean).toBeCloseTo(whatIf(ctx, ['cards30', 'raise']).mean, 9)
+})
+
+describe('extra money', () => {
+  const ctxOf = (i: number) => makeContext(SAMPLES[i].profile, none, F, today)
+  it('never spends more than there is, or more than is owed', () => {
+    for (let i = 0; i < 3; i++) for (const amount of [0, 499, 7_000, 25_000, 90_000, 5_000_000]) {
+      const p = SAMPLES[i].profile, x = extraMoney(ctxOf(i), amount)
+      expect(x.pay.reduce((a, b) => a + b.amount, 0) + x.left).toBeCloseTo(amount, 6)
+      for (const q of x.pay) expect(q.amount).toBeLessThanOrEqual([...p.cards.map((c) => ({ id: c.id, most: c.balance })), ...p.loans.map((l) => ({ id: l.id, most: l.overdue }))].find((a) => a.id === q.id)!.most)
+      expect(x.forecast.mean).toBeGreaterThanOrEqual(p.score - 1e-6)
+    }
+  })
+  it('clears late bills first', () => {
+    const x = extraMoney(ctxOf(1), 12_200)
+    expect(x.pay.map((p) => [p.name, p.amount, p.late])).toEqual([['ICICI card', 5_400, 5_400], ['Personal loan', 6_800, 6_800]])
+  })
+  it('is as good as trying every split in ₹2,500 steps', () => {
+    const ctx = ctxOf(0), { cards } = ctx.profile, amount = 40_000
+    const limit = cards.reduce((n, c) => n + c.limit, 0)
+    const facts = factsOf(ctx, startState(ctx.profile, ctx.tasks))
+    let best = 0
+    for (let a = 0; a <= amount; a += 2_500) for (let b = 0; a + b <= amount; b += 2_500) {
+      const now = cards.map((c, i) => Math.max(0, c.balance - [a, b, amount - a - b][i]))
+      best = Math.max(best, forecast(F, { ...facts, cardUse: now.map((x, i) => x / cards[i].limit), totalUse: now.reduce((p, q) => p + q, 0) / limit }, ctx.anchor).mean)
+    }
+    expect(extraMoney(ctx, amount).forecast.mean).toBeGreaterThan(best - 1)
+  })
+})
+
+describe('reminders', () => {
+  it('has every minimum and EMI, three days early', () => {
+    const p = SAMPLES[0].profile, plan = makePlan({ profile: p, limits: none, formulas: F, today })
+    const list = dues(p, plan.routes[0].route)
+    expect(list.filter((x) => x.id.startsWith('due-l1'))).toHaveLength(p.months)
+    expect(list.filter((x) => x.id.startsWith('due-l1')).every((x) => x.on.getDate() === 7)).toBe(true)
+    expect(new Set(list.map((x) => x.id)).size).toBe(list.length)
+    expect(ics(list.slice(0, 1))).toContain('TRIGGER:-PT63H')
+  })
+  it('takes the bureaus in turn, three months apart', () => {
+    const list = freeReports(today)
+    expect(list).toHaveLength(BUREAUS.length)
+    expect(list.map((x) => x.on.getMonth())).toEqual([11, 2, 5, 8])
+  })
+  it('knows an old report', () => {
+    expect(isStale('2026-11-22', today)).toBe(false)
+    expect(isStale('2026-11-21', today)).toBe(true)
+  })
 })
 
 describe('moving a loan', () => {

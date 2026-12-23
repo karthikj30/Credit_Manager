@@ -15,7 +15,8 @@ import { toProfile, type Money } from '../report/profile'
 import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
 import { ics } from '../ics'
-import { Footer, HoldingBack, WhatIf } from './Extras'
+import { dues } from '../reminders'
+import { ExtraMoney, Footer, HoldingBack, WhatIf } from './Extras'
 import { save } from './files'
 import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter } from './words'
 
@@ -69,6 +70,7 @@ export function App() {
               <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} />
               <CheckIn store={store} current={current} />
               <WhatIf plan={plan} />
+              <ExtraMoney plan={plan} />
               <RealData p={saved.profile} />
               <Compare store={store} />
               <Method />
@@ -193,7 +195,7 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
           )
         })}
       </ol>
-      {current.steps.length > 0 && <p><button type="button" className="text" onClick={() => save('raasta-plan.ics', ics(current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title }))), 'text/calendar')}>Add all {current.steps.length} steps to my calendar</button></p>}
+      <p><button type="button" className="text" onClick={() => save('raasta-plan.ics', ics([...current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title })), ...dues(p, current.route)]), 'text/calendar')}>Add every step and due date to my calendar</button></p>
       {(p.cards.length > 0 || p.loans.length > 0) && <p className="soft">Also set autopay so these are never late: {[
         ...p.cards.map((c, i) => month.minimums[i] >= 1 ? `${c.name} minimum ${rupees(month.minimums[i])} (day ${c.dueDay})` : ''),
         ...p.loans.map((l) => (l.monthsLeft > at ? `${l.name} ${rupees(l.emi)} (day ${l.dueDay})` : '')),

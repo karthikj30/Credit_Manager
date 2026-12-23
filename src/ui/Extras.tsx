@@ -1,9 +1,9 @@
 import { useRef, useState } from 'react'
 import type { Plan } from '../engine/plan'
-import { changesFor, holdingBack, switchLoan, whatIf, type ChangeId } from '../engine/whatif'
+import { changesFor, extraMoney, holdingBack, switchLoan, whatIf, type ChangeId } from '../engine/whatif'
 import { Num } from './Details'
 import { backup, restore, save } from './files'
-import { rupees } from './format'
+import { percent, rupees } from './format'
 import { matchLetter } from './words'
 
 const signed = (n: number) => (Math.round(n) ? `${n > 0 ? '+' : '−'}${Math.abs(Math.round(n))}` : '0')
@@ -54,6 +54,27 @@ export function WhatIf({ plan }: { plan: Plan }) {
         ? <><b>{now} to about {Math.round(total.mean)}</b> {picked.length > 1 ? 'with all of these. ' : ''}8 in 10 of our formulas say between {Math.round(total.low)} and {Math.round(total.high)}.</>
         : <><b>{now}</b> is your score now.</>}</p>
       <p className="soft">Estimates from {ctx.formulas.size} possible formulas, not a bureau’s own. Together, changes do not simply add up.{all.some((c) => c.id === 'clear') && ' Clearing late bills starts small and keeps helping as the late mark gets older.'}</p>
+    </section>
+  )
+}
+
+export function ExtraMoney({ plan }: { plan: Plan }) {
+  const [amount, setAmount] = useState(25_000)
+  const { ctx } = plan
+  const { cards, loans, score } = ctx.profile
+  if (!cards.some((c) => c.balance > 0) && !loans.some((l) => l.overdue > 0)) return null
+  const x = extraMoney(ctx, amount)
+  const up = Math.round(x.forecast.mean - score)
+  return (
+    <section>
+      <h2>Got extra money?</h2>
+      <p>A bonus, a gift or a tax refund that is not in your plan. Raasta clears late bills first, then splits the rest for the most points.</p>
+      <div className="fields four"><Num id="extra-money" label="Extra money" unit="₹" step={1_000} value={amount} onChange={setAmount} /></div>
+      {x.pay.length > 0 && <table><thead><tr><th scope="col">Pay</th><th scope="col">Amount</th><th scope="col">Limit in use</th></tr></thead>
+        <tbody>{x.pay.map((p) => <tr key={p.id}><th scope="row">{p.name}</th><td>{rupees(p.amount)}{p.late > 0 && p.late < p.amount ? ` (${rupees(p.late)} is late)` : p.late > 0 ? ' (late)' : ''}</td><td>{p.from === undefined ? '' : `${percent(p.from)} to ${percent(p.to!)}`}</td></tr>)}</tbody></table>}
+      <p className="result ifs-total" role="status">{x.pay.length === 0 ? 'Type an amount to see where it should go.'
+        : <><b>{up > 0 ? `About ${up} more ${up === 1 ? 'point' : 'points'}` : 'Little change in score yet'}</b>{x.interest >= 1 && ` and about ${rupees(x.interest)} less interest a month`}.{x.left > 0 && ` ${rupees(x.left)} is left for you to keep.`}</>}</p>
+      <p className="soft">An estimate. Keep some money aside for emergencies first.</p>
     </section>
   )
 }

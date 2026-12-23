@@ -4,6 +4,8 @@ import { calendar, clock, DESKS, letter, OMBUDSMAN, TOTAL_DAYS, LENDER_DAYS, typ
 import { NeedsPassword, NoText } from '../report/pdf'
 import type { Money } from '../report/profile'
 import { isCard, isLate, type Account, type Report } from '../report/types'
+import { ics } from '../ics'
+import { freeReports, isStale } from '../reminders'
 import { save } from './files'
 import { rupees } from './format'
 import { DEMOS, demoBytes, LATER, readReport } from './readReport'
@@ -64,6 +66,7 @@ function Upload({ store }: { store: Reports }) {
   const input = useRef<HTMLInputElement>(null)
   const [busy, setBusy] = useState(false)
   const [over, setOver] = useState(false)
+  const old = store.reports.filter((r) => isStale(r.date))
   const [notes, setNotes] = useState<string[]>([])
   const [locked, setLocked] = useState<{ name: string; data: Uint8Array; wrong: boolean }[]>([])
   const [password, setPassword] = useState('')
@@ -112,6 +115,8 @@ function Upload({ store }: { store: Reports }) {
       {reports.length === 0
         ? <p>No report yet? Each bureau gives you one free full report a year: {FREE.map(([n, u], i) => <span key={n}>{i > 0 && ', '}<a href={u}>{n}</a></span>)}.</p>
         : <ul className="loaded">{reports.map((r) => <li key={r.id}><b>{r.bureau}</b><span>{r.score ? `Score ${r.score}` : 'Score not found'}</span><span>{showDate(r.date)}</span><span>{r.accounts.length} accounts</span><button type="button" className="text" onClick={() => store.remove(r.id)}>Remove</button></li>)}</ul>}
+      {!store.demo && old.length > 0 && <p className="note">Your {old.map((r) => r.bureau).join(' and ')} {old.length === 1 ? 'report is' : 'reports are'} more than a month old, so balances have probably changed. Open a newer one, or correct the amounts in your plan.</p>}
+      <p><button type="button" className="text" onClick={() => save('raasta-free-reports.ics', ics(freeReports(new Date())), 'text/calendar')}>Remind me every 3 months, a different bureau each time</button></p>
       {store.demo && <p className="soft">These are demo reports about a made-up person. Download them to try the upload yourself: {DEMOS.map((d, i) => <span key={d.name}>{i > 0 && ', '}<a href={d.url} download={d.name}>{d.name}</a></span>)}. Opening your own report clears them.</p>}
       {store.demo && store.claims.some((c) => c.status === 'open') && !store.news && <button type="button" disabled={busy} onClick={() => { store.backdate(); void read([{ name: LATER.name, data: demoBytes(LATER.url) }], undefined, true) }}>Skip ahead a month: open the next demo report</button>}
       {reports.length > 0 && <p><button type="button" className="text" onClick={store.clear}>Delete everything on this page</button></p>}

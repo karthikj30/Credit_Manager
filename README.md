@@ -59,6 +59,20 @@ flowchart LR
 
 The training data is in [`data/`](data/README.md): 51,336 real Indian borrowers and their scores, from a [public Kaggle dataset](https://www.kaggle.com/datasets/saurabhbadole/leading-indian-bank-and-cibil-real-world-dataset). That page explains the columns used, the licence, and what could not be checked. Running the two training scripts on it gives exactly the tables in the app.
 
+## Also in the app
+
+| Tool | What it does |
+|---|---|
+| What is holding your score back | Five reasons, in points, averaged over 300 possible formulas |
+| What if? | Combines changes, such as paying cards down or missing a payment, and shows a range |
+| Got extra money? | Splits a bonus over overdue bills and cards for the most points |
+| Is it worth moving your loan? | Savings after fees, and a letter asking your own lender to match the rate |
+| Before you pay | Checklist and letter to turn a Settled loan into Closed |
+| Calendar | Every plan step, card minimum and EMI, and a free report from a different bureau every 3 months |
+| Backup | Saves everything to one file and opens it again |
+
+There is no AI chat, on purpose. It would send financial details to another company, and Raasta's promise is that nothing leaves the browser.
+
 ## Does it work?
 
 ### Finding mistakes
