@@ -50,9 +50,9 @@ def cibil(later=False):
     now, sent, month = ("21-12-2026", "16-12-2026", (2026, 12)) if later else ("20-11-2026", "16-11-2026", (2026, 11))
     p.row((36, NOTE), size=7)
     p.row((36, "CIBIL CONSUMER CREDIT INFORMATION REPORT"), size=13, bold=True, gap=20)
-    p.row((36, "CONSUMER: DEMO PERSON"), (400, f"DATE: {now}"))
+    p.row((36, "CONSUMER: KARTHIK DEMO"), (400, f"DATE: {now}"))
     p.row((36, "MEMBER REFERENCE NUMBER: DEMO"), (400, "CONTROL NUMBER: 004,391,526" if later else "CONTROL NUMBER: 004,217,889"))
-    p.row((36, "NAME: DEMO PERSON"), (210, "DATE OF BIRTH: 14-08-1986"), gap=20)
+    p.row((36, "NAME: KARTHIK DEMO"), (210, "DATE OF BIRTH: 14-08-1986"), gap=20)
     p.row((36, "CIBIL TRANSUNION SCORE"), bold=True, gap=26)
     p.row((36, "674" if later else "642"), size=24, bold=True, gap=20)
     p.row((36, "The score runs from 300 to 900."), gap=22)
@@ -91,7 +91,7 @@ def cibil(later=False):
     p.row((36, "MEMBER"), (210, "ENQUIRY DATE"), (330, "ENQUIRY PURPOSE"), (460, "ENQUIRY AMOUNT"), bold=True)
     for e in [("QUICKRUPEE FINANCE", "20-08-2026", "PERSONAL LOAN", "15,000"), ("NILGIRI BANK", "11-10-2026", "PERSONAL LOAN", "2,00,000"), ("COROMANDEL BANK", "02-11-2026", "CREDIT CARD", "50,000")]:
         p.row(*zip((36, 210, 330, 460), e))
-    p.row((36, "END OF REPORT ON DEMO PERSON"))
+    p.row((36, "END OF REPORT ON KARTHIK DEMO"))
     p.c.save()
 
 
@@ -99,7 +99,7 @@ def experian():
     p = Page("experian-demo.pdf", "Demo credit report, Experian layout")
     p.row((36, NOTE), size=7)
     p.row((36, "Experian Credit Information Report"), size=13, bold=True, gap=20)
-    p.row((36, "Name"), (150, "Demo Person"), (330, "ERN"), (400, "2611180044217"))
+    p.row((36, "Name"), (150, "Karthik Demo"), (330, "ERN"), (400, "2611180044217"))
     p.row((36, "Report Date"), (150, "18-11-2026"), (330, "Date of Birth"), (400, "14-08-1996"), gap=20)
     p.row((36, "Experian Credit Score"), bold=True, gap=26)
     p.row((36, "671"), size=24, bold=True, gap=20)

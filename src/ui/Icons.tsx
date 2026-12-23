@@ -4,6 +4,8 @@ const PATHS = {
   ahead: 'M4 19h16M5 15l5-5 4 3 6-7M15 6h5v5',
   banks: 'M4 10l8-5 8 5zM6 10v7M10 10v7M14 10v7M18 10v7M4 20h16',
   lock: 'M6 11h12v9H6zM9 11V8a3 3 0 0 1 6 0v3',
+  pdf: 'M12 4v10M8 10.5l4 4 4-4M5 19h14',
+  calendar: 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4',
   check: 'M5 12.5l4.5 4.5L19 7.5',
   clash: 'M7 7l10 10M17 7L7 17',
 } as const

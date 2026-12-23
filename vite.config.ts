@@ -1,4 +1,4 @@
-import { defineConfig, type Plugin } from 'vite'
+import { defineConfig, type Plugin, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 
 /**
@@ -37,10 +37,16 @@ function singleFile(): Plugin {
   }
 }
 
+/** Runs api/rates.js during `npm run dev` and `npm run preview`, the way Vercel does on the live site. */
+const rates = (): Plugin => {
+  const serve = (server: Pick<ViteDevServer, 'middlewares'>) => { server.middlewares.use('/api/rates', async (req, res) => { await (await import('./api/rates.js')).default(req, res) }) }
+  return { name: 'rates', configureServer: serve, configurePreviewServer: serve }
+}
+
 /** `vite build` makes the website. `vite build --mode single` makes one file that opens with a double-click. */
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), lock(), ...(mode === 'single' ? [singleFile()] : [])],
+  plugins: [react(), lock(), rates(), ...(mode === 'single' ? [singleFile()] : [])],
   build: mode === 'single'
     ? { outDir: 'dist-single', rolldownOptions: { output: { codeSplitting: false } } }
     : { chunkSizeWarningLimit: 2500 },

@@ -1,19 +1,24 @@
 import { useMemo, useState, type CSSProperties } from 'react'
-import { BANKS, CHECKED, enough, isOld, ladder, offers, rateAt, VAGUE, type Kind, type Loan, type Offer } from '../engine/banks'
+import { BANKS, CHECKED, enough, isOld, ladder, offers, rateAt, rowsFor, UNREAD, VAGUE, type Kind, type Loan, type Offer } from '../engine/banks'
 import { emi } from '../engine/whatif'
 import { useCursor, useWidth } from './Charts'
 import { Chip, type Tone } from './CreditCard'
+import type { Formulas } from '../engine/formulas'
 import { Num } from './Details'
+import { useRates } from './live'
+import { When, type Later } from './When'
 import { date, rupees, shortDate } from './format'
 
 const KINDS: { id: Kind; name: string; amount: number; years: number }[] = [
   { id: 'home', name: 'Home loan', amount: 3_500_000, years: 20 }, { id: 'car', name: 'Car loan', amount: 800_000, years: 5 }, { id: 'personal', name: 'Personal loan', amount: 300_000, years: 3 },
 ]
-const TONE: Record<string, Tone> = { union: 'royal', pnb: 'gold', uco: 'ice', icici: 'midnight' }
+const TONE: Record<string, Tone> = { union: 'royal', pnb: 'gold', uco: 'ice', icici: 'midnight', psb: 'violet', iob: 'slate', sbi: 'sky' }
 const pc = (r: number) => `${r.toFixed(2)}%`
 const LOW = 500, TOP = 900
+const SAVED_ON = date(new Date(`${CHECKED}T00:00`))
 
-export function BanksPage({ score: known, from, seen, when, aim }: { score: number; from: string; seen: { bureau: string; score: number }[]; when: (score: number) => Date | null; aim: (score: number) => void }) {
+export function BanksPage({ score: known, from, seen, when, aim, later, formulas, rent }: { later: Later[] | null; formulas: Formulas; rent: number; score: number; from: string; seen: { bureau: string; score: number }[]; when: (score: number) => Date | null; aim: (score: number) => void }) {
+  const rates = useRates()
   const [score, setScore] = useState(Math.min(TOP, Math.max(300, known || 700)))
   const [kind, setKind] = useState<Kind>('home')
   const [amount, setAmount] = useState(KINDS[0].amount)
@@ -34,7 +39,7 @@ export function BanksPage({ score: known, from, seen, when, aim }: { score: numb
   const near = next[0] && next[0].from - score <= 30 ? next[0] : null
   const spread = priced.length > 1 ? priced.at(-1)!.emi - priced[0].emi : 0
   const today = new Date()
-  const old = isOld(today) || BANKS.some((b) => isOld(today, b.rates[kind]?.until))
+  const old = BANKS.some((b) => b.rates[kind] && isOld(today, b.rates[kind].until, b.rates[kind].live))
   const pick = (k: (typeof KINDS)[number]) => { setKind(k.id); setAmount(k.amount); setYears(k.years) }
 
   return (
@@ -54,7 +59,9 @@ export function BanksPage({ score: known, from, seen, when, aim }: { score: numb
       </section>
       <div className="wrap columns">
         <div>
-          {old && <p className="warn">Some of these rates may have changed. They were copied on {date(new Date(`${CHECKED}T00:00`))}, so check the bank’s page first.</p>}
+          <p className={`feed ${rates.status}`} role="status"><i />{rates.status === 'asking' ? 'Reading today’s rates from the banks’ own pages…' : rates.status === 'live' ? <span><b>Live.</b> Read from {rates.banks} of {BANKS.length} banks’ own pages on {shortDate(rates.read!)} at {rates.read!.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}.{rates.banks < BANKS.length && ` The others show our copy from ${SAVED_ON}.`}</span> : <span><b>Saved copy.</b> The banks’ pages could not be read just now, so these are from {SAVED_ON}.</span>}</p>
+          {old && <p className="warn">An offer below has passed its end date, or our copy is over 45 days old. Check the bank’s page first.</p>}
+          <When key={`${kind}-${rent}`} score={known} later={ok ? later : null} formulas={formulas} loan={loan} rent={kind === 'home' ? rent : 0} what={what} />
           <section>
             <h2>What a better score is worth</h2>
             <RateChart loan={loan} score={score} />
@@ -67,14 +74,20 @@ export function BanksPage({ score: known, from, seen, when, aim }: { score: numb
             {next.some((r) => when(r.from)) && <p className="soft">“Likely by” comes from your payment plan.</p>}
           </section>
           <section>
+            <h2>One score, every bank</h2>
+            <p>The same {score} at each bank. The bar is the rate; shorter is cheaper.</p>
+            <Compare list={list} />
+          </section>
+          <section>
             <h2>Every published rate</h2>
             <p>Your group is marked at each bank. The cut-offs differ, so one score can be good at one bank and average at the next.</p>
             <ul className="bank-list">{list.map((o) => <Bands key={o.bank.id} o={o} loan={loan} score={score} />)}</ul>
           </section>
           <section>
-            <h2>Banks that do not say</h2>
-            <p>These publish a range for home loans, not one rate for one score. Ask them for yours in writing.</p>
+            <h2>Lenders that give only a range</h2>
+            <p>These do not say which home loan rate goes with which score. Ask them for yours in writing. Read on {SAVED_ON}.</p>
             <ul className="vague">{VAGUE.map((v) => <li key={v.name}><b>{v.name}</b><span>{v.says}</span><a href={v.url}>Bank’s page</a></li>)}</ul>
+            <p className="soft">We also looked for {UNREAD.join(', ')}. Their pages would not open for us, so we do not guess.</p>
           </section>
           <section>
             <h2>Why your score changes from bank to bank</h2>
@@ -93,7 +106,7 @@ export function BanksPage({ score: known, from, seen, when, aim }: { score: numb
             <Num id="bank-years" label="Years" value={years} onChange={setYears} max={40} />
           </div>
           <label className="mine"><input type="checkbox" checked={salaried} onChange={(e) => setSalaried(e.target.checked)} />I get a monthly salary</label>
-          <p className="soft">Rates copied from each bank’s own page on {date(new Date(`${CHECKED}T00:00`))}. They are not offers. CreditManager is not paid by any bank.</p>
+          <p className="soft">Published rates, not offers. A bank also checks your income and past payments. CreditManager is not paid by any bank.</p>
         </form>
       </div>
     </main>
@@ -120,17 +133,23 @@ function Deck({ list, ok }: { list: Offer[]; ok: boolean }) {
 
 function Bands({ o, loan, score }: { o: Offer; loan: Loan; score: number }) {
   const r = o.bank.rates[loan.kind]!
-  const rows = r.bands.filter((b) => (b.over ?? 0) < loan.amount).map((b) => ({ min: b.min, rate: b[loan.salaried ? 'salaried' : 'other'] }))
+  const rows = rowsFor(o.bank, loan).map((b) => ({ min: b.min, rate: b[loan.salaried ? 'salaried' : 'other'] }))
   const at = rows.findLastIndex((b) => b.min <= score)
   const none = r.none?.[loan.salaried ? 0 : 1]
   return (
     <li>
       <div className="row"><h3>{o.bank.name}</h3><a href={o.bank.url}>Bank’s page</a></div>
       <ol>{rows.map((b, i) => <li key={b.min} className={i === at ? 'here' : ''} aria-current={i === at || undefined}><span>{b.min === 300 ? `Below ${rows[1].min}` : i === rows.length - 1 ? `${b.min}+` : `${b.min}–${rows[i + 1].min - 1}`}</span><b>{Number.isNaN(b.rate) ? 'Not given' : pc(b.rate)}</b></li>)}
-        {none !== undefined && <li className="none"><span>No history yet</span><b>{pc(none)}</b></li>}</ol>
-      <p className="soft">{o.bank.from && `From ${date(new Date(`${o.bank.from}T00:00`))}. `}{r.until && `Until ${date(new Date(`${r.until}T00:00`))}. `}{r.note}</p>
+        {none !== undefined && !Number.isNaN(none) && <li className="none"><span>No history yet</span><b>{pc(none)}</b></li>}</ol>
+      <p className="soft">{r.live ? 'Read live. ' : `Copied on ${SAVED_ON}. `}{o.bank.from && `From ${date(new Date(`${o.bank.from}T00:00`))}. `}{r.until && `Until ${date(new Date(`${r.until}T00:00`))}. `}{r.note}</p>
     </li>
   )
+}
+
+/** Every bank's rate at one score. The scale starts at zero, so bar lengths can be compared. */
+function Compare({ list }: { list: Offer[] }) {
+  const max = Math.max(...list.map((o) => o.rate ?? 0), 1)
+  return <div className="bars rate-bars">{list.map((o, i) => <div key={o.bank.id} className={i === 0 && o.rate !== null ? 'main' : ''}><span>{o.bank.name}</span><span className="bar"><i style={{ width: `${((o.rate ?? 0) / max) * 100}%` }} /></span><b>{o.rate === null ? 'none' : pc(o.rate)}</b></div>)}</div>
 }
 
 const STEP = 5, FROM = 600

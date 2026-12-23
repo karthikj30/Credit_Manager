@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { drawFormulas, learn, predict } from '../src/engine/formulas'
 import { findRoutes, makeContext } from '../src/engine/planner'
-import { SAMPLES } from '../src/engine/samples'
+import { SAMPLES } from './people'
 
 const today = new Date(2026, 11, 23)
 const start = drawFormulas()

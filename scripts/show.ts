@@ -1,7 +1,7 @@
 /** Prints the plan for each sample person: node --experimental-strip-types scripts/show.ts */
 import { drawFormulas, chanceOf } from '../src/engine/formulas.ts'
 import { findRoutes, makeContext } from '../src/engine/planner.ts'
-import { SAMPLES } from '../src/engine/samples.ts'
+import { SAMPLES } from '../tests/people.ts'
 import { cashCurve, schedule } from '../src/engine/schedule.ts'
 import { RULES, runRule } from '../src/engine/strategies.ts'
 

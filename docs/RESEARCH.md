@@ -368,6 +368,8 @@ Checked again on 23 December 2026. "Not found" means it did not turn up in these
 | Ageing a credit file, then reading what real borrowers with that file score, with a checked range | **Not found** | The simulators read here do not say they use real borrowers' data |
 | Best dates to apply for several loans or cards | **Not found** | Guides only give general advice, such as spacing applications out |
 | Comparing two bureaus' reports to prove a mistake | **Not found as a tool** | Guides tell people to [compare them by hand](https://letsinvest.in/credit-score/compare) |
+| Testing a payment plan against surprise bills | **Not found** | Planners read here assume that every month goes as expected |
+| Joining a score forecast to banks' rates: apply now, wait or move | **Not found** | Loan sites compare today's rates only |
 | Counting the ₹100 a day owed | **Not found as a tool** | [Guides explain the rule](https://letsinvest.in/credit-score/fix-credit-report) |
 | Reading a report without uploading it | **Not found** | [CCAOI](https://ccaoi.org/credit-crm-software) describes itself as cloud-based |
 | Plan towards a target score | Partly | OneScore has a [Score Planner](https://fintechbloom.com/how-to-check-boost-and-use-your-credit-score-for-loans-with-onescore-2/). Dated rupee amounts based on spare cash were not found |
@@ -379,19 +381,37 @@ Checked again on 23 December 2026. "Not found" means it did not turn up in these
 
 **The algorithms are not new.** The Hungarian algorithm, dynamic programming, knapsack, beam search and gradient boosted trees are all well known. What is original is how they are combined for this problem.
 
+### Two ideas added after a last search
+
+Searched on 23 December 2026: GitHub, the web and recent papers. Neither idea was found in an Indian app.
+
+| Idea | What papers add | What the app does |
+|---|---|---|
+| **Shock test** | [Durable recourse](https://arxiv.org/abs/2509.22102), 2025: advice should still hold later. [Paycheck optimisation](https://arxiv.org/abs/2403.06011), 2024: how to split income over bills and debts. [Beyond robust recourse](https://arxiv.org/abs/2611.32543), 2026: advice should hold across several models. All **[Abstract]** | Runs the plan through 1,000 futures and finds the smallest cushion that keeps every bill paid in 90 of 100 |
+| **Apply now, or wait?** | The same idea of several plausible models, here 300 score formulas | Joins the forecast to banks' published rates and compares borrowing now, waiting, and moving the loan later |
+
+[RecourseBench](https://arxiv.org/abs/2606.16113), 2026 **[Abstract]**, compares recourse methods on shared tests. It is a good place to look for the next idea.
+
+**Public GitHub projects.** Search found 57 for "credit score improvement", 98 for "credit score simulator" and 169 for "debt payoff planner". From their descriptions, most are simulators, trackers or lenders' risk models. None described a shock test or an apply-now-or-wait answer. Descriptions can leave things out.
+
+**Weakness of both.** The surprises are assumptions, and the loan answer assumes that today's rates stay the same.
+
 ### Bank rates used in "Compare banks"
 
-Copied on 23 December 2026 from the banks' own pages.
+Read from the banks' own pages. The first seven are read again automatically.
 
 | Bank | What it publishes |
 |---|---|
-| [Union Bank of India](https://www.unionbankofindia.bank.in/pdf/retail_roi.pdf) | A rate for each score group, from 5 December 2026 |
+| [Union Bank of India](https://www.unionbankofindia.bank.in/pdf/retail_roi.pdf) | A rate for each score group |
 | [Punjab National Bank](https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html) | A rate for each score group. Home rates are a festival offer until 31 December 2026 |
-| [UCO Bank](https://www.uco.bank.in/en/web/guest/repo) | A rate for each score group, from 5 December 2026 |
+| [UCO Bank](https://www.uco.bank.in/en/web/guest/repo) | A rate for each score group |
+| [Punjab & Sind Bank](https://punjabandsind.bank.in/content/prlr) | A rate for each score group |
+| [Indian Overseas Bank](https://www.iob.bank.in/en/lending-interest-rates) | A rate for each score group, from 680 up for home loans |
 | [ICICI Bank](https://www.icicibank.com/personal-banking/loans/home-loan/interest-rates) | Home loan rates from 750 up, until 31 December 2026. Only a range below that |
-| Axis Bank, Canara Bank, Bank of Baroda, LIC Housing Finance | Ranges or averages, not one rate for one score |
-| State Bank of India | "8.00% onwards", with no table by score |
-| HDFC Bank, Bank of India, Indian Bank, Indian Overseas Bank, Kotak Mahindra Bank | No table by score could be read |
+| [State Bank of India](https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans) | A rate for each score group for car loans. Home loans: only a range, 8.00% to 9.30% |
+| HDFC, Axis, Canara, Bank of Baroda, LIC Housing Finance, Central Bank of India, IDBI, Kotak Mahindra, Tamilnad Mercantile, Tata Capital | A range, a starting rate or an average |
+| Telangana Grameena Bank | A table by score, but regional and from August, so it is not ranked |
+| Bank of India, Bank of Maharashtra, Indian Bank, Federal, Yes, Karnataka, Karur Vysya, City Union, South Indian, CSB, J&K | Page would not open, so nothing is claimed |
 
 Loan comparison sites are common in India, so comparing banks is not claimed as new.
 

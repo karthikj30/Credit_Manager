@@ -39,6 +39,11 @@ export function Outlook({ plan, current, formulas, likely, onBanks }: { plan: Pl
         </div>
         <p className="soft">The share of {formulas.size} possible score formulas that put you at {p.target} or more by each date.</p>
       </section>
+      <section>
+        <h2>Where could my score land?</h2>
+        <p>Each column counts how many of the {formulas.size} formulas end there on {shortDate(dates.at(-1)!)}. {p.score < p.target && 'Blue ones reach your target.'}</p>
+        <Spread each={months.at(-1)!.forecast.each} belief={formulas.belief} target={p.target} now={p.score} />
+      </section>
       {start > 0 && <section>
         <h2>How fast will my card debt fall?</h2>
         <p>{owed.at(-1)! < 1 ? 'To nothing' : `To ${rupees(owed.at(-1)!)}`} by {shortDate(dates.at(-1)!)}, from {rupees(start)} today. {full ? 'Paying only minimums while you keep spending would fill a card to its limit.' : <>Paying only minimums would leave {rupees(lazy.at(-1)!)}{saved >= 100 && ` and cost ${rupees(saved)} more in interest`}.</>}</p>
@@ -53,6 +58,33 @@ export function Outlook({ plan, current, formulas, likely, onBanks }: { plan: Pl
         <p><button type="button" onClick={onBanks}>Compare banks</button></p>
       </section>}
     </>
+  )
+}
+
+const WIDE = 10
+/** How the formulas spread out, in steps of 10 points. */
+function Spread({ each, belief, target, now }: { each: Float64Array; belief: Float64Array; target: number; now: number }) {
+  const [ref, w] = useWidth()
+  const lo = Math.floor(Math.min(...each, now) / WIDE) * WIDE, hi = Math.floor(Math.max(...each) / WIDE) * WIDE + WIDE
+  const bins = Array.from({ length: (hi - lo) / WIDE }, (_, i) => ({ from: lo + i * WIDE, share: 0 }))
+  each.forEach((s, i) => { bins[Math.floor((s - lo) / WIDE)].share += belief[i] })
+  const top = 30, h = 170, left = 8, right = 8, max = Math.max(...bins.map((b) => b.share))
+  const wide = (w - left - right) / bins.length
+  const x = (s: number) => left + ((s - lo) / WIDE) * wide
+  const { at, handlers } = useCursor(bins.length, (i) => x(bins[i].from) + wide / 2)
+  const every = Math.max(1, Math.ceil(44 / wide)) * WIDE
+  return (
+    <div className="month-chart" ref={ref}>
+      {w > 0 && (
+        <svg width={w} height={top + h + 24} role="img" aria-label={`Possible scores: ${bins.filter((b) => b.share > 0).map((b) => `${b.from} to ${b.from + WIDE - 1}: ${round(b.share)}`).join(', ')}`} {...handlers}>
+          {bins.map((b, i) => b.share > 0 && <rect key={b.from} x={x(b.from) + 1} width={Math.max(1, wide - 2)} y={top + h - (b.share / max) * h} height={(b.share / max) * h} rx={Math.min(4, wide / 4)} className={`bin${b.from >= target ? ' yes' : ''}${at !== null && at !== i ? ' dim' : ''}`} style={{ animationDelay: `${i * 22}ms` }} />)}
+          <line x1={left} x2={w - right} y1={top + h} y2={top + h} className="axis" />
+          {bins.filter((b) => b.from % every === 0).map((b) => <text key={b.from} x={x(b.from)} y={top + h + 17} textAnchor={x(b.from) < 20 ? 'start' : 'middle'} className="tick">{b.from}</text>)}
+          {target > lo && target < hi && <><line x1={x(target)} x2={x(target)} y1={top - 12} y2={top + h} className="target" /><text x={x(target) + 6} y={top - 6} className="label">Target {target}</text></>}
+        </svg>
+      )}
+      {at !== null && <div className="tip" style={{ left: Math.min(Math.max(x(bins[at].from) + wide / 2, 90), w - 90), top: -8 }}><b>{bins[at].share > 0 ? round(bins[at].share) : 'none'}</b><span>of formulas say {bins[at].from} to {bins[at].from + WIDE - 1}</span></div>}
+    </div>
   )
 }
 

@@ -4,7 +4,7 @@
 
 Open the PDF report from CIBIL, Experian, Equifax or CRIF High Mark. CreditManager checks it against the rules lenders must follow, compares bureaus with each other, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late. For what you really owe, it plans which bill to pay, how much and on which day, using only money you can spare.
 
-The report is read inside your browser. The published page is locked so that it cannot send data anywhere.
+The report is read inside your browser. The published page is locked so that it cannot send data anywhere. The one request it makes is for the banks' public rates, and that carries nothing about you.
 
 **Live app:** https://creditmanager.vercel.app
 
@@ -46,6 +46,18 @@ Each step says what to pay, on which day, and when the bureau will see it.
 
 ![Bars showing the chance of reaching 750 growing to 76% by July, card debt falling to zero, and a home loan rate going from 9.60% to 8.00%](docs/images/predictions.png)
 
+**Calendar** puts every bill, step and bureau snapshot on one page, with the bank balance for the day you press.
+
+![January 2027 as a calendar with coloured dots for money in, bills, plan steps and bureau snapshots](docs/images/calendar.png)
+
+**Shock test** asks what happens if life goes wrong. It lives through 1,000 made-up futures with surprise bills and finds how much to keep aside.
+
+![62 of 100 futures pay every bill. Keeping ₹31,000 aside raises that to 90 in 100](docs/images/shock-test.png)
+
+**Download as a PDF** gives the whole plan on paper: chart, steps to tick, due dates and bank rates. It is made in the browser.
+
+![Three printed pages of the sample plan](docs/images/pdf.png)
+
 ### 3. See ahead
 
 What real people with the same file score, how that changes month by month, and when to apply.
@@ -56,13 +68,17 @@ What real people with the same file score, how that changes month by month, and 
 
 The same score gets a different rate at each bank. Slide the score and the bank cards change places. The chart shows where a better score saves money, and where it stops mattering.
 
-![At 668 the cheapest published home loan is 9.60%. Four bank cards are stacked from cheapest to dearest, above a chart of rate by score](docs/images/banks.png)
+![At 668 the cheapest published home loan is 9.60%. Six bank cards are stacked from cheapest to dearest, above a chart of rate by score](docs/images/banks.png)
 
-Rates were copied by hand from each bank's own page on 23 December 2026. They are not live and not offers. The app warns when they get old.
+**Rates are live.** A small function reads the tables from seven banks' own pages and shares one copy for up to 6 hours. If a page cannot be read, or its numbers make no sense, the app uses the copy saved on 23 December 2026 and says so. These are published rates, not offers.
+
+**Apply now, or wait?** joins the score forecast to the banks' tables. It compares borrowing today, waiting, and borrowing today then moving the loan, and counts what waiting costs in rent.
+
+![Borrow now, then move to a lower rate around 5 July, with bars comparing waiting and moving for each month](docs/images/apply-or-wait.png)
 
 ### On a phone, and in the dark
 
-![Three phone screens: two bureau reports as cards, the score dial, and four banks as a stack of cards](docs/images/phone.png)
+![Three phone screens: two bureau reports as cards, the score dial, and six banks as a stack of cards](docs/images/phone.png)
 
 ![Two opened reports, shown as cards in a wallet, in dark mode](docs/images/dark.png)
 
@@ -92,6 +108,10 @@ flowchart LR
   L --> M[Best dates to apply]
   F --> J[Payment plan from<br/>your real balances]
   J --> K[Enter your new score<br/>and the plan adjusts]
+  J --> N[Shock test: 1,000 futures,<br/>smallest safe cushion]
+  O[Banks' own rate pages] --> P[Rate reader<br/>one small function]
+  P --> Q[Apply now, wait,<br/>or move later?]
+  J --> Q
 ```
 
 | Step | Idea | Code |
@@ -108,9 +128,13 @@ flowchart LR
 | Age a file and read real scores | Exact ageing rules, then a table learned from 44,990 people | `src/engine/future.ts` |
 | Pick dates to apply | Dynamic programming over a 12-bit history, with a binary search on the answer | `src/engine/future.ts` |
 | Cheapest bank at every score | Sweep line over the banks' score cut-offs, and binary search in one bank's table | `src/engine/banks.ts` |
+| Survive bad months | Monte Carlo over 1,000 futures that all cushions share, then binary search for the smallest safe one | `src/engine/shock.ts` |
+| Apply now, wait or move | Expected cost over 300 formulas, with binary search on the rate ladder | `src/engine/when.ts` |
+| Live bank rates | One reader per bank, and a check that scores rise and rates do not | `api/rates.js` |
+| Plan as a PDF | A small PDF writer, no library | `src/pdf/writer.ts` |
 | Learn from real scores | Bayesian update over 300 possible formulas | `src/engine/formulas.ts` |
 
-These are well-known algorithms, each chosen for a reason. The date picker, the card split, the account matching and the bank comparison are tested against trying every possibility on small cases. The planner's beam search is approximate, so a test checks that it stays within 2 points of the best path.
+These are well-known algorithms, each chosen for a reason. The date picker, the card split, the account matching, the cushion search and the bank comparison are tested against trying every possibility on small cases. The planner's beam search is approximate, so a test checks that it stays within 2 points of the best path.
 
 ## What is new here
 
@@ -121,6 +145,8 @@ Checked on 23 December 2026. "Not found" means it did not turn up in a search, n
 | Ageing a credit file and reading what real borrowers with it score, with a checked range | **Not found** |
 | Best dates to apply for several loans or cards | **Not found** |
 | Comparing two bureaus' reports to prove a mistake | **Not found as a tool** |
+| Testing a payment plan against surprise bills, and finding the cushion that keeps it safe | **Not found** |
+| Joining a score forecast to banks' rates to say apply now, wait, or move later | **Not found** |
 | Counting the ₹100 a day you are owed | **Not found as a tool** |
 | Reading the report without uploading it | **Not found** |
 | Finding mistakes on one report, and writing the letter | Yes |
@@ -198,6 +224,18 @@ Scores come from our own table, so this tests the timing, not real-world gains.
 
 The starting weights use a [public data set of 51,336 Indian borrowers](https://www.kaggle.com/datasets/saurabhbadole/leading-indian-bank-and-cibil-real-world-dataset) with their scores. With five facts, a simple model misses a real score by 7 points on average, against 14.9 for guessing the average. It compares different people at one moment, so it cannot prove what an action will do. The bank is not named and the origin could not be checked. See [`data/`](data/README.md).
 
+### Surviving bad months
+
+`npm run bench:shock` puts sample people through 1,000 futures with two surprise bills a year, each around 15% of salary. The share where every bill, EMI and minimum still gets paid:
+
+| Person | Every step, no matter what | Pausing extras when money is tight | With the suggested cushion |
+|---|:-:|:-:|:-:|
+| Karthik, three nearly full cards | 52% | 62% | **90%**, by keeping ₹31,000 aside |
+| Someone with a late payment | 58% | 61% | **90%**, by keeping ₹21,500 aside |
+| Someone new to credit | 99% | 99% | no extra cushion needed |
+
+The surprises are assumptions that the user can change, not data about real people.
+
 ### Planning payments
 
 `npm run bench` plans for 200 random borrowers. Scores come from our own formulas, so this tests the planner, **not** real-world gains.
@@ -221,7 +259,8 @@ It ends about 73 points above paying minimums, but only about 3 above a good sim
 - A letter does not guarantee a correction, and a correction does not guarantee a higher score.
 - See ahead compares many people at one moment, not the same people over time. Only following real users can prove a forecast.
 - Score forecasts are estimates, not CIBIL, Experian, Equifax or CRIF scores. No bureau publishes its formula.
-- Compare banks covers the four banks whose published tables tie a rate to a score. Others give only a range, or their page could not be read. A bank also looks at income, job and property.
+- Compare banks covers the seven banks found whose published tables tie a rate to a score. SBI does this only for car loans. HDFC, Axis and others give only a range, and 11 banks' pages would not open. A bank also looks at income, job and property.
+- Apply now or wait assumes today's rates stay the same. Rates move, and a bank can refuse.
 - This is not legal advice.
 
 ## Run it
@@ -241,5 +280,6 @@ npm run dev
 - [RBI: credit reporting directions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13154&Mode=0) and [compensation for late corrections](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554)
 - [Lenders' reporting format, version 3.73](https://www.experian.in/wp-content/uploads/sites/27/2025/05/Uniform-Credit-Reporting-Format-Consumer-Repository.pdf)
 - [One person's CIBIL mix-up](https://mrkaran.dev/posts/fixing-cibil-with-ai/), the reason for the birth-date check
-- Bank rates: [Union Bank of India](https://www.unionbankofindia.bank.in/pdf/retail_roi.pdf), [Punjab National Bank](https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html), [UCO Bank](https://www.uco.bank.in/en/web/guest/repo), [ICICI Bank](https://www.icicibank.com/personal-banking/loans/home-loan/interest-rates)
+- Bank rates: [Union Bank of India](https://www.unionbankofindia.bank.in/pdf/retail_roi.pdf), [Punjab National Bank](https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html), [UCO Bank](https://www.uco.bank.in/en/web/guest/repo), [ICICI Bank](https://www.icicibank.com/personal-banking/loans/home-loan/interest-rates), [Punjab & Sind Bank](https://punjabandsind.bank.in/content/prlr), [Indian Overseas Bank](https://www.iob.bank.in/en/lending-interest-rates), [State Bank of India](https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans)
+- Shock test ideas: [durable recourse](https://arxiv.org/abs/2509.22102), [paycheck optimisation](https://arxiv.org/abs/2403.06011)
 - Planning ideas: [Equifax Optimal Path](https://developer.equifax.com/products/apiproducts/optimal-path), [GAM Coach](https://arxiv.org/abs/2302.14165), [Synthesizing Action Sequences](https://arxiv.org/abs/1910.00057)

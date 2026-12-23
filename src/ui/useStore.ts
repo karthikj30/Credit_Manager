@@ -35,6 +35,7 @@ function load(): Saved {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null
     if (saved?.profile?.cards && saved.limits && saved.start) {
       // Nobody has checked in yet, so an old plan should simply start from today.
+      if (saved.sample !== 'mine' && !saved.log.length && !SAMPLES.some((s) => s.id === saved.sample)) return freshState()
       return saved.log.length ? saved : { ...saved, start: today().toISOString() }
     }
   } catch { /* storage is off or damaged: start fresh */ }

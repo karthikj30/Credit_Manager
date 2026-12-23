@@ -10,6 +10,14 @@
 
 **Do not say "nobody has ever done this".** Say: "I did not find it in any Indian app. The closest is Equifax Optimal Path in the US, which also learns from similar consumers. Mine adds exact ageing, a checked range and the best dates to apply."
 
+## Two more ideas to lead with
+
+**Shock test.** "A plan that spends every spare rupee looks best on paper, then one hospital bill makes you miss an EMI. So I put the plan through 1,000 possible futures. For the sample person, every bill gets paid in only 62 of 100. The app finds that keeping ₹31,000 aside raises it to 90." It builds on papers about [advice that lasts](https://arxiv.org/abs/2509.22102) and [spending a paycheck well](https://arxiv.org/abs/2403.06011). I read their abstracts, not the full papers.
+
+**Apply now, or wait?** "Everyone says raise your score first. But waiting costs rent. The app joins the score forecast to seven banks' live rate tables. For the sample person the answer is: borrow now, then move the loan in July." This is the part closest to what Sure does.
+
+I did not find either one in an Indian app. Say it that way.
+
 ## A 4-minute demo
 
 1. **Press "Try it with two demo reports".** Say clearly that this is a made-up person, but the PDFs go through the real reader.
@@ -21,6 +29,8 @@
 7. **Scroll to "Is it worth moving your loan?"** Change the cost of moving to ₹5,00,000 and show that CreditManager says no. This is closest to what Sure does.
 
 8. **Open "Compare banks".** Slide the score from 668 to 750 and let the cards change places. Say: "The same score is not worth the same at every bank, and after about 750 going higher saves little."
+
+9. **Scroll to "Apply now, or wait?"** Set the rent to 0 and the answer changes to waiting. Then open the **Shock test** and move the surprise bills.
 
 If you have your own report, try it at home first. Do not show a real person's report in an interview.
 
@@ -45,6 +55,8 @@ If you have your own report, try it at home first. Do not show a real person's r
 **Layered graph with beam search.** Each month is a layer. We merge similar states and keep the best 40 on each of four rankings.
 
 **Sweep line.** Each bank's rate is a staircase over the score. Put every step of every bank in one sorted list and walk it once. Whenever the cheapest rate drops, that is a score worth aiming for. The tests compare it with asking every bank at every score from 300 to 900.
+
+**Monte Carlo with a binary search.** Draw 1,000 futures once and use the same ones for every cushion. The rule is: pay extra only from money above the cushion. With that rule, a bigger cushion can never leave you with less money on any day, so it can never cause a missed bill. That is why binary search finds the smallest safe cushion. The tests check it against trying many cushions.
 
 **Bayesian update.** Formulas that predicted your real score well gain weight.
 
@@ -72,7 +84,13 @@ Your site says "Never Pay More on your Home Loans". You show people their score,
 On a published CIBIL sample layout, which it reads exactly, and on demos I made. Not on many current reports. That is the first thing I would do next, with people's consent.
 
 **"Where do the bank rates come from? Are they live?"**
-From each bank's own page or PDF, copied by hand on 23 December 2026. They are not live. The app shows the date and warns when a rate card has ended; the Punjab National Bank and ICICI home loan rates run until 31 December 2026. A real product would need a feed or a partnership. Many banks do not publish a rate for each score, so I list some of those separately and do not guess.
+Yes. A small server function reads seven banks' own pages and PDFs: Union, PNB, UCO, ICICI, Punjab & Sind, Indian Overseas and SBI (car loans only). It keeps a shared copy for up to 6 hours, so the banks are not asked on every visit. Each new table must pass a check: scores go up and rates do not. If a bank changes its page or blocks the reader, the app shows my saved copy from 23 December 2026 and says so. That is the weak point of reading web pages. A real product would need a feed or a partnership.
+
+**"Why not every bank?"**
+Because most do not publish a rate for each score. SBI's home loan card gives 8.00% to 9.30% "based on CIBIL score" without the groups, and HDFC gives only a range. I list 12 such lenders with what they do say, and name 11 more whose pages would not open. I do not guess.
+
+**"Are the shocks in the shock test real data?"**
+No. They are assumptions the user sets: how many surprise bills a year and how big. The test is about the plan, not a prediction of anyone's life.
 
 **"Why does my score differ from bank to bank?"**
 There are four bureaus with four formulas, and a bank chooses which one to check. Then each bank sets its own cut-offs. At 690, a home loan falls in a 680 to 699 group at Union Bank and a 600 to 699 group at Punjab National Bank.
@@ -93,7 +111,7 @@ The date picker, the card split and the account matching are tested against tryi
 People do, and it can help. But it means giving your full financial history to another company, it can invent details, and it does not track deadlines. These checks give the same answer every time and can be tested.
 
 **"How do I know my report isn't uploaded?"**
-The page carries a browser rule, `connect-src 'none'`, that blocks all outgoing data requests. Open the network tab and look. Only the page itself and its fonts are downloaded.
+The page carries a browser rule, `connect-src 'none'`, that blocks all outgoing data requests. Open the network tab and look. Only the page itself, its fonts and the banks' public rates are downloaded, and the request for rates carries nothing about you.
 
 **"What did your own testing find?"**
 A real bug. CIBIL prints "NOT DISCLOSED" instead of some account numbers, and my matcher treated the last letters as digits. It caused 2,754 false alarms in 11,068 accounts. Now there are none.

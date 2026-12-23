@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { drawFormulas, forecast } from '../src/engine/formulas'
 import { findRoutes, makeContext, rankPath } from '../src/engine/planner'
 import { findShortfall } from '../src/engine/plan'
-import { SAMPLES } from '../src/engine/samples'
+import { SAMPLES } from './people'
 import { cashCurve, schedule } from '../src/engine/schedule'
 import { RULES, runRule } from '../src/engine/strategies'
 import { exhaustive } from '../scripts/exhaustive'
@@ -34,9 +34,9 @@ describe('money comes first', () => {
 })
 
 describe('the user stays in charge', () => {
-  const imran = SAMPLES[1].profile
+  const latePayer = SAMPLES[1].profile
   it('replans without a ruled-out action', () => {
-    const ctx = makeContext(imran, { blocked: ['settled:s1'], caps: {} }, formulas, today)
+    const ctx = makeContext(latePayer, { blocked: ['settled:s1'], caps: {} }, formulas, today)
     for (const r of findRoutes(ctx)) expect(schedule(ctx, r).some((s) => s.kind === 'settled')).toBe(false)
   })
   it('respects a monthly cap', () => {
@@ -44,7 +44,7 @@ describe('the user stays in charge', () => {
     for (const r of findRoutes(ctx)) expect(r.months[0].decision.extra.reduce((a, b) => a + b, 0)).toBeLessThanOrEqual(8000)
   })
   it('pays what is late before anything else', () => {
-    const ctx = makeContext(imran, free, formulas, today)
+    const ctx = makeContext(latePayer, free, formulas, today)
     const steps = schedule(ctx, findRoutes(ctx)[0]).filter((s) => s.amount > 0)
     expect(steps[0].kind).toBe('arrears')
     expect(steps[1].kind).toBe('arrears')

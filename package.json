@@ -1,7 +1,7 @@
 {
   "name": "creditmanager",
   "private": true,
-  "version": "3.0.0",
+  "version": "3.1.0",
   "type": "module",
   "description": "Finds mistakes on Indian credit reports, helps get them fixed, and plans affordable payments",
   "scripts": {
@@ -12,7 +12,8 @@
     "test": "vitest run",
     "bench": "node --experimental-strip-types --no-warnings scripts/bench.ts",
     "bench:audit": "node --experimental-strip-types --no-warnings scripts/bench_audit.ts",
-    "bench:future": "node --experimental-strip-types --no-warnings scripts/bench_future.ts"
+    "bench:future": "node --experimental-strip-types --no-warnings scripts/bench_future.ts",
+    "bench:shock": "node --experimental-strip-types --no-warnings scripts/shock.ts"
   },
   "dependencies": {
     "pdfjs-dist": "^6.5.438",

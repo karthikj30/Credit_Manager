@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { addDays } from '../engine/dates'
+import { addDays, dayDiff } from '../engine/dates'
 import { chanceOf, FACTORS, factorBelief } from '../engine/formulas'
 import type { PlannedRoute } from '../engine/plan'
+import type { Profile } from '../engine/types'
 import { SAMPLES } from '../engine/samples'
 import { visibleOn, type Step } from '../engine/schedule'
 import { FuturePage } from './Future'
@@ -16,8 +17,12 @@ import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
 import { ics } from '../ics'
 import { dues } from '../reminders'
+import { planPdf, letterPdf } from '../pdf/plan'
 import { BanksPage } from './Banks'
-import { MyCards, Thinking } from './CreditCard'
+import { Calendar } from './Calendar'
+import { Coins, MyCards, Thinking } from './CreditCard'
+import { useRates } from './live'
+import { Shock } from './Shock'
 import { Outlook } from './Outlook'
 import { Icon, Logo } from './Icons'
 import { ExtraMoney, Footer, HoldingBack, WhatIf } from './Extras'
@@ -27,7 +32,7 @@ import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter }
 /** We call a target "likely" once 7 in 10 formulas agree. */
 const LIKELY = 0.7
 
-const PARTS = [['todo', 'To do'], ['outlook', 'Predictions'], ['try', 'Try changes'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
+const PARTS = [['todo', 'To do'], ['calendar', 'Calendar'], ['shock', 'Shock test'], ['outlook', 'Predictions'], ['try', 'Try changes'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
 
 const TABS = [['report', 'Fix my report'], ['plan', 'Plan my payments'], ['ahead', 'See ahead'], ['banks', 'Compare banks']] as const
 type Tab = (typeof TABS)[number][0]
@@ -37,6 +42,7 @@ export function App() {
   const store = useStore()
   const { saved, change, plan, busy, failed } = store
   const reports = useReports()
+  useRates()
   const [tab, setTab] = useState(tabInAddress)
   const go = (t: Tab) => { if (t !== tabInAddress()) history.pushState(null, '', `#${t}`); setTab(t); scrollTo(0, 0) }
   useEffect(() => {
@@ -60,6 +66,7 @@ export function App() {
   const current = plan?.routes.find((r) => r.route.id === saved.route)
   /** When the current plan is likely to reach a score. Only if the plan is about the same person. */
   const samePerson = !!plan && plan.ctx.profile.score === ahead.score && (!hasReport || saved.sample === 'mine')
+  const later = samePerson && current ? current.route.months.map((m) => ({ date: visibleOn(m), wait: dayDiff(new Date(saved.start), visibleOn(m)) / 30.4, forecast: m.forecast })) : null
   const when = (score: number) => {
     const m = samePerson ? current?.route.months.find((x) => chanceOf(store.formulas, x.forecast, score) >= LIKELY) : undefined
     return m ? visibleOn(m) : null
@@ -77,11 +84,10 @@ export function App() {
           <p className="private" title="Nothing you enter leaves this browser"><Icon name="lock" size={17} /><span>Stays on your device</span></p>
         </div>
       </header>
-      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
-      <div className="wrap samples" role="group" aria-label="Whose plan">
-        <span>{saved.sample === 'mine' ? (reports.demo ? 'Plan for the demo reports.' : 'Your plan.') : 'Sample plan for:'}</span>
-        {SAMPLES.map((s) => <button type="button" key={s.id} aria-pressed={saved.sample === s.id} title={s.about} onClick={() => store.replace(freshState(s))}>{s.name}</button>)}
-        {saved.sample !== 'mine' && <button type="button" className="text" onClick={() => go('report')}>Make one from my report</button>}
+      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} later={later} formulas={store.formulas} rent={samePerson ? saved.profile.bills.find((b) => /rent/i.test(b.name))?.amount ?? 0 : 0} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
+      <div className="wrap samples" >
+        <span>{saved.sample === 'mine' ? (reports.demo ? 'Plan for the demo reports.' : 'Your plan.') : `Sample plan: ${who ?? 'Karthik'}. All numbers are made up.`}</span>
+        {saved.sample === 'mine' ? <button type="button" className="text" onClick={() => store.replace(freshState())}>See Karthik’s sample</button> : <button type="button" className="text" onClick={() => go('report')}>Make one from my report</button>}
       </div>
       {failed && <p className="wrap warn" role="alert">The planner hit a problem with these details. Undo your last change or pick a sample.</p>}
       {plan && current ? (
@@ -92,6 +98,8 @@ export function App() {
               <div className="parts" role="tablist" aria-label="Parts of your plan">{PARTS.map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
               {part === 'todo' && <><MyCards cards={plan.ctx.profile.cards} after={current.route.months[0].facts.cardUse} by={visibleOn(current.route.months[0])} /><HoldingBack plan={plan} />
               <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} /></>}
+              {part === 'calendar' && <Calendar p={plan.ctx.profile} current={current} onExport={() => exportCalendar(plan.ctx.profile, current)} />}
+              {part === 'shock' && <Shock plan={plan} current={current} setCushion={(buffer) => change((s) => ({ profile: { ...s.profile, buffer } }), true)} />}
               {part === 'outlook' && <Outlook plan={plan} current={current} formulas={store.formulas} likely={LIKELY} onBanks={() => go('banks')} />}
               {part === 'checkin' && <CheckIn store={store} current={current} />}
               {part === 'try' && <><WhatIf plan={plan} /><ExtraMoney plan={plan} /></>}
@@ -107,6 +115,8 @@ export function App() {
     </>
   )
 }
+
+const exportCalendar = (p: Profile, current: PlannedRoute) => save('creditmanager-plan.ics', ics([...current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title })), ...dues(p, current.route)]), 'text/calendar')
 
 function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
   const { saved, change, plan, formulas } = store
@@ -130,6 +140,7 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
             ? `Even with nothing extra paid, you would be up to ${rupees(plan!.shortfall.amount)} short. Before anything else, call your lenders and ask for a lower EMI or a payment break. Do not take a new loan to cover this. The route below only holds if the gap gets filled.`
             : <>By {date(end(last))} you would most likely be at about {Math.round(f.mean)}, somewhere from {Math.round(f.low)} to {Math.round(f.high)}. {hit < 0 && p.score < p.target && `The chance of ${p.target} by then is about ${percent(chance[last])}. `}
               <span className="soft">{saved.log.length || !sample ? '' : `Sample person: ${sample.name}. ${sample.about}. `}</span><button type="button" className="text" onClick={() => document.getElementById('details')?.scrollIntoView({ behavior: 'smooth' })}>{saved.log.length || !sample ? 'Edit your details' : 'Use your own details'}</button></>}</p>
+          <button type="button" className="with-icon" onClick={() => save('creditmanager-plan.pdf', planPdf(plan!, current, formulas, saved.log.length ? undefined : sample?.name), 'application/pdf')}><Icon name="pdf" />Download the plan as a PDF</button>
           {hit < 0 && p.score < p.target && p.months < 12 && !plan!.shortfall &&
             <button type="button" onClick={() => change((s) => ({ profile: { ...s.profile, months: Math.min(12, s.profile.months + 3) } }))}>Give it {Math.min(3, 12 - p.months)} more months</button>}
         </div>
@@ -216,6 +227,7 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
               <time dateTime={`${s.date.getFullYear()}-${s.date.getMonth() + 1}-${s.date.getDate()}`}><b>{s.date.getDate()}</b>{s.date.toLocaleDateString('en-IN', { month: 'short' })}<br />{weekday(s.date)}</time>
               <div><h3>{w.title}</h3><p>{w.why}</p>{w.note && <p className="note">{w.note}</p>}<p className="soft">{s.kind === 'dispute' ? `Should show at the bureau by ${shortDate(s.atBureau)}` : seenBy(s)}</p></div>
               <div className="do">
+                {paid === key && ticked && <Coins big={steps.every((x) => done.includes(stepKey(x)))} />}
                 <label className="tick"><input type="checkbox" aria-label={`Done: ${w.title}`} checked={ticked} onChange={() => { setPaid(ticked ? '' : key); change({ done: ticked ? done.filter((x) => x !== key) : [...done, key] }) }} />Done</label>
                 {s.kind === 'dispute' && !p.errors.find((e) => e.id === s.ref)?.filed && <button type="button" onClick={() => onLetter(s)}>Write the letter</button>}
                 {s.kind === 'settled' && s.amount > 0 && <button type="button" onClick={() => onLetter(s)}>Before you pay</button>}
@@ -225,7 +237,7 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
           )
         })}
       </ol>
-      <p><button type="button" className="text" onClick={() => save('creditmanager-plan.ics', ics([...current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title })), ...dues(p, current.route)]), 'text/calendar')}>Add every step and due date to my calendar</button></p>
+      <p><button type="button" className="text" onClick={() => exportCalendar(p, current)}>Add every step and due date to my calendar</button></p>
       {(p.cards.length > 0 || p.loans.length > 0) && <p className="soft">Also set autopay so these are never late: {[
         ...p.cards.map((c, i) => month.minimums[i] >= 1 ? `${c.name} minimum ${rupees(month.minimums[i])} (day ${c.dueDay})` : ''),
         ...p.loans.map((l) => (l.monthsLeft > at ? `${l.name} ${rupees(l.emi)} (day ${l.dueDay})` : '')),
@@ -330,7 +342,7 @@ function Letter({ step, store, onClose }: { step: Step; store: Store; onClose: (
       {settled && <><p>Paying first and asking later can leave the word “Settled” on your report. Pay only when the first two are true.</p><ul className="checks">{BEFORE_PAYING.map((x) => <li key={x}><label className="mine"><input type="checkbox" />{x}</label></li>)}</ul></>}
       <p className="soft">Fill in the blanks, then send it to the {settled ? 'lender' : 'bureau and the lender'}.</p>
       <pre tabIndex={0}>{text}</pre>
-      <div className="row"><button type="button" onClick={copy}>Copy letter</button><span role="status">{copied}</span><button type="button" className="text" onClick={() => ref.current?.close()}>Close</button></div>
+      <div className="row"><button type="button" onClick={copy}>Copy letter</button><button type="button" className="text" onClick={() => save('creditmanager-letter.pdf', letterPdf('Letter', text), 'application/pdf')}>Download as PDF</button><span role="status">{copied}</span><button type="button" className="text" onClick={() => ref.current?.close()}>Close</button></div>
     </dialog>
   )
 }

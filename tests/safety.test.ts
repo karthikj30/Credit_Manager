@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { drawFormulas } from '../src/engine/formulas'
 import { findRoutes, makeContext } from '../src/engine/planner'
-import { SAMPLES } from '../src/engine/samples'
+import { SAMPLES } from './people'
 import { cashCurve, schedule } from '../src/engine/schedule'
 import type { Profile } from '../src/engine/types'
 import { randomProfile } from '../scripts/random'

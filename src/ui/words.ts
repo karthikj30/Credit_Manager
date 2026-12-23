@@ -1,6 +1,6 @@
-import type { Step } from '../engine/schedule'
-import type { Profile } from '../engine/types'
-import { date, percent, points, rupees, shortDate } from './format'
+import type { Step } from '../engine/schedule.ts'
+import type { Profile } from '../engine/types.ts'
+import { date, percent, points, rupees, shortDate } from './format.ts'
 
 export const ROUTES = {
   fast: { name: 'Fastest', about: 'Reaches your target soonest' },

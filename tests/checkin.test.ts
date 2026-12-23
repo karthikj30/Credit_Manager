@@ -3,7 +3,7 @@ import { clean, rollForward } from '../src/engine/checkin'
 import { addMonths } from '../src/engine/dates'
 import { drawFormulas } from '../src/engine/formulas'
 import { factsOf, findRoutes, makeContext, startState } from '../src/engine/planner'
-import { SAMPLES } from '../src/engine/samples'
+import { SAMPLES } from './people'
 
 const today = new Date(2026, 11, 23)
 const formulas = drawFormulas(60)

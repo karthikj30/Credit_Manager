@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { RULES, showDate, type Case } from '../report/audit'
+import { letterPdf } from '../pdf/plan'
 import { calendar, clock, DESKS, letter, OMBUDSMAN, TOTAL_DAYS, LENDER_DAYS, type Claim, type LetterKind } from '../report/claims'
 import { NeedsPassword, NoText } from '../report/pdf'
 import type { Money } from '../report/profile'
@@ -273,7 +274,7 @@ function LetterBox({ claim, kind, filed, store, onClose }: { claim: Claim; kind:
       <h2 id="letter-title">{kind === 'complain' ? 'Your complaint' : kind === 'claim' ? 'Your compensation claim' : 'Your Ombudsman complaint'}</h2>
       <p className="soft">{kind === 'ombudsman' ? <>File it free at <a href={OMBUDSMAN}>cms.rbi.org.in</a>. <a href="https://kotakinsights.substack.com/p/paid-off-loan-closure-noc-credit-report-rbi-ombudsman">89% of complaints</a> were turned away in 2025-26 without being judged, often on procedure, so attach your first complaint and any reply. It cannot rule on how a score is calculated.</> : <>Send it to {claim.findings[0].bureau}: <a href={desk.url}>dispute page</a>. {desk.how} {claim.findings[0].kind !== 'birth' && 'Email a copy to the lender. '}Read it first and fill in the blanks.</>}</p>
       <pre tabIndex={0}>{`Subject: ${text.subject}\n\n${text.body}`}</pre>
-      <div className="row"><button type="button" onClick={copy}>Copy</button><button type="button" className="text" onClick={() => save('creditmanager-letter.txt', `Subject: ${text.subject}\n\n${text.body}`, 'text/plain')}>Save as a file</button><span role="status">{copied}</span>
+      <div className="row"><button type="button" onClick={copy}>Copy</button><button type="button" className="text" onClick={() => save('creditmanager-letter.pdf', letterPdf(text.subject, `Subject: ${text.subject}\n\n${text.body}`), 'application/pdf')}>Save as PDF</button><button type="button" className="text" onClick={() => save('creditmanager-letter.txt', `Subject: ${text.subject}\n\n${text.body}`, 'text/plain')}>Save as a file</button><span role="status">{copied}</span>
         {!filed && <button type="button" onClick={() => { store.file({ ...claim, filed: store.today }); ref.current?.close() }}>I sent it, start the clock</button>}
         <button type="button" className="text" onClick={() => ref.current?.close()}>Close</button></div>
     </dialog>

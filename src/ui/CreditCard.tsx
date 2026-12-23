@@ -3,7 +3,7 @@ import { minimumDue } from '../engine/cashflow'
 import type { Card } from '../engine/types'
 import { percent, rupees, shortDate } from './format'
 
-export type Tone = 'midnight' | 'ice' | 'royal' | 'gold'
+export type Tone = 'midnight' | 'ice' | 'royal' | 'gold' | 'violet' | 'slate' | 'sky'
 const TONES: Tone[] = ['midnight', 'royal', 'ice', 'gold']
 export const BUREAU_TONE: Record<string, Tone> = { CIBIL: 'midnight', Experian: 'ice', Equifax: 'royal' }
 
@@ -28,6 +28,11 @@ export const Waves = () => <svg className="waves" width={20} height={24} viewBox
 /** The front of a card: a name at the top, a chip, and two lines at the bottom. */
 export const Face = ({ tone, name, children }: { tone: Tone; name: string; children: ReactNode }) => (
   <div className={`face ${tone}`}><div className="face-top"><b>{name}</b><Waves /></div><Chip /><div className="face-foot">{children}</div></div>
+)
+
+/** A few coins that fly off when a step is ticked, and more when the month is done. */
+export const Coins = ({ big }: { big: boolean }) => (
+  <span className="coins" aria-hidden="true">{Array.from({ length: big ? 26 : 9 }, (_, i) => <i key={i} style={{ '--a': `${(i * 137.5) % 360}deg`, '--d': `${(big ? 90 : 46) + ((i * 29) % 40)}px`, '--w': `${(i % 5) * 26}ms` } as CSSProperties} />)}</span>
 )
 
 /** Shown while a plan is being worked out. */

@@ -1,5 +1,5 @@
-export const save = (name: string, text: string, type: string) => {
-  const url = URL.createObjectURL(new Blob([text], { type }))
+export const save = (name: string, body: string | Uint8Array<ArrayBuffer>, type: string) => {
+  const url = URL.createObjectURL(new Blob([body], { type }))
   Object.assign(document.createElement('a'), { href: url, download: name }).click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }

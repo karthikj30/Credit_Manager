@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import { addDays, dayDiff } from '../engine/dates'
 import { later, typical, type Credit, type Schedule } from '../engine/future'
 import type { PlanMonth, Route } from '../engine/planner'
@@ -111,6 +111,8 @@ export function RoadChart({ score, target, start, route, minimum, reached }: { s
 
   const every = Math.ceil((stoneW + 6) / ((w - left - right) / months.length))
   const road = top + plot + 78
+  /** The little card drives to the month you point at, or else to where the target is likely. */
+  const stop = at ?? (reached >= 0 ? reached + 1 : months.length)
   return (
     <div className="road" ref={ref}>
       {w > 0 && (
@@ -121,7 +123,7 @@ export function RoadChart({ score, target, start, route, minimum, reached }: { s
           <text x={x(months.length)} y={y(none.at(-1)!) + (none.at(-1)! > mid.at(-1)! - 20 ? 16 : -9)} textAnchor="end" className="label soft">Paying only minimums</text>
           <line x1={left} x2={w - right} y1={y(target)} y2={y(target)} className="target" />
           <text x={left + 4} y={y(target) - 8} className="label">Target {target}</text>
-          <path d={line(pts(mid))} className="line-main" />
+          <path d={line(pts(mid))} className="line-main draw" pathLength={1} />
           {pts(mid).map(([a, b], i) => <circle key={i} cx={a} cy={b} r={at === i ? 6 : 4} className="dot" />)}
           {at !== null && <line x1={x(at)} x2={x(at)} y1={top} y2={top + plot} className="cursor" />}
 
@@ -135,6 +137,7 @@ export function RoadChart({ score, target, start, route, minimum, reached }: { s
               <text x={stoneW / 2} y={49} textAnchor="middle" className="stone-score" fontSize={stoneW < 44 ? 17 : 22}>{Math.round(mid[i])}</text>
             </g>
           ))}
+          <g className="rider" style={{ transform: `translate(${x(stop) - 17}px, ${road + 6}px)`, '--from': `${x(0) - x(stop)}px` } as CSSProperties}><g><rect width={34} height={22} rx={4} className="rider-card" /><rect x={5} y={6} width={8} height={6} rx={1.4} className="rider-chip" /><path d="M5 17h13M24 17h5" className="rider-line" /></g></g>
         </svg>
       )}
       {at !== null && (
@@ -175,7 +178,7 @@ export function MonthChart({ month, cash, steps, buffer }: { month: PlanMonth; c
             <g key={i}><line x1={x(i)} x2={x(i)} y1={top - 6} y2={top + h} className="snap" /><rect x={x(i) - 5} y={top - 14} width={10} height={8} rx={2} className="snap-mark" /><text x={x(i)} y={top + h + 17} textAnchor="middle" className="tick">{shortDate(d)}</text></g>
           ) })}
           <line x1={left} x2={w - right} y1={y(buffer)} y2={y(buffer)} className="target" />
-          <path d={step} className="line-main" />
+          <path key={start.getTime()} d={step} className="line-main draw" pathLength={1} />
           {paid.map((s) => <circle key={s.id} cx={x(s.day)} cy={y(cash[s.day])} r={5} className="dot pay" />)}
           {at !== null && <line x1={x(at)} x2={x(at)} y1={top} y2={top + h} className="cursor" />}
         </svg>
