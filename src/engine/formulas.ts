@@ -5,10 +5,15 @@ import type { Card } from './types.ts'
  * credit use, age of credit, enquiries) but not how much. So instead of guessing one
  * formula we draw several hundred plausible ones and plan for all of them.
  *
- * Every number in this file is OUR assumption. None of it comes from a bureau.
+ * No number in this file comes from a bureau. The weights start from public guidance and one real data set.
  */
 export const FACTORS = ['Paying on time', 'How full your cards are', 'Age of your credit', 'New applications', 'Settled or wrong accounts'] as const
-const PRIOR = [0.36, 0.28, 0.12, 0.12, 0.12]
+/**
+ * Middle weights. Among 51,336 real Indian borrowers (scripts/fit_real_data.py) paying on time, age of credit and
+ * recent applications moved scores about equally, and card use hardly at all. CIBIL and lenders say card use matters,
+ * and only 7% of those people had card data, so we meet halfway instead of dropping it. The last weight is our guess.
+ */
+const PRIOR = [0.3, 0.2, 0.18, 0.2, 0.12]
 
 /** The facts a formula looks at. */
 export interface Facts {

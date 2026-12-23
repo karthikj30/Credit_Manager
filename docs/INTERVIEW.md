@@ -2,59 +2,75 @@
 
 ## The pitch, in 30 seconds
 
-> Credit apps tell you your score. They don't tell you what to do with the ₹30,000 you have left this month. Raasta works like Google Maps for your score: you give it your cards, bills and target, and it gives you a route with amounts and dates you can afford. The bureau's formula is secret, so it doesn't pretend to know it. It plans with 300 possible formulas, shows a range, and learns from your real score every month.
+> Every credit app tells you your score. But sometimes the report itself is wrong: a loan you closed still shows as open, or a stranger's loan is in your file. Raasta reads your report in the browser, compares bureaus to find the contradictions, writes the complaint, and tracks the ₹100 a day RBI says you are owed if they are late. Then it plans what you really owe, using only money you can spare.
 
 ## A 4-minute demo
 
-Plans start from the day you open the app, so dates and step counts will differ a little. Run through it once on the day.
+1. **Press "Try it with two demo reports".** Say clearly that this is a made-up person, but the PDFs go through the real reader.
+2. **Birth dates.** The two bureaus disagree. Press "Yes, it is wrong" on the CIBIL one. This check exists because [one writer's wrong birth date](https://mrkaran.dev/posts/fixing-cibil-with-ai/) pulled a stranger's loans into their file.
+3. **The Sahyadri loan.** Experian says closed, CIBIL says open. Neither report shows the mistake alone. Press "Write the complaint" and show the proof and the rule. Then "I sent it, start the clock".
+4. **Press "Skip ahead a month".** The next report shows it was fixed, and what is owed for being a day late. The score change here is invented for the demo, so say so.
+5. **Press "Make my plan".** The balances come from the report. Show the balance line staying above the cushion.
+6. **"What real borrowers show".** Patterns from 51,336 real Indian borrowers.
 
-1. **Ananya.** Read the headline, then the road. The grey line is paying only minimums.
-2. **What to do.** Show the first payment: the amount, the date it is safe to pay, and the bureau snapshot it will be in. Point at the balance line staying above the cushion.
-3. **Press "Too much for me".** The route is recalculated. Press Undo.
-4. **Switch routes.** Compare fastest with fewest steps: about half the steps for a slightly later date.
-5. **Meera.** One card, always paid, still 68% full in the bureau's eyes. Paying the same money *before* the snapshot is what moves the score.
-6. **Check in.** Go back to Ananya and enter 712. The range narrows. Then enter 560: Raasta says something new may be on the report.
-7. **"Is it better than a simple rule?"** Show it yourself, before they ask.
+If you have your own report, try it at home first. Do not show a real person's report in an interview.
 
 ## The data structures and algorithms
 
-**Suffix minimum.** "How much can I spend today?" is the lowest balance on any later day, minus the cushion. One pass from the end gives every day's answer.
+**Row and column rebuilding.** A PDF is only text at positions. We sort the pieces into rows, join the ones that touch, then find labels such as "Current Balance" and take the value beside or below. That is why one reader handles different layouts.
 
-**Binary search.** That array never goes down as days pass, so the first day a payment is safe can be found by halving.
+**Edit distance.** "HDFC BANK LTD" and "Hdfc Bank" are the same lender. We clean the names, then count the letter changes between them, keeping only two rows of the table.
 
-**Topological sort.** Some steps need others first: clear the overdue bill, then deal with the settled loan. Kahn's algorithm gives a valid order and catches circular dependencies.
+**Hungarian algorithm.** Each account at one bureau must pair with at most one at the other. Taking the best match one at a time can steal a partner another account needed. This finds the best pairing overall in O(n³). The tests compare it with trying every pairing.
 
-**Knapsack with Pareto pruning.** Each card has about 7 useful payment sizes, so 5 cards give 7^5 = 16,807 combinations every month. We add one card at a time and drop any split that costs as much as another and is no better on score or interest.
+**Suffix minimum and binary search.** "How much can I spend today?" is the lowest balance on any later day, minus the cushion. One backward pass answers it for every day. That list never goes down, so the first safe day is found by halving.
 
-**Layered graph with beam search.** Each month is a layer, each financial state a node, each decision an edge. Similar states are merged with a hash map. We keep the best 40 on each of four rankings, so a state that looks poor now but has low debt survives.
+**Topological sort.** Some steps need others first. It gives a valid order and catches loops.
 
-**Bayesian update.** Every formula predicted a score. When the real one arrives, formulas that were close gain weight.
+**Knapsack with Pareto pruning.** Five cards with seven payment sizes give 16,807 combinations a month. We add one card at a time and drop any split that another beats on cost, score and interest.
+
+**Layered graph with beam search.** Each month is a layer. We merge similar states and keep the best 40 on each of four rankings.
+
+**Bayesian update.** Formulas that predicted your real score well gain weight.
 
 ## Hard questions
 
-**"You don't know CIBIL's formula. Isn't this made up?"**
-The weights are assumptions, and the app says so. That is why it shows a range and learns. The advice itself (clear overdue bills, lower card use, avoid new applications) follows factors CIBIL names publicly.
+**"Is this just synthetic data?"**
+The tool works on your own report, not on sample data. The rules come from RBI and the lenders' reporting format. The starting weights come from 51,336 real borrowers. The demo person and the error test are made up, and I say so.
 
-**"Is your algorithm really better than paying the smallest card first?"**
-Only slightly: about 4 points at the end on average, in our own simulation. The bigger value is that it is affordable, dated and adjusts. I measured this rather than assume it.
+**"Have you tested it on real reports?"**
+On a published CIBIL sample layout, which it reads exactly, and on demos I made. Not on many current reports. That is the first thing I would do next, with people's consent.
 
-**"Did 300 formulas give better plans than one?"**
-No. I tested it and the difference was zero on average. They give an honest range and make learning possible.
+**"What if it reads something wrong?"**
+Everything it read is on the page and can be corrected. It never sends anything itself; you check the letter and send it.
 
-**"Why not Dijkstra or full dynamic programming?"**
-Balances and cash are continuous and there are several goals, so the number of states explodes. Beam search gives up a guarantee for speed. Against brute force on small cases it matched 24 of 25.
+**"Doesn't this already exist?"**
+Parts do. Credit Sesame compares bureaus in the US. SahiSujhav writes letters in India if you type in the details. GoCredit claims error detection. I found no Indian product that compares bureaus, writes the complaint and follows the deadline.
 
-**"Why no AI chatbot?"**
-A wrong number here costs someone money. This planner is repeatable and testable. A language model could later explain the plan, but should not choose the amounts.
+**"Why not just paste the report into ChatGPT?"**
+People do, and it can help. But it means giving your full financial history to another company, it can invent details, and it does not track deadlines. These checks give the same answer every time and can be tested.
+
+**"How do I know my report isn't uploaded?"**
+The page carries a browser rule, `connect-src 'none'`, that blocks all outgoing data requests. Open the network tab and look. Only the page itself and its fonts are downloaded.
+
+**"What did your own testing find?"**
+A real bug. CIBIL prints "NOT DISCLOSED" instead of some account numbers, and my matcher treated the last letters as digits. It caused 2,754 false alarms in 11,068 accounts. Now there are none.
+
+**"Is the planner better than paying the smallest card first?"**
+Slightly: about 3 points at the end, in my own simulation. The bigger value is that it is affordable and dated.
+
+**"The real data says card use barely matters. Why do you still use it?"**
+CIBIL says it matters, and only 7% of those people had card data. I lowered its weight and show the disagreement in the app.
 
 **"How would it make money?"**
-Not from loan commissions, because more applications can hurt the user's score. Options: a small subscription, employers offering it as a benefit, or banks paying to help existing customers recover.
+Not from loans, because new applications can hurt the user. A small subscription, employers, or banks that want cleaner data.
 
-**"What would you build next?"**
-Fetch reports with the user's consent, then run a trial with real users: does the forecast range contain the real score as often as it claims?
+**"Did you use AI to build it?"**
+Answer honestly. Then explain a part in your own words, such as why comparing two reports beats checking one.
 
-## Things to know before you present
+## Know the limits
 
-- "Points" for each step are the loss if you skip only that step. They do not add up to the total.
-- The learning test uses hidden formulas from the same family as ours. A real bureau's formula may be outside it. The "almost no formula explains that" warning exists for that case.
-- Until July 2026, reporting was every 15 days. Many websites still say so.
+- It helps most when a report has mistakes. How common they are in India is not published.
+- A wrong balance is not detected.
+- A correction does not promise a higher score.
+- "Points" for each step are the loss if you skip only that step. They do not add up.

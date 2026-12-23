@@ -1,90 +1,119 @@
 # Raasta
 
-**A route planner for your credit score.** *Raasta* means "path" in Hindi.
+**Find the mistakes on your credit report, get them fixed, then plan the rest.** *Raasta* means "path" in Hindi.
 
-Most credit apps in India show you a score and say "use less of your limit". Raasta tells you which bill to pay, how much, and on which day, using only money you can spare. It then compares its forecast with your real score each month and adjusts.
+Open the PDF report from CIBIL, Experian, Equifax or CRIF High Mark. Raasta checks it against the rules lenders must follow, compares bureaus with each other, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late. For what you really owe, it plans which bill to pay, how much and on which day, using only money you can spare.
 
-Everything runs in the browser. There is no server, no login, and no loan offers.
+The report is read inside your browser. The published page is locked so that it cannot send data anywhere.
 
 **Live app:** https://raasta-credit.vercel.app
 
-## Try it
+No report at hand? Press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
 
-```bash
-npm install
-npm run dev
-```
+## Why this problem
 
-`npm run build` writes the whole app to one file, `dist/index.html`, which opens with a double-click.
+- [35.8% of credit-report complaints](https://factly.in/loans-accounted-for-nearly-one-in-three-rbi-ombudsman-complaints/) in RBI's 2025-26 Ombudsman sample were about closed loans or cards still shown as open.
+- In a [US government study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf), 129 of 1,001 people saw their score change after disputing mistakes.
+- [RBI's rules](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554) give a 30-day deadline and ₹100 a day after it. In August 2026 it [fined CIBIL ₹26.8 lakh](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63520) for paying that late.
 
-## What is different about it
-
-| Common problem | What Raasta does |
-|---|---|
-| "Pay ₹45,000 to cut utilisation" ignores rent and salary day | Finds what you can safely spend on each day, looking ahead to the end of the plan |
-| Advice ignores when lenders report | Dates each payment around the reporting days RBI set from July 2026: the 9th, 16th, 23rd and month end |
-| Apps show one exact number, though the bureau's formula is secret | Plans with 300 plausible formulas, shows a range, and learns from each real score |
-| Advice you cannot follow | Press "I can't do this" or "Too much for me" and the route is recalculated |
-| Apps earn by selling loans | Suggests one product only, a deposit-backed card, and never to someone with a loan or overdue bill |
+The research behind the choice, covering 24 products and 31 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## How it works
 
 ```mermaid
 flowchart LR
-  A[Your cards, loans,<br/>bills and income] --> B[Safe to spend<br/>suffix minimum]
-  A --> C[Order the one-off tasks<br/>topological sort]
-  B --> D[Split money over cards<br/>Pareto knapsack]
-  C --> E
-  D --> E[Search month by month<br/>layered graph, beam search]
-  F[300 plausible formulas] --> E
-  E --> G[Three routes:<br/>fastest, cheapest, fewest steps]
-  G --> H[Pick the dates<br/>binary search]
-  H --> I[You follow the plan]
-  I --> J[Enter your real score]
-  J --> K[Update belief in each formula<br/>Bayes' rule]
-  K --> F
+  A[Report PDFs] --> B[Read them<br/>in the browser]
+  B --> C[Check each entry<br/>against lenders' rules]
+  B --> D[Match accounts<br/>across bureaus]
+  D --> E[Find contradictions]
+  C --> F[You confirm<br/>what is wrong]
+  E --> F
+  F --> G[Complaint letter]
+  G --> H[30-day clock<br/>₹100 a day after]
+  H --> I[Next report shows<br/>if it was fixed]
+  I --> B
+  F --> J[Payment plan from<br/>your real balances]
+  J --> K[Enter your new score<br/>and the plan adjusts]
 ```
 
-| Step | Idea | Cost | Code |
-|---|---|---|---|
-| Safe to spend | Suffix minimum over daily cash | O(days) | `src/engine/cashflow.ts` |
-| First day a payment is safe | Binary search, since that array never decreases | O(log days) | `src/engine/cashflow.ts` |
-| Task order | Kahn's topological sort, with cycle detection | O(tasks + links) | `src/engine/tasks.ts` |
-| Split over cards | Multiple-choice knapsack, solved with Nemhauser-Ullmann Pareto pruning | up to 40 splits kept per card | `src/engine/split.ts` |
-| Plan across months | Best path in a layered graph; hash map merges similar states, beam search keeps the leaders | up to 160 states a month | `src/engine/planner.ts` |
-| Learn from real scores | Bayesian update over the formulas | O(formulas) | `src/engine/formulas.ts` |
+| Step | Idea | Code |
+|---|---|---|
+| Read any bureau's layout | Rebuild rows and columns from text positions, then look for labels instead of fixed places | `src/report/parse.ts` |
+| Same lender, different spelling | Edit distance with two rolling rows | `src/report/match.ts` |
+| Pair up accounts across bureaus | Hungarian algorithm, O(n³): the best overall pairing, not the first good match | `src/report/match.ts` |
+| Find mistakes | 23 checks, each with its proof and its rule | `src/report/audit.ts` |
+| Letters, clock and reminders | RBI's 21 and 30 days, ₹100 a day | `src/report/claims.ts` |
+| Safe to spend each day | Suffix minimum, then binary search | `src/engine/cashflow.ts` |
+| Order one-off tasks | Topological sort | `src/engine/tasks.ts` |
+| Split money over cards | Knapsack with Pareto pruning | `src/engine/split.ts` |
+| Plan several months | Layered graph with beam search | `src/engine/planner.ts` |
+| Learn from real scores | Bayesian update over 300 possible formulas | `src/engine/formulas.ts` |
 
 ## Does it work?
 
-`npm run bench` plans for 200 random borrowers and compares the result with common rules. Scores come from our own formulas, so this tests the planner, **not** real-world score gains.
+### Finding mistakes
+
+`npm run bench:audit` makes 1,000 pairs of clean reports, plants one mistake in each, and counts what is caught.
+
+| Mistake planted | One report | Two bureaus |
+|---|:-:|:-:|
+| Paid-off loan still open, with a balance | 0% | **96%** |
+| Paid-off loan still open, zero balance | 100% | 100% |
+| One false late mark | 3% | **99%** |
+| A stranger's unpaid loan | 0% | **100%** |
+| Marked "Settled" though fully paid | 100% | 100% |
+| Card limit too low | 0% | **100%** |
+| Same loan listed twice | 100% | 100% |
+| Not updated for three months | 100% | 100% |
+| Balance 20% too high | 0% | 0% |
+
+- **Two reports are far better than one.** Several of the worst mistakes are invisible until you compare bureaus.
+- **No false alarms** on 11,068 clean accounts. These reports are generated, so real ones will be messier.
+- **A wrong balance is missed**, because bureaus update on different days and honest balances differ. Raasta shows every number so you can check it.
+
+### Real data
+
+The starting weights use a [public data set of 51,336 Indian borrowers](https://www.kaggle.com/datasets/saurabhbadole/leading-indian-bank-and-cibil-real-world-dataset) with their scores. With five facts, a simple model misses a real score by 7 points on average, against 14.9 for guessing the average. It compares different people at one moment, so it cannot prove what an action will do. The bank is not named and the origin could not be checked. `scripts/fit_real_data.py` reproduces it.
+
+### Planning payments
+
+`npm run bench` plans for 200 random borrowers. Scores come from our own formulas, so this tests the planner, **not** real-world gains.
 
 | Strategy | Score after 2 months | Final score | Interest |
 |---|---|---|---|
-| **Raasta, fastest** | **697.6** | **737.5** | ₹16,876 |
-| **Raasta, cheapest** | 692.1 | 730.2 | **₹15,763** |
-| Smallest balance first | 695.3 | 733.9 | ₹16,856 |
-| Split by balance | 694.2 | 733.4 | ₹16,777 |
-| Highest interest first | 693.2 | 732.7 | ₹16,131 |
-| Pay only the minimums | 640.3 | 643.8 | ₹40,246 |
+| **Raasta, fastest** | **689.9** | **730.6** | ₹16,884 |
+| **Raasta, cheapest** | 684.6 | 723.6 | **₹15,762** |
+| Smallest balance first | 688.2 | 727.9 | ₹16,862 |
+| Split by balance | 687.4 | 727.5 | ₹16,783 |
+| Highest interest first | 686.6 | 726.9 | ₹16,137 |
+| Pay only the minimums | 646.0 | 657.2 | ₹40,246 |
 
-- **The big win is having any steady plan.** It ends about 94 points above paying minimums. The clever split adds about 4 points over a good simple rule.
-- **The search is close to perfect.** On 25 small cases it matched brute force 24 times.
-- **Using 300 formulas did not make better plans** than trusting one (0.0 points on average). Its value is an honest range and the ability to learn.
-- **Speed:** about 0.14 seconds for a typical plan, and under a second for nearly all.
-
-`npm test` runs 60 tests. One set walks through every day of every route for 33 people and checks that cash never falls below the cushion.
+It ends about 73 points above paying minimums, but only about 3 above a good simple rule. The value is a steady plan that never touches the rent.
 
 ## Limits
 
-- This is not a CIBIL, Experian, Equifax or CRIF score. No bureau publishes its formula, so the factor weights are our assumptions.
-- It has not been tested on real borrowers.
-- You type in your details. A real product would fetch the report with consent.
-- The minimum payment is assumed to be 5% of the balance. GST and late fees are not included.
+- **Not yet tried on many real reports.** It reads a published CIBIL sample layout and our own demos in two layouts. Current reports from all four bureaus may differ, so everything it reads is shown for you to correct.
+- Scans and photos cannot be read, only original PDFs.
+- It cannot know whether an account is yours. It asks.
+- A letter does not guarantee a correction, and a correction does not guarantee a higher score.
+- Score forecasts are estimates, not CIBIL, Experian, Equifax or CRIF scores. No bureau publishes its formula.
+- This is not legal advice.
+
+## Run it
+
+```bash
+npm install
+```
+
+```bash
+npm run dev
+```
+
+`npm test` runs the tests. `npm run build:single` writes the whole app to one file, `dist-single/index.html`, which opens with a double-click.
 
 ## Sources
 
-- RBI: [reporting dates for banks from 1 July 2026](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13180&Mode=0), including that repayments count in mid-month files
-- RBI: [₹100 a day when a correction takes over 30 days](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554)
-- CIBIL: [free yearly report and what affects a score](https://www.cibil.com/freecibilscore)
-- CFPB: [credit-builder loans helped people without debt, not those with it](https://www.consumerfinance.gov/data-research/research-reports/targeting-credit-builder-loans/)
-- Ideas built on: [Equifax Optimal Path](https://developer.equifax.com/products/apiproducts/optimal-path) (monthly paths), [GAM Coach](https://arxiv.org/abs/2302.14165) (user-set limits), [Synthesizing Action Sequences](https://cdn.aaai.org/ojs/5996/5996-13-9221-1-10-20200513.pdf) (steps with prerequisites)
+- [RBI: credit reporting directions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13154&Mode=0) and [compensation for late corrections](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554)
+- [Lenders' reporting format, version 3.73](https://www.experian.in/wp-content/uploads/sites/27/2025/05/Uniform-Credit-Reporting-Format-Consumer-Repository.pdf)
+- [One person's CIBIL mix-up](https://mrkaran.dev/posts/fixing-cibil-with-ai/), the reason for the birth-date check
+- Planning ideas: [Equifax Optimal Path](https://developer.equifax.com/products/apiproducts/optimal-path), [GAM Coach](https://arxiv.org/abs/2302.14165), [Synthesizing Action Sequences](https://arxiv.org/abs/1910.00057)

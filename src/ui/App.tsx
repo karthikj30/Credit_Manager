@@ -6,6 +6,11 @@ import { SAMPLES } from '../engine/samples'
 import { visibleOn, type Step } from '../engine/schedule'
 import { MonthChart, RoadChart } from './Charts'
 import { Details } from './Details'
+import { RealData } from './RealData'
+import { ReportPage } from './Report'
+import { useReports } from './useReports'
+import { clock } from '../report/claims'
+import { toProfile, type Money } from '../report/profile'
 import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
 import { describe, disputeLetter, ROUTES, seenBy } from './words'
@@ -16,7 +21,16 @@ const LIKELY = 0.7
 export function App() {
   const store = useStore()
   const { saved, change, plan, busy, failed } = store
+  const reports = useReports()
+  const [tab, setTab] = useState<'report' | 'plan'>(() => (location.hash === '#plan' ? 'plan' : 'report'))
+  const go = (t: typeof tab) => { setTab(t); history.replaceState(null, '', `#${t}`); scrollTo(0, 0) }
   const [letter, setLetter] = useState<Step | null>(null)
+  const planMine = (money: Money) => {
+    const overdue = new Set(reports.claims.filter((c) => c.status === 'open' && clock(c, new Date()).late > 0).map((c) => c.id))
+    const profile = toProfile(reports.reports, reports.cases.filter(reports.isWrong), overdue, money)
+    store.replace({ ...freshState(), sample: 'mine', profile })
+    go('plan')
+  }
   const current = plan?.routes.find((r) => r.route.id === saved.route)
 
   return (
@@ -24,20 +38,27 @@ export function App() {
       <header className="top">
         <div className="wrap">
           <p className="logo">Raasta</p>
-          <p className="tag">A route planner for your credit score</p>
-          <div className="samples" role="group" aria-label="Sample people">
-            {SAMPLES.map((s) => <button type="button" key={s.id} aria-pressed={saved.sample === s.id} title={s.about} onClick={() => change(freshState(s), true)}>{s.name}</button>)}
-          </div>
+          <nav aria-label="Sections">
+            <button type="button" aria-current={tab === 'report' ? 'page' : undefined} onClick={() => go('report')}>Fix my report</button>
+            <button type="button" aria-current={tab === 'plan' ? 'page' : undefined} onClick={() => go('plan')}>Plan my payments</button>
+          </nav>
         </div>
       </header>
+      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : <>
+      <div className="wrap samples" role="group" aria-label="Whose plan">
+        <span>{saved.sample === 'mine' ? (reports.demo ? 'Plan for the demo reports.' : 'Your plan.') : 'Sample plan for:'}</span>
+        {SAMPLES.map((s) => <button type="button" key={s.id} aria-pressed={saved.sample === s.id} title={s.about} onClick={() => store.replace(freshState(s))}>{s.name}</button>)}
+        {saved.sample !== 'mine' && <button type="button" className="text" onClick={() => go('report')}>Make one from my report</button>}
+      </div>
       {failed && <p className="wrap warn" role="alert">The planner hit a problem with these details. Undo your last change or pick a sample.</p>}
       {plan && current ? (
         <main className={busy ? 'busy' : ''} aria-busy={busy}>
           <Hero store={store} current={current} />
           <div className="wrap columns">
             <div>
-              <Steps store={store} current={current} onLetter={setLetter} />
+              <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' ? go('report') : setLetter(x))} />
               <CheckIn store={store} current={current} />
+              <RealData p={saved.profile} />
               <Compare store={store} />
               <Method />
             </div>
@@ -45,6 +66,7 @@ export function App() {
           </div>
         </main>
       ) : !failed && <p className="wrap loading">Working out your route…</p>}
+      </>}
       {letter && <Letter step={letter} store={store} onClose={() => setLetter(null)} />}
     </>
   )
@@ -59,7 +81,7 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
   const hit = chance.findIndex((c) => c >= LIKELY)
   const last = months.length - 1
   const f = months[last].forecast
-  const sample = SAMPLES.find((s) => s.id === saved.sample)!
+  const sample = SAMPLES.find((s) => s.id === saved.sample)
   return (
     <section className="hero">
       <div className="wrap">
@@ -71,7 +93,7 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
           <p>{plan!.shortfall
             ? `Even with nothing extra paid, you would be up to ${rupees(plan!.shortfall.amount)} short. Before anything else, call your lenders and ask for a lower EMI or a payment break. Do not take a new loan to cover this. The route below only holds if the gap gets filled.`
             : <>By {date(end(last))} you would most likely be at about {Math.round(f.mean)}, somewhere from {Math.round(f.low)} to {Math.round(f.high)}. {hit < 0 && p.score < p.target && `The chance of ${p.target} by then is about ${percent(chance[last])}. `}
-              <span className="soft">{saved.log.length ? '' : `Sample person: ${sample.name}. ${sample.about}. `}</span><a href="#details">{saved.log.length ? 'Edit your details' : 'Use your own details'}</a></>}</p>
+              <span className="soft">{saved.log.length || !sample ? '' : `Sample person: ${sample.name}. ${sample.about}. `}</span><button type="button" className="text" onClick={() => document.getElementById('details')?.scrollIntoView({ behavior: 'smooth' })}>{saved.log.length || !sample ? 'Edit your details' : 'Use your own details'}</button></>}</p>
           {hit < 0 && p.score < p.target && p.months < 12 && !plan!.shortfall &&
             <button type="button" onClick={() => change((s) => ({ profile: { ...s.profile, months: Math.min(12, s.profile.months + 3) } }))}>Give it {Math.min(3, 12 - p.months)} more months</button>}
         </div>
@@ -216,7 +238,7 @@ function Compare({ store }: { store: Store }) {
           return <div key={r.name} className={r.main ? 'main' : ''}><span>{r.name}</span><span className="bar"><i style={{ width: `${(Math.max(0, gain) / max) * 100}%` }} /></span><b>{gain >= 0 ? '+' : '−'}{Math.abs(Math.round(gain))}</b><small>{Math.round(r.route.months[last].forecast.mean)} at the end, {rupees(r.route.interest)} interest</small></div>
         })}
       </div>
-      <p className="soft">{edge >= 1 ? `For these details the gap to the best simple rule is about ${Math.round(edge)} points.` : 'For these details a simple rule does just as well.'} Across 200 random borrowers it averaged only 2. The big win is doing any of these instead of paying the minimum.</p>
+      <p className="soft">{edge >= 1 ? `For these details the gap to the best simple rule is about ${Math.round(edge)} points.` : 'For these details a simple rule does just as well.'} Across 200 random borrowers it averaged only about 1 point after two months. The big win is doing any of these instead of paying the minimum.</p>
     </section>
   )
 }
@@ -229,7 +251,7 @@ function Method() {
       <p><b>Every sensible split is considered.</b> It weighs ways to divide that money over your cards and drops those that another beats on cost, score and interest.</p>
       <p><b>Months are searched together.</b> A cheap choice now can cost you later, so it compares whole paths to your deadline, not single months.</p>
       <p><b>Dates are chosen for you.</b> Since July 2026 lenders report your balance as of the 9th, 16th, 23rd and month end. Each payment goes on the first safe day, and Raasta allows two days for it to post.</p>
-      <p><b>Limits.</b> These are estimates, not a CIBIL, Experian, Equifax or CRIF score. The formulas are our own assumptions and have not been tested on real borrowers. Raasta earns nothing from lenders and never suggests settling a debt for less.</p>
+      <p><b>Limits.</b> These are estimates, not a CIBIL, Experian, Equifax or CRIF score. The formulas start from public guidance and one set of real borrowers, and Raasta has not been tested on people over time. Raasta earns nothing from lenders and never suggests settling a debt for less.</p>
       <p className="soft">Rules: <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13180&Mode=0">RBI reporting dates</a>, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554">₹100 a day for late corrections</a>, <a href="https://www.cibil.com/freecibilscore">free yearly report</a>.</p>
     </section>
   )

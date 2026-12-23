@@ -1,6 +1,16 @@
 import { defineConfig, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 
+/**
+ * Locks the published page: the browser itself refuses any network request from it, so a report cannot leave the
+ * device even if a library misbehaved. Only the Google Fonts style sheet and fonts are allowed.
+ */
+const POLICY = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
+const lock = (): Plugin => ({
+  name: 'lock', apply: 'build',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: POLICY }, injectTo: 'head-prepend' }],
+})
+
 /** Puts the script and styles inside index.html, so the whole app is one file you can email or double-click. */
 function singleFile(): Plugin {
   return {
@@ -13,7 +23,8 @@ function singleFile(): Plugin {
       let script = ''
       for (const [name, file] of Object.entries(bundle)) {
         if (file.type === 'chunk') {
-          script += `<script type="module">${file.code.replace(/<\/script/gi, '<\\/script')}</script>`
+          // Vite fills in its preload lists after this step, and one file has nothing to preload.
+          script += `<script type="module">${file.code.replace(/__VITE_PRELOAD__\w*/g, 'void 0').replace(/<\/script/gi, '<\\/script')}</script>`
           html = html.replace(new RegExp(`\\s*<script[^>]*${file.fileName}[^>]*></script>`), '')
         } else if (name.endsWith('.css')) {
           html = html.replace(new RegExp(`<link[^>]*${name}[^>]*>`), () => `<style>${file.source}</style>`)
@@ -26,4 +37,11 @@ function singleFile(): Plugin {
   }
 }
 
-export default defineConfig({ base: './', plugins: [react(), singleFile()] })
+/** `vite build` makes the website. `vite build --mode single` makes one file that opens with a double-click. */
+export default defineConfig(({ mode }) => ({
+  base: './',
+  plugins: [react(), lock(), ...(mode === 'single' ? [singleFile()] : [])],
+  build: mode === 'single'
+    ? { outDir: 'dist-single', rolldownOptions: { output: { codeSplitting: false } } }
+    : { chunkSizeWarningLimit: 2500 },
+}))

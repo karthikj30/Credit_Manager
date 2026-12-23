@@ -50,7 +50,9 @@ export function useStore() {
     if (undoable) setPast((p) => [...p.slice(-19), saved])
     setSaved((s) => ({ ...s, ...(typeof next === 'function' ? next(s) : next) }))
   }, [saved])
-  const undo = () => { const last = past.at(-1); if (last) { setSaved(last); setPast(past.slice(0, -1)) } }
+  /** Someone else's plan: drop the old one at once, so it is never shown beside new details. */
+  const replace = (next: Saved) => { setPlan(null); change(next, true) }
+  const undo = () => { const last = past.at(-1); if (last) { if (last.sample !== saved.sample) setPlan(null); setSaved(last); setPast(past.slice(0, -1)) } }
 
   const formulas = useMemo<Formulas>(() => (saved.belief ? { ...FORMULAS, belief: Float64Array.from(saved.belief) } : FORMULAS), [saved.belief])
   const { profile, limits, start } = saved
@@ -93,6 +95,6 @@ export function useStore() {
     }, true)
   }
 
-  return { saved, change, undo, canUndo: past.length > 0, plan, busy, failed, formulas, prior: FORMULAS, checkIn }
+  return { saved, change, replace, undo, canUndo: past.length > 0, plan, busy, failed, formulas, prior: FORMULAS, checkIn }
 }
 export type Store = ReturnType<typeof useStore>

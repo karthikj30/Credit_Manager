@@ -36,10 +36,14 @@ button.text { background: none; color: var(--ink); padding-inline: 0; text-decor
 .top { background: var(--yellow); color: var(--on-yellow) }
 .top .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding-block: 10px }
 .logo { font-size: 32px }
-.tag { flex: 1 1 200px; max-width: none }
-.samples { display: flex; gap: 4px }
-.samples button { background: none; color: inherit; padding-inline: 12px }
-.samples button[aria-pressed='true'] { background: var(--on-yellow); color: var(--yellow) }
+.top nav { display: flex; gap: 4px }
+.top nav button { background: none; color: inherit; padding-inline: 14px }
+.top nav [aria-current] { background: var(--on-yellow); color: var(--yellow) }
+.samples { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; padding-top: 14px }
+.samples span { margin-inline-end: 6px }
+.samples button:not(.text) { background: var(--panel); color: var(--ink); padding-inline: 14px }
+.samples button[aria-pressed='true'] { background: var(--ink); color: var(--bg) }
+.samples .text { margin-inline-start: 10px }
 .loading { padding-block: 80px; font-size: 20px }
 main { transition: opacity .15s }
 main.busy { opacity: .72 }
@@ -153,14 +157,58 @@ dialog { border: 0; border-radius: 10px; background: var(--bg); color: var(--ink
 dialog::backdrop { background: rgb(0 0 0 / .55) }
 pre { white-space: pre-wrap; font: 15px/1.5 Mukta, system-ui, sans-serif; background: var(--panel); padding: 16px; border-radius: 6px; max-height: 50vh; overflow-y: auto; overflow-wrap: anywhere }
 
+
+.answer p .text { min-height: 0; padding-block: 0 }
+.report { display: grid; gap: 52px; padding-bottom: 72px }
+.report > section { width: 100%; display: grid; gap: 14px }
+.report .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 28px 56px; align-items: start }
+.upload { display: grid; gap: 14px }
+.drop { display: grid; gap: 12px; justify-items: start; background: var(--panel); border-radius: 10px; padding: clamp(18px, 3vw, 28px); outline: 2px dashed transparent; outline-offset: -8px }
+.drop.over { outline-color: var(--line) }
+button.main { background: var(--yellow); color: var(--on-yellow); font-size: 18px; font-weight: 700; min-height: 54px; padding-inline: 26px }
+.lock { display: flex; flex-wrap: wrap; gap: 10px; align-items: end }
+.why { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 40px; border-top: 1px solid var(--rule); padding-top: 22px }
+.why b { display: block; font: 600 36px/1.1 var(--head) }
+.loaded, .cases { list-style: none; margin: 0; padding: 0 }
+.loaded li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; border-bottom: 1px solid var(--rule) }
+.loaded b { font: 600 22px/1 var(--head); min-width: 86px }
+.loaded button { margin-inline-start: auto }
+.cases > li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 14px 48px; padding-block: 22px; border-top: 1px solid var(--rule) }
+.what { display: grid; gap: 6px; align-content: start }
+.what ul { margin: 0; padding-inline-start: 20px }
+.bureau { font: 600 17px/1 var(--head); justify-self: start; background: var(--road); color: #f1f0ec; border-radius: 4px; padding: 5px 9px 3px }
+.side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; align-content: start }
+.side .do { display: flex; flex-wrap: wrap; gap: 4px 18px; align-items: center }
+.proof { background: var(--panel); border-radius: 6px }
+.proof th, .proof td { text-align: start; padding: 7px 12px; border: 0; vertical-align: top; white-space: normal }
+.proof th:first-child { padding-inline-start: 12px; white-space: nowrap; width: 1% }
+.proof td { font-weight: 700 }
+.days { position: relative; height: 12px; background: var(--rule); border-radius: 4px; margin-top: 6px; max-width: 460px }
+.days i { display: block; height: 100%; background: var(--line); border-radius: 4px }
+.days i.late { background: light-dark(#c4352b, #e4685e) }
+.days em { position: absolute; top: -4px; width: 2px; height: 20px; background: var(--ink) }
+.news { background: var(--yellow); color: var(--on-yellow); border-radius: 10px; padding: clamp(18px, 3vw, 28px); display: grid; gap: 8px }
+.read { display: grid; margin-top: 10px }
+.read h4 { margin: 16px 0 0; font-size: 16px }
+.line { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 20px; border-bottom: 1px solid var(--rule); min-height: 48px }
+.line details { flex: 1 1 300px }
+.line summary { flex-wrap: wrap; gap: 0 12px; padding-block: 6px }
+.line .fields { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-block: 6px 12px }
+.mine { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer }
+.mine input { width: 20px; height: 20px; accent-color: var(--ink) }
+.checkin { display: grid; gap: 14px }
+.money { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
+.money button { min-height: 46px }
+
 @media (max-width: 960px) {
+  .report .hero, .cases > li, .why { grid-template-columns: minmax(0, 1fr) }
   .hero > .wrap:first-child, .columns { grid-template-columns: minmax(0, 1fr) }
   .fields { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) }
 }
 @media (max-width: 600px) {
   .routes { grid-template-columns: minmax(0, 1fr) }
   .steps li { grid-template-columns: 50px minmax(0, 1fr) }
-  .do { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 18px }
+  .steps .do { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 18px }
   .bars > div { grid-template-columns: minmax(0, 1fr) 48px }
   .bars > div > span:first-child { grid-column: 1 / -1 }
   .compare small { grid-column: 1 / -1 }
