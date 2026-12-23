@@ -130,7 +130,7 @@ th:first-child, td:first-child { text-align: start; padding-inline-start: 0; whi
 .compare i { background: var(--muted-line) }
 .compare .main i { background: var(--line) }
 .compare .main span:first-child { font-weight: 700 }
-.compare small { grid-column: 2 / -1; font-size: 14px; color: var(--soft) }
+.compare small, .holding small { grid-column: 2 / -1; font-size: 14px; color: var(--soft) }
 
 .details { display: grid; gap: 14px; background: var(--panel); border-radius: 10px; padding: 22px }
 .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: end }
@@ -200,6 +200,10 @@ button.main { background: var(--yellow); color: var(--on-yellow); font-size: 18p
 .money { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
 .money button { min-height: 46px }
 
+.tick { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; cursor: pointer }
+.tick input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink) }
+.steps li.done h3 { text-decoration: line-through }
+.steps li.done > time, .steps li.done > div:nth-child(2) { opacity: .65 }
 .ifs label { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 150px) 48px; gap: 4px 14px; align-items: center; min-height: 48px; padding-block: 6px; border-bottom: 1px solid var(--rule); cursor: pointer }
 .ifs input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink) }
 .ifs small { display: block; font-size: 14px; color: var(--soft) }
@@ -242,7 +246,7 @@ button.main { background: var(--yellow); color: var(--on-yellow); font-size: 18p
   .steps .do { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 18px }
   .bars > div { grid-template-columns: minmax(0, 1fr) 48px }
   .bars > div > span:first-child { grid-column: 1 / -1 }
-  .compare small { grid-column: 1 / -1 }
+  .compare small, .holding small { grid-column: 1 / -1 }
   th, td { padding-inline: 6px; font-size: 14px }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important } }

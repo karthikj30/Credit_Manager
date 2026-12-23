@@ -18,6 +18,7 @@
 4. **Press "Skip ahead a month".** The next report shows it was fixed, and what is owed for being a day late. The score change here is invented for the demo, so say so.
 5. **Press "Make my plan".** The balances come from the report. Show the balance line staying above the cushion.
 6. **Open "See ahead".** Show the typical score for this file and its range. Move the "Main loan" slider and show how the dates to apply change. Compare the table rows: usual habits hurt either the main loan or the smaller ones.
+7. **Scroll to "Is it worth moving your loan?"** Change the cost of moving to ₹5,00,000 and show that Raasta says no. This is closest to what Sure does.
 
 If you have your own report, try it at home first. Do not show a real person's report in an interview.
 
@@ -59,6 +60,9 @@ From Kaggle: "Leading Indian Bank & CIBIL Real-World Dataset", 51,336 borrowers 
 
 **"Is there bias in the model?"**
 I left gender, marital status and education out on purpose. That does not prove it is fair: 88% of the people in the data are men, so it may fit women less well. I would test that next.
+
+**"What do you know about Sure, and how does this fit?"**
+Your site says "Never Pay More on your Home Loans". You show people their score, help them get their own bank to cut the rate, or help them switch. Raasta covers the step before that: fix the report and raise the score, so the offer is better. "See ahead" picks when to apply, and "Is it worth moving your loan?" shows the saving after fees. I would test this first with users who track a home loan but have a low score.
 
 **"Have you tested it on real reports?"**
 On a published CIBIL sample layout, which it reads exactly, and on demos I made. Not on many current reports. That is the first thing I would do next, with people's consent.

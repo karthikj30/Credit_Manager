@@ -15,7 +15,7 @@ import { toProfile, type Money } from '../report/profile'
 import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
 import { ics } from '../ics'
-import { Footer, WhatIf } from './Extras'
+import { Footer, HoldingBack, WhatIf } from './Extras'
 import { save } from './files'
 import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter } from './words'
 
@@ -65,6 +65,7 @@ export function App() {
           <Hero store={store} current={current} />
           <div className="wrap columns">
             <div>
+              <HoldingBack plan={plan} />
               <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} />
               <CheckIn store={store} current={current} />
               <WhatIf plan={plan} />
@@ -130,10 +131,12 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
   )
 }
 
+const stepKey = (s: Step) => `${s.id}-${s.month}`
+
 function Steps({ store, current, onLetter }: { store: Store; current: PlannedRoute; onLetter: (s: Step) => void }) {
   const { saved, change, plan, undo, canUndo } = store
   const p = plan!.ctx.profile
-  const { limits } = saved
+  const { limits, done = [] } = saved
   const [open, setOpen] = useState(0)
   const at = Math.min(open, current.route.months.length - 1)
   const month = current.route.months[at]
@@ -170,14 +173,18 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
       )}
       <MonthChart month={month} cash={current.cash[at]} steps={steps} buffer={p.buffer} />
       {steps.length === 0 && <p>Nothing extra this month. Pay your usual bills on time.</p>}
+      {steps.length > 0 && <p className="soft" role="status">{steps.filter((s) => done.includes(stepKey(s))).length} of {steps.length} done. The plan itself moves on when you check in.</p>}
       <ol className="steps">
         {steps.map((s) => {
           const w = describe(s, p)
+          const key = stepKey(s)
+          const ticked = done.includes(key)
           return (
-            <li key={s.id}>
+            <li key={s.id} className={ticked ? 'done' : ''}>
               <time dateTime={`${s.date.getFullYear()}-${s.date.getMonth() + 1}-${s.date.getDate()}`}><b>{s.date.getDate()}</b>{s.date.toLocaleDateString('en-IN', { month: 'short' })}<br />{weekday(s.date)}</time>
               <div><h3>{w.title}</h3><p>{w.why}</p>{w.note && <p className="note">{w.note}</p>}<p className="soft">{s.kind === 'dispute' ? `Should show at the bureau by ${shortDate(s.atBureau)}` : seenBy(s)}</p></div>
               <div className="do">
+                <label className="tick"><input type="checkbox" aria-label={`Done: ${w.title}`} checked={ticked} onChange={() => change({ done: ticked ? done.filter((x) => x !== key) : [...done, key] })} />Done</label>
                 {s.kind === 'dispute' && !p.errors.find((e) => e.id === s.ref)?.filed && <button type="button" onClick={() => onLetter(s)}>Write the letter</button>}
                 {s.kind === 'settled' && s.amount > 0 && <button type="button" onClick={() => onLetter(s)}>Before you pay</button>}
                 <button type="button" className="text" onClick={() => refuse(s)}>{s.kind === 'pay' ? 'Too much for me' : 'I can’t do this'}</button>
@@ -201,6 +208,7 @@ function CheckIn({ store, current }: { store: Store; current: PlannedRoute }) {
   const month = current.route.months[0]
   const next = addDays(month.calendar.start, month.calendar.length)
   const when = visibleOn(month)
+  const left = current.steps.filter((s) => s.month === 0 && !saved.done?.includes(stepKey(s))).length
   const real = +value
   const ok = value !== '' && real >= 300 && real <= 900
   const now = factorBelief(formulas)
@@ -215,10 +223,15 @@ function CheckIn({ store, current }: { store: Store; current: PlannedRoute }) {
         <label className="field" htmlFor="real"><span>Your real score, from {shortDate(when)}</span><span className="input"><input id="real" type="number" inputMode="numeric" min={300} max={900} placeholder={`${Math.round(month.forecast.low)} to ${Math.round(month.forecast.high)} expected`} value={value} onChange={(e) => setValue(e.target.value)} /></span></label>
         <button type="submit" disabled={!ok || busy}>Save and replan</button>
       </form>
-      <p className="soft">By {shortDate(when)} everything you did this month should be on your report. Saving assumes you followed the steps and moves the plan to the month starting {date(next)}. If something went differently, correct your details afterwards.</p>
+      <p className="soft">By {shortDate(when)} everything you did this month should be on your report. {left > 0 && `${left} of this month’s steps ${left === 1 ? 'is' : 'are'} not ticked yet. `}Saving assumes you followed them all and moves the plan to the month starting {date(next)}. If something went differently, correct your details afterwards.</p>
       {last && <p className={last.surprise ? 'warn' : 'result'} role="status">{last.surprise
         ? `You scored ${last.real}, but Raasta expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. Almost no formula explains that, so something new may be on your report. Get your free report and look for accounts or applications you do not recognise.`
         : `You scored ${last.real}; Raasta expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. The forecast above now leans on the formulas that came closest.`}</p>}
+      {saved.log.length > 0 && <>
+        <h3>Forecast against real</h3>
+        <table><thead><tr><th scope="col">Month to</th><th scope="col">Raasta expected</th><th scope="col">Your real score</th></tr></thead>
+          <tbody>{saved.log.map((c) => <tr key={c.when}><th scope="row">{shortDate(new Date(c.when))}</th><td>{Math.round(c.expected[0])} to {Math.round(c.expected[1])}</td><td>{c.real}</td></tr>)}</tbody></table>
+      </>}
       <h3>What seems to matter for your score</h3>
       <div className="bars">
         {FACTORS.map((name, k) => (

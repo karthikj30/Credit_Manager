@@ -17,6 +17,8 @@ export interface Saved {
   start: string
   belief: number[] | null
   log: CheckIn[]
+  /** Steps ticked off this month. Older saves do not have it. */
+  done?: string[]
 }
 
 const KEY = 'raasta-v1'
@@ -25,7 +27,7 @@ const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.g
 
 export const freshState = (sample = SAMPLES[0]): Saved => ({
   sample: sample.id, profile: structuredClone(sample.profile), limits: { blocked: [], caps: {} },
-  route: 'fast', start: today().toISOString(), belief: null, log: [],
+  route: 'fast', start: today().toISOString(), belief: null, log: [], done: [],
 })
 
 function load(): Saved {
@@ -90,6 +92,7 @@ export function useStore() {
       profile: rollForward(plan.ctx, month, realScore),
       limits: shiftCaps(limits),
       start: next.toISOString(),
+      done: [],
       belief: Array.from(result.formulas.belief),
       log: [...saved.log, { when: next.toISOString(), expected: [month.forecast.low, month.forecast.high], real: realScore, surprise: result.surprise }],
     }, true)

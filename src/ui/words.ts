@@ -97,3 +97,27 @@ I will pay after I receive your confirmation.
 Name: ____________________
 Registered mobile number: ____________________`
 }
+
+/** Asks the user's own lender to match a lower rate, which costs nothing to try. */
+export function matchLetter(owed: number, years: number, now: number, offer: number, today = new Date()): string {
+  return `Subject: Request to lower the interest rate on my loan
+
+Date: ${date(today)} ${today.getFullYear()}
+
+To the Branch Manager,
+
+  Loan account number: ____________________
+
+I owe about ${rupees(owed)} on this loan, with ${years} ${years === 1 ? 'year' : 'years'} left, at ${now}% a year. Another lender has offered me ${offer}%.
+
+I would like to stay with you. My credit score is ______. Please tell me in writing:
+
+  1. The lowest rate you can give me now, and the date it would start.
+  2. Any fee for changing the rate.
+  3. My new EMI if the end date of the loan stays the same.
+
+If you cannot come close to ${offer}%, please also send me the exact amount needed to close the loan and the list of my property or other papers you hold.
+
+Name: ____________________
+Registered mobile number: ____________________`
+}

@@ -1,11 +1,29 @@
 import { useRef, useState } from 'react'
 import type { Plan } from '../engine/plan'
-import { changesFor, emi, whatIf, type ChangeId } from '../engine/whatif'
+import { changesFor, holdingBack, switchLoan, whatIf, type ChangeId } from '../engine/whatif'
 import { Num } from './Details'
 import { backup, restore, save } from './files'
 import { rupees } from './format'
+import { matchLetter } from './words'
 
 const signed = (n: number) => (Math.round(n) ? `${n > 0 ? '+' : '−'}${Math.abs(Math.round(n))}` : '0')
+
+export function HoldingBack({ plan }: { plan: Plan }) {
+  const rows = holdingBack(plan.ctx)
+  const max = Math.max(1, ...rows.map((r) => r.cost))
+  return (
+    <section>
+      <h2>What is holding your score back</h2>
+      <p>Roughly how many points you would gain if that one thing were perfect.</p>
+      <div className="bars holding">
+        {rows.map((r) => (
+          <div key={r.name}><span>{r.name}</span><span className="bar"><i style={{ width: `${(r.cost / max) * 100}%` }} /></span><b>{Math.round(r.cost)}</b><small>{r.why}</small></div>
+        ))}
+      </div>
+      <p className="soft">Averages over {plan.ctx.formulas.size} possible formulas, not a bureau’s own. They do not add up to one total.</p>
+    </section>
+  )
+}
 
 export function WhatIf({ plan }: { plan: Plan }) {
   const [on, setOn] = useState<ChangeId[]>([])
@@ -40,27 +58,32 @@ export function WhatIf({ plan }: { plan: Plan }) {
   )
 }
 
-export function RateValue() {
-  const [amount, setAmount] = useState(2_000_000)
-  const [years, setYears] = useState(20)
-  const [now, setNow] = useState(9.5)
-  const [better, setBetter] = useState(8.75)
-  const ok = amount > 0 && years > 0 && years <= 40 && now >= 0 && now <= 60 && better >= 0 && better <= 60
+export function SwitchLoan() {
+  const [owed, setOwed] = useState(3_000_000)
+  const [years, setYears] = useState(15)
+  const [now, setNow] = useState(9.25)
+  const [offer, setOffer] = useState(8.5)
+  const [fees, setFees] = useState(20_000)
+  const ok = owed > 0 && years > 0 && years <= 40 && now >= 0 && now <= 60 && offer >= 0 && offer <= 60 && fees >= 0
   const months = Math.round(years * 12)
-  const gap = ok ? emi(amount, months, now) - emi(amount, months, better) : 0
+  const r = switchLoan(owed, months, now, offer, fees)
   return (
     <section>
-      <h2>What a better rate is worth</h2>
-      <p>Lenders often give better rates to higher scores. Type two rates that lenders have really quoted you. The numbers here are only an example.</p>
+      <h2>Is it worth moving your loan?</h2>
+      <p>A better score can get you a cheaper offer. Type your loan and a rate a lender has really quoted you. The numbers here are only an example.</p>
       <div className="fields four">
-        <Num id="rate-amount" label="Loan" unit="₹" step={10_000} value={amount} onChange={setAmount} />
-        <Num id="rate-years" label="Years" value={years} onChange={setYears} max={40} />
-        <Num id="rate-now" label="Rate now" unit="%" step={0.05} value={now} onChange={setNow} max={60} />
-        <Num id="rate-better" label="Better rate" unit="%" step={0.05} value={better} onChange={setBetter} max={60} />
+        <Num id="loan-owed" label="You still owe" unit="₹" step={10_000} value={owed} onChange={setOwed} />
+        <Num id="loan-years" label="Years left" value={years} onChange={setYears} max={40} />
+        <Num id="loan-now" label="Rate now" unit="%" step={0.05} value={now} onChange={setNow} max={60} />
+        <Num id="loan-offer" label="Rate offered" unit="%" step={0.05} value={offer} onChange={setOffer} max={60} />
+        <Num id="loan-fees" label="Cost of moving" unit="₹" step={1_000} value={fees} onChange={setFees} />
       </div>
-      <p className="result ifs-total" role="status">{!ok ? 'Fill in all four to see the difference.' : gap > 0
-        ? <><b>{rupees(gap * months)} less</b> over the whole loan. Your EMI would be {rupees(emi(amount, months, better))} instead of {rupees(emi(amount, months, now))}.</>
-        : 'The second rate is not lower, so it saves nothing.'}</p>
+      <p className="result ifs-total" role="status">{!ok ? 'Fill in all five to see the difference.'
+        : r.monthly <= 0 ? 'The offered rate is not lower, so moving saves nothing.'
+        : r.net <= 0 ? `Not worth it. Moving costs ${rupees(fees)}, but you would only save ${rupees(r.monthly * months)}.`
+        : <><b>{rupees(r.net)} saved</b> after the cost of moving. Your EMI falls from {rupees(r.before)} to {rupees(r.after)}{fees > 0 ? `, and you are ahead after ${r.payback === 1 ? '1 month' : `${r.payback} months`}` : ''}.</>}</p>
+      <p className="soft">This keeps the same end date. Starting a new, longer loan can cost more even at a lower rate. Moving counts as a new application, so use the dates above. Ask your own lender to match the rate first.</p>
+      {ok && r.monthly > 0 && <details><summary>Letter asking your own lender to match it</summary><pre tabIndex={0}>{matchLetter(owed, years, now, offer)}</pre></details>}
     </section>
   )
 }
