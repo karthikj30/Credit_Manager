@@ -6,6 +6,8 @@ Most credit apps in India show you a score and say "use less of your limit". Raa
 
 Everything runs in the browser. There is no server, no login, and no loan offers.
 
+**Live app:** https://raasta-credit.vercel.app
+
 ## Try it
 
 ```bash
