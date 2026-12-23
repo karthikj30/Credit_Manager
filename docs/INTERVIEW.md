@@ -10,13 +10,17 @@
 
 **Do not say "nobody has ever done this".** Say: "I did not find it in any Indian app. The closest is Equifax Optimal Path in the US, which also learns from similar consumers. Mine adds exact ageing, a checked range and the best dates to apply."
 
-## Two more ideas to lead with
+## Three more ideas to lead with
 
-**Shock test.** "A plan that spends every spare rupee looks best on paper, then one hospital bill makes you miss an EMI. So I put the plan through 1,000 possible futures. For the sample person, every bill gets paid in only 62 of 100. The app finds that keeping ₹31,000 aside raises it to 90." It builds on papers about [advice that lasts](https://arxiv.org/abs/2509.22102) and [spending a paycheck well](https://arxiv.org/abs/2403.06011). I read their abstracts, not the full papers.
+**Shock test.** "A plan that spends every spare rupee looks best on paper, then one hospital bill makes you miss an EMI. So I put the plan through 1,000 possible futures. For the sample person, every bill gets paid in only 62 of 100. The app finds that keeping ₹31,000 aside raises it to 90." It builds on a paper about [spending a paycheck well](https://arxiv.org/abs/2403.06011), which leaves out surprise bills.
+
+**Room above the target.** "Reaching 750 is not the same as having 750 on the day the bank checks. One more application and one expensive month, and the sample person's chance drops from 76% to 51%. So the app says: aim for about 785." It builds on a paper about [advice that lasts](https://arxiv.org/abs/2509.22102). That paper is about people competing for limited places, so I took the idea, not its method.
 
 **Apply now, or wait?** "Everyone says raise your score first. But waiting costs rent. The app joins the score forecast to seven banks' live rate tables. For the sample person the answer is: borrow now, then move the loan in July." This is the part closest to what Sure does.
 
-I did not find either one in an Indian app. Say it that way.
+I did not find any of the three in an Indian app. Say it that way.
+
+**If they ask for the MVP and USP:** both are at the top of the README. In one line: "The MVP takes one person from a wrong report to a dated plan to a bank. The USP is that it learns from real borrowers and tests its own advice before giving it."
 
 ## A 4-minute demo
 
@@ -24,7 +28,7 @@ I did not find either one in an Indian app. Say it that way.
 2. **Birth dates.** The two bureaus disagree. Press "Yes, it is wrong" on the CIBIL one. This check exists because [one writer's wrong birth date](https://mrkaran.dev/posts/fixing-cibil-with-ai/) pulled a stranger's loans into their file.
 3. **The Sahyadri loan.** Experian says closed, CIBIL says open. Neither report shows the mistake alone. Press "Write the complaint" and show the proof and the rule. Then "I sent it, start the clock".
 4. **Press "Skip ahead a month".** The next report shows it was fixed, and what is owed for being a day late. The score change here is invented for the demo, so say so.
-5. **Press "Make my plan".** The balances come from the report. Show the balance line staying above the cushion.
+5. **Press "Make my plan".** The balances come from the report. Press a few days on the calendar and show the balance staying above the money kept aside. Then open **Predictions** and show "Will 750 still hold when you apply?"
 6. **Open "See ahead".** Show the typical score for this file and its range. Move the "Main loan" slider and show how the dates to apply change. Compare the table rows: usual habits hurt either the main loan or the smaller ones.
 7. **Scroll to "Is it worth moving your loan?"** Change the cost of moving to ₹5,00,000 and show that CreditManager says no. This is closest to what Sure does.
 
@@ -58,9 +62,14 @@ If you have your own report, try it at home first. Do not show a real person's r
 
 **Monte Carlo with a binary search.** Draw 1,000 futures once and use the same ones for every cushion. The rule is: pay extra only from money above the cushion. With that rule, a bigger cushion can never leave you with less money on any day, so it can never cause a missed bill. That is why binary search finds the smallest safe cushion. The tests check it against trying many cushions.
 
+**Weighted quantile.** For each of the 300 formulas, work out how many points two ordinary slips would cost. Sort those losses and walk up until formulas holding 80% of the weight are covered. That loss is the room to keep above the target. The tests check that one point less is not enough.
+
 **Bayesian update.** Formulas that predicted your real score well gain weight.
 
 ## Hard questions
+
+**"Did you read the papers you mention?"**
+The notes in `docs/RESEARCH.md` say which ones were read in full and which only as an abstract. Read the main ones yourself before the interview. Start with FACE, Time Can Invalidate Algorithmic Recourse and Durable Recourse, and be ready to explain one in your own words.
 
 **"Is this just synthetic data?"**
 The tool works on your own report, not on sample data. The rules come from RBI and the lenders' reporting format. The starting weights come from 51,336 real borrowers. The demo person and the error test are made up, and I say so.

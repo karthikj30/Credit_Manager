@@ -7,6 +7,7 @@ India first (CIBIL, Experian, Equifax, CRIF High Mark), with global products and
 | Tag | Meaning |
 |---|---|
 | **[Read]** | The source was opened and the relevant part read |
+| **[Full text]** | The whole main text was read, from introduction to conclusion. Appendices were mostly skipped |
 | **[Abstract]** | Only the abstract was read |
 | **[Earlier]** | Taken from the four earlier research files and not opened again for this report. Treat as less certain |
 | **Not verified** | Could not be confirmed |
@@ -257,17 +258,17 @@ Status: **Product** = already used in a real product. **Demo** = code or demo ex
 | 5 | [Credit builder loans trial](https://www.povertyactionlab.org/sites/default/files/research-paper/working-paper_802_Credit-Building-Loans_UnitedStates_Oct2020.pdf). Burke, Jamison, Karlan, Mihaly, Zinman, 2020, updated 2022 **[Abstract]**, with the [CFPB summary](https://www.consumerfinance.gov/data-research/research-reports/targeting-credit-builder-loans/) **[Read]** | Do these loans build credit? Randomised offer | US credit union. No average gain: it helped people without debt and hurt some who already had loans | One lender. Code: not verified. **Product** (Self) |
 | 6 | [Boston Youth Credit Building Initiative](https://onlinelibrary.wiley.com/doi/abs/10.1111/joca.12265). Modestino, Sederberg, Tuller, 2019 **[Earlier]** | Does one-to-one coaching help? Randomised trial | Young US adults. +26 points after 18 months | One programme. Code: not verified. **Paper** as an app |
 | 7 | [Evaluating Rent Reporting](https://www.urban.org/sites/default/files/2025-06/Evaluating_Rent_Reporting_as_a_Pathway_to_Build_Credit_0.pdf). Urban Institute, 2025 **[Read: summary]** | Does reporting rent help? Randomised trial | 269 US renters **[Earlier]**. More people had a score. No clear change in average scores | Small. Code: no. **Product** (CreditLadder, Esusu) |
-| 8 | [GAM Coach](https://arxiv.org/abs/2302.14165). Wang, Vaughan, Caruana, Chau, 2023 **[Read: parts]** | People differ in what they can change. They set limits and the plan is recalculated using integer programming, a way to find the best whole-number choice | LendingClub loans. 41 people found it usable and preferred personal plans | Tested with volunteers, not over time. Code: yes. **Demo** |
+| 8 | [GAM Coach](https://arxiv.org/abs/2302.14165). Wang, Vaughan, Caruana, Chau, 2023 **[Full text]** | People differ in what they can change. They set limits and the plan is recalculated using integer programming, a way to find the best whole-number choice | LendingClub loans, 41 paid volunteers. 33 of 41 chose a plan built from their own limits over a default one. Chosen plans changed about 2 things. 32 of 41 tried "what if" values without being asked | People pretended to be rejected applicants, and there was no control group. 7 of 41 met advice that made no sense. Code: yes. **Demo** |
 | 9 | [ReVise](https://arxiv.org/abs/2508.00002). Bhattacharjee, Yuan, Dasgupta, 2025 **[Read: parts]** | People are shown the goal but not the steps. A visual tool shows the path | A credit-risk data set and 12 graduate students | Very small test of experts. Code: not verified. **Paper** |
-| 10 | [Reinforcement Learning Paycheck Optimization](https://arxiv.org/abs/2403.06011). Alaluf, Crippa, Geng, Jing, Krishnan, Kulkarni and others, 2024 **[Read: parts]** | How to divide income between goals. A program learns by trial and error in simulation | Simulated finances | Not about scores, no real users. [Code](https://github.com/gengsinong/paycheck_optimization) **[Earlier]**. **Demo** |
+| 10 | [Reinforcement Learning Paycheck Optimization](https://arxiv.org/abs/2403.06011). Alaluf, Crippa, Geng, Jing, Krishnan, Kulkarni and others, 2024 **[Full text]** | How to divide income between goals at once, instead of finishing them one by one. A program learns by trial and error, with fixed and with changing interest rates | Simulated finances only | Not about scores, no real users, no test against missed bills. [Code](https://github.com/gengsinong/paycheck_optimization) is linked in the paper. **Demo** |
 | 11 | [Repayment policy for multiple loans](https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0175782). Rios-Solis, Saucedo-Espinosa, Caballero-Robledo, 2017 **[Abstract]** | Which loan to pay first. Finds the cheapest schedule | Simulated cases based on real data. Saves about 4% on average, up to 40% | Minimises cost, not score. Code: not verified. **Paper** |
-| 12 | [Synthesizing Action Sequences for Modifying Model Decisions](https://arxiv.org/abs/1910.00057). Ramakrishnan, Lee, Albarghouthi, 2020 **[Abstract]** | Some actions need others first. Searches for an ordered list of steps | Includes loan data. Solved most test cases **[Earlier]** | No real users. Code: listed in the paper **[Earlier]**. **Demo** |
+| 12 | [Synthesizing Action Sequences for Modifying Model Decisions](https://arxiv.org/abs/1910.00057). Ramakrishnan, Lee, Albarghouthi, 2020 **[Full text]** | Some actions need others first. Searches for the cheapest ordered list of up to 4 steps | 300 rejected cases. Solved 100 of 100 (German credit), 90 of 100 (Adult) and 62 of 100 (Fannie Mae home loans) | Steps can be fragile: only half of the Adult answers survived a 3% slip in following them. No real users. **Demo** |
 | 13 | [Algorithmic Recourse Over Time](https://arxiv.org/abs/2309.06969). Fonseca and others, 2023 **[Read: parts]** | Does advice stay good? Simulates many people following it | Simulation. Advice becomes less reliable as models and competition change | Simulation only. Code: not verified. **Paper** |
 | 14 | [Actionable Recourse in Linear Classification](https://arxiv.org/abs/1809.06514). Ustun, Spangher, Liu, 2018 **[Abstract]** | Finds changes a person can really make, using integer programming | Credit-scoring examples | Simple models only. [Code](https://github.com/ustunb/actionable-recourse) **[Earlier]**. **Demo** |
 | 15 | [From Counterfactual Explanations to Interventions](https://arxiv.org/abs/2002.06278). Karimi, Schölkopf, Valera, 2020 **[Abstract]** | Knowing where to be is not knowing how to get there. Uses cause and effect | Mostly theory | True causes are rarely known. Code: not verified. **Paper** |
 | 16 | [Recourse under imperfect causal knowledge](https://arxiv.org/abs/2006.06831). Karimi, von Kügelgen, Schölkopf, Valera, 2020 **[Abstract]** | Proves success cannot be guaranteed without the true rules, so it picks actions likely to work | Data details not in the abstract | Still needs some knowledge of causes. Code: not verified. **Paper** |
 | 17 | [ROAR](https://arxiv.org/abs/2102.13620). Upadhyay, Joshi, Lakkaraju, 2021 **[Abstract]** | Lenders change their models. Finds advice that survives the change | Data details not in the abstract | Safer advice costs more effort. Code: not verified. **Demo** via others' copies **[Earlier]** |
-| 18 | [FACE](https://arxiv.org/abs/1909.09369). Poyiadzi, Sokol, Santos-Rodriguez, De Bie, Flach, 2019 **[Abstract]** | Avoids impossible advice by moving only through situations real people are in | Data details not in the abstract | Common is not the same as possible for you. Included in CARLA **[Earlier]**. **Demo** |
+| 18 | [FACE](https://arxiv.org/abs/1909.09369). Poyiadzi, Sokol, Santos-Rodriguez, De Bie, Flach, 2019 **[Full text]** | Joins real people who are close to each other into a graph. Advice must follow the shortest path through well-populated areas | Small examples, not a study of real borrowers | Common is not the same as possible for you, and it has no clock. Included in CARLA **[Earlier]**. **Demo** |
 | 19 | [How Do Individuals Repay Their Debt?](https://www.nber.org/papers/w24161) Gathergood, Mahoney, Stewart, Weber, 2018 **[Abstract]**, with a [US follow-up](https://www.nber.org/papers/w25557) **[Abstract]** | Watches how people split card payments | Real card data. People match payments to balances, not to interest | Describes, does not fix. Code: listed by the journal **[Earlier]**. **Paper** |
 | 20 | [Side Effects of Nudging](https://ideas.repec.org/a/oup/rfinst/v34y2021i5p2580-2607..html). Medina, 2021 **[Abstract]** | Do reminders help? Field experiment in Brazil | Card late fees fell 14% but overdraft fees rose 9%. People with past overdrafts paid 5% more in total | Fees, not scores. Code: not verified. **Paper** as a finding |
 | 21 | [Semblance of Success in Nudging Consumers](https://www.nber.org/papers/w31926). Guttman-Kenney, Adams, Hunt, Laibson, Stewart, Leary, 2023 **[Abstract]** | Stops people defaulting to the minimum payment. Field experiment | Fewer chose minimum autopay, but debt did not fall and missed payments rose | Tests one nudge. Code: not verified. **Paper** as a finding |
@@ -352,9 +353,9 @@ Why:
 
 | Paper | What it adds |
 |---|---|
-| [FACE](https://arxiv.org/abs/1909.09369), 2019 **[Abstract]** | Only suggest situations real people are in |
-| [Time Can Invalidate Algorithmic Recourse](https://arxiv.org/abs/2410.08007). De Toni, Teso, Lepri, Passerini, 2024 **[Abstract]** | Advice takes time, and can fail if time is ignored |
-| [Conformalized Quantile Regression](https://arxiv.org/abs/1905.03222). Romano, Patterson, Candès, 2019 **[Abstract]** | Ranges whose success rate can be checked |
+| [FACE](https://arxiv.org/abs/1909.09369), 2019 **[Full text]** | Only suggest situations real people are in |
+| [Time Can Invalidate Algorithmic Recourse](https://arxiv.org/abs/2410.08007). De Toni, Teso, Lepri, Passerini, 2024 **[Full text]** | Advice takes time, and even "robust" advice can fail if the world drifts. The authors say they could not test on real people, because data that follows the same borrowers is private. This app has the same gap |
+| [Conformalized Quantile Regression](https://arxiv.org/abs/1905.03222). Romano, Patterson, Candès, 2019 **[Full text]** | Ranges whose success rate can be checked. Across 11 data sets, its 90% ranges held about 90% of cases and were shorter than older methods' |
 
 - **Closest product:** Equifax Optimal Path (US) also learns from similar consumers. So "learning from similar people" is not new. The new parts are exact ageing, a checked range, choosing dates to apply, and Indian data.
 - **Main weakness:** the public Indian data shows people at one moment. Only following the same people over time can prove a forecast.
@@ -369,6 +370,7 @@ Checked again on 23 December 2026. "Not found" means it did not turn up in these
 | Best dates to apply for several loans or cards | **Not found** | Guides only give general advice, such as spacing applications out |
 | Comparing two bureaus' reports to prove a mistake | **Not found as a tool** | Guides tell people to [compare them by hand](https://letsinvest.in/credit-score/compare) |
 | Testing a payment plan against surprise bills | **Not found** | Planners read here assume that every month goes as expected |
+| Working out how far above the target to aim, so that the score lasts | **Not found** | Simulators model one change at a time, such as [CIBIL's own](https://www.cibil.com/faq/score-simulator) |
 | Joining a score forecast to banks' rates: apply now, wait or move | **Not found** | Loan sites compare today's rates only |
 | Counting the ₹100 a day owed | **Not found as a tool** | [Guides explain the rule](https://letsinvest.in/credit-score/fix-credit-report) |
 | Reading a report without uploading it | **Not found** | [CCAOI](https://ccaoi.org/credit-crm-software) describes itself as cloud-based |
@@ -381,20 +383,23 @@ Checked again on 23 December 2026. "Not found" means it did not turn up in these
 
 **The algorithms are not new.** The Hungarian algorithm, dynamic programming, knapsack, beam search and gradient boosted trees are all well known. What is original is how they are combined for this problem.
 
-### Two ideas added after a last search
+### Three ideas added after a last search
 
-Searched on 23 December 2026: GitHub, the web and recent papers. Neither idea was found in an Indian app.
+Searched on 23 December 2026: GitHub, the web and recent papers. None of the three was found in an Indian app.
 
 | Idea | What papers add | What the app does |
 |---|---|---|
-| **Shock test** | [Durable recourse](https://arxiv.org/abs/2509.22102), 2025: advice should still hold later. [Paycheck optimisation](https://arxiv.org/abs/2403.06011), 2024: how to split income over bills and debts. [Beyond robust recourse](https://arxiv.org/abs/2611.32543), 2026: advice should hold across several models. All **[Abstract]** | Runs the plan through 1,000 futures and finds the smallest cushion that keeps every bill paid in 90 of 100 |
-| **Apply now, or wait?** | The same idea of several plausible models, here 300 score formulas | Joins the forecast to banks' published rates and compares borrowing now, waiting, and moving the loan later |
+| **Shock test** | [Paycheck optimisation](https://arxiv.org/abs/2403.06011), 2024 **[Full text]**: split income over many goals together, including an emergency fund. Its simulated income always arrives and no surprise bill comes | Runs the plan through 1,000 futures and finds the smallest cushion that keeps every bill paid in 90 of 100 |
+| **Room above the target** | [Durable recourse](https://arxiv.org/abs/2509.22102), 2025 **[Full text]**: advice that only just reaches today's cut-off often fails when the person comes back, so its method suggests higher targets. The paper is about people competing for limited places, tested in simulation | Puts two ordinary slips, one application and one expensive month, on top of the plan. Then finds how many points above the target survive both in 8 of 10 formulas |
+| **Apply now, or wait?** | No paper found does this. It uses the same 300 formulas | Joins the forecast to banks' published rates and compares borrowing now, waiting, and moving the loan later |
 
-[RecourseBench](https://arxiv.org/abs/2606.16113), 2026 **[Abstract]**, compares recourse methods on shared tests. It is a good place to look for the next idea.
+**A warning from the same research.** [Beyond robust recourse](https://arxiv.org/abs/2611.32543), 2026 **[Full text]**, shows that very safe advice asks more of the person and pushes everyone towards what the majority does. It argues that lenders should share the burden by choosing models that keep their promises. That is why the app shows the extra room as a choice and does not raise the target by itself.
 
-**Public GitHub projects.** Search found 57 for "credit score improvement", 98 for "credit score simulator" and 169 for "debt payoff planner". From their descriptions, most are simulators, trackers or lenders' risk models. None described a shock test or an apply-now-or-wait answer. Descriptions can leave things out.
+[RecourseBench](https://arxiv.org/abs/2606.16113), 2026 **[Full text]**, compares 27 methods on shared tests, including how much advice still works after the lender's model changes. It is a good place to look for the next idea.
 
-**Weakness of both.** The surprises are assumptions, and the loan answer assumes that today's rates stay the same.
+**Public GitHub projects.** Search found 57 for "credit score improvement", 98 for "credit score simulator" and 169 for "debt payoff planner". The main scoring and planning code of the closest ones was read, but not their tests, styling or AI chat code. In that code, scores come from fixed weights that the authors chose, and plans assume that every month goes as expected. None had a shock test, room above the target or an apply-now-or-wait answer. Other projects may.
+
+**Weakness of all three.** The surprises and slips are assumptions, and the loan answer assumes that today's rates stay the same.
 
 ### Bank rates used in "Compare banks"
 

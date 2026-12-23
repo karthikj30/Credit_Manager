@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
 import { RULES, showDate, type Case } from '../report/audit'
 import { letterPdf } from '../pdf/plan'
 import { calendar, clock, DESKS, letter, OMBUDSMAN, TOTAL_DAYS, LENDER_DAYS, type Claim, type LetterKind } from '../report/claims'
@@ -19,7 +19,7 @@ const FREE = [
   ['Equifax', 'https://www.equifax.co.in/en/support/free-credit-report'], ['CRIF High Mark', 'https://www.crifhighmark.com/'],
 ] as const
 
-export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Money) => void }) {
+export function ReportPage({ store, onPlan, preview }: { store: Reports; onPlan: (m: Money) => void; /** The plan's month, shown until a report is open. */ preview?: ReactNode }) {
   const [open, setOpen] = useState<{ claim: Claim; kind: LetterKind; filed: boolean } | null>(null)
   const { reports, cases, claims } = store
   const waiting = cases.filter((c) => !store.claimFor(c))
@@ -43,6 +43,7 @@ export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Mone
         </div>
         {reports.length === 0 && <Why />}
       </section>
+      {reports.length === 0 && preview}
       {store.news && <NewsBox store={store} />}
       {claims.length > 0 && <section className="wrap"><h2>Your complaints</h2><ul className="cases">{claims.map((c) => <ClaimRow key={c.id} c={c} store={store} onLetter={(kind) => setOpen({ claim: c, kind, filed: true })} />)}</ul></section>}
       {wrong.length > 0 && <section className="wrap"><h2>Wrong entries</h2><ul className="cases">{wrong.map((c) => <CaseRow key={c.id} c={c}>

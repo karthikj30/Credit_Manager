@@ -3,7 +3,7 @@ import { drawFormulas, forecast } from '../src/engine/formulas'
 import { makePlan } from '../src/engine/plan'
 import { factsOf, makeContext, startState } from '../src/engine/planner'
 import { SAMPLES } from './people'
-import { changesFor, emi, extraMoney, holdingBack, switchLoan, whatIf } from '../src/engine/whatif'
+import { changesFor, emi, extraMoney, holdingBack, interestByYear, switchLoan, vitals, waysToPay, whatIf } from '../src/engine/whatif'
 import { ics } from '../src/ics'
 import { BUREAUS, dues, freeReports, isStale } from '../src/reminders'
 import { backup, restore } from '../src/ui/files'
@@ -160,4 +160,47 @@ describe('backup', () => {
     for (const bad of ['', '{}', 'null', '[]', '{"app":"creditmanager"}', '{"app":"creditmanager","data":{"creditmanager-v1":{"profile":{"cards":1}}}}', '{"app":"creditmanager","data":{"creditmanager-report-v1":{"reports":[{}],"claims":[]}}}']) expect(restore(bad), bad).toBe(false)
     expect(store.get('creditmanager-v1')).toBe('keep')
   })
+})
+
+describe('three ways to pay', () => {
+  const ctxOf = (i: number) => makeContext(SAMPLES[i].profile, none, F, today)
+  it('gives the most points, the most interest saved and the smallest card first', () => {
+    for (let i = 0; i < 3; i++) for (const amount of [1_000, 12_000, 30_000, 95_000, 400_000]) {
+      const [score, rate, small] = waysToPay(ctxOf(i), amount), now = SAMPLES[i].profile.score
+      const shown = (w: typeof score) => Math.round(w.forecast.mean - now)
+      expect(shown(score)).toBeGreaterThanOrEqual(Math.max(shown(rate), shown(small)))
+      expect(rate.interest).toBeGreaterThanOrEqual(Math.max(score.interest, small.interest) - 1e-6)
+      for (const w of [score, rate, small]) expect(w.pay.reduce((a, p) => a + p.amount, 0) + w.left).toBeCloseTo(amount, 6)
+      for (const w of [score, rate, small]) for (const c of w.cards) expect(c.to).toBeLessThanOrEqual(c.from + 1e-9)
+    }
+  })
+  it('puts a small amount on the dearest card, or on the smallest one', () => {
+    const [, rate, small] = waysToPay(ctxOf(0), 10_000), { cards } = SAMPLES[0].profile
+    expect(rate.pay.map((p) => p.id)).toEqual([[...cards].sort((a, b) => b.rate - a.rate)[0].id])
+    expect(small.pay.map((p) => p.id)).toEqual([[...cards].sort((a, b) => a.balance - b.balance)[0].id])
+  })
+})
+
+it('closing a card takes its limit away as well as its debt', () => {
+  const ctx = makeContext({ ...SAMPLES[0].profile, cards: [{ ...SAMPLES[0].profile.cards[0], limit: 100_000, balance: 60_000 }, { ...SAMPLES[0].profile.cards[1], limit: 100_000, balance: 0 }] }, none, F, today)
+  // 60% on one card stays 60% there, but the total goes from 30% to 60%.
+  expect(whatIf(ctx, ['close']).mean).toBeLessThan(ctx.profile.score - 1)
+  expect(whatIf(ctx, ['cards30', 'close']).mean).toBeCloseTo(whatIf(ctx, ['close', 'cards30']).mean, 9)
+})
+
+it('adds up loan interest to the same total as the EMIs', () => {
+  const years = interestByYear(3_000_000, 180, 9.25), each = emi(3_000_000, 180, 9.25)
+  expect(years).toHaveLength(16); expect(years[0]).toBe(0)
+  expect(years.at(-1)).toBeCloseTo(each * 180 - 3_000_000, 2)
+  for (let i = 1; i < years.length; i++) expect(years[i]).toBeGreaterThan(years[i - 1])
+  expect(interestByYear(3_000_000, 180, 8.5, 20_000)[0]).toBe(20_000)
+  expect(interestByYear(100_000, 30, 0).at(-1)).toBeCloseTo(0, 6)
+})
+
+it('sums up a money situation', () => {
+  const p = SAMPLES[0].profile, v = vitals(makeContext(p, none, F, today))
+  expect(v.use).toBeCloseTo(168_500 / 220_000, 9); expect(v.interest).toBeCloseTo(94_000 * 0.036 + 41_000 * 0.0375 + 33_500 * 0.0325, 6)
+  expect(v.fixed).toBeGreaterThan(p.loans[0].emi)
+  const none_ = vitals(makeContext({ ...p, cards: [], loans: [], salary: 0 }, none, F, today))
+  expect([none_.use, none_.load, none_.interest]).toEqual([null, null, 0])
 })

@@ -2,14 +2,15 @@ import type { PlannedRoute, Plan } from '../engine/plan'
 import { chanceOf, type Formulas } from '../engine/formulas'
 import { visibleOn } from '../engine/schedule'
 import { ladder } from '../engine/banks'
-import { line, useCursor, useWidth } from './Charts'
+import { durable } from '../engine/durable'
+import { shortRupees, Trend, useCursor, useWidth } from './Charts'
 import { percent, rupees, shortDate } from './format'
 
 const LOAN = { kind: 'home', salaried: true, amount: 3_500_000, months: 240 } as const
 const round = (x: number) => (x < 0.01 ? 'under 1%' : x > 0.99 ? 'over 99%' : percent(x))
 
 /** Three questions people ask about a plan, each with one chart. */
-export function Outlook({ plan, current, formulas, likely, onBanks }: { plan: Plan; current: PlannedRoute; formulas: Formulas; likely: number; onBanks: () => void }) {
+export function Outlook({ plan, current, formulas, likely, onBanks, aim }: { aim: (target: number) => void; plan: Plan; current: PlannedRoute; formulas: Formulas; likely: number; onBanks: () => void }) {
   const { profile: p } = plan.ctx
   const months = current.route.months
   const dates = months.map(visibleOn)
@@ -44,10 +45,11 @@ export function Outlook({ plan, current, formulas, likely, onBanks }: { plan: Pl
         <p>Each column counts how many of the {formulas.size} formulas end there on {shortDate(dates.at(-1)!)}. {p.score < p.target && 'Blue ones reach your target.'}</p>
         <Spread each={months.at(-1)!.forecast.each} belief={formulas.belief} target={p.target} now={p.score} />
       </section>
+      {p.score < p.target && <Hold plan={plan} current={current} aim={aim} labels={dates.map(shortDate)} />}
       {start > 0 && <section>
         <h2>How fast will my card debt fall?</h2>
         <p>{owed.at(-1)! < 1 ? 'To nothing' : `To ${rupees(owed.at(-1)!)}`} by {shortDate(dates.at(-1)!)}, from {rupees(start)} today. {full ? 'Paying only minimums while you keep spending would fill a card to its limit.' : <>Paying only minimums would leave {rupees(lazy.at(-1)!)}{saved >= 100 && ` and cost ${rupees(saved)} more in interest`}.</>}</p>
-        <Owed owed={owed} lazy={lazy} labels={['Today', ...dates.map(shortDate)]} />
+        <Trend labels={['Today', ...dates.map(shortDate)]} from={0} format={rupees} axis={shortRupees} series={[{ name: 'This plan', values: owed, look: 'main' }, { name: 'Paying only minimums', values: lazy, look: 'muted' }]} summary={`Card debt falls from ${rupees(start)} to ${rupees(owed.at(-1)!)} on this plan, against ${rupees(lazy.at(-1)!)} if you pay only minimums.`} />
       </section>}
       {then && <section>
         <h2>What could that do for a home loan?</h2>
@@ -58,6 +60,27 @@ export function Outlook({ plan, current, formulas, likely, onBanks }: { plan: Pl
         <p><button type="button" onClick={onBanks}>Compare banks</button></p>
       </section>}
     </>
+  )
+}
+
+/** Reaching a target is not the same as still being there on the day you apply. */
+function Hold({ plan, current, aim, labels }: { plan: Plan; current: PlannedRoute; aim: (target: number) => void; labels: string[] }) {
+  const { profile: p } = plan.ctx
+  const d = durable(plan.ctx, current.route, p.target)
+  const max = Math.max(1, ...d.drops.map((x) => x.drop))
+  const end = d.months.at(-1)!
+  const reach = Math.min(900, Math.ceil(d.aim / 5) * 5)
+  return (
+    <section>
+      <h2>Will {p.target} still hold when you apply?</h2>
+      <p>Just touching {p.target} is fragile. One new application and one expensive month before the bank checks, and the chance of still having it falls from {round(end.clean)} to {round(end.slipped)}.</p>
+      <Trend labels={labels} from={0} tall={190} format={round} axis={percent} series={[{ name: 'If nothing goes wrong', values: d.months.map((m) => m.clean), look: 'main' }, { name: 'After both slips', values: d.months.map((m) => m.slipped), look: 'bad' }]} summary={`Chance of having ${p.target}: ${round(end.clean)} if nothing goes wrong, ${round(end.slipped)} after both slips.`} />
+      <h3>What each slip costs</h3>
+      <div className="bars slips">{d.drops.map((x) => <div key={x.id}><span>{x.name}</span><span className="bar"><i style={{ width: `${(Math.max(0, x.drop) / max) * 100}%` }} /></span><b>{Math.round(x.drop)}</b></div>)}</div>
+      <p className="result">{d.room > 0 ? <>Aim for about <b>{reach}</b> before you apply. Those extra points are room for both slips in 8 of 10 formulas.</> : 'You have room for both slips already.'}</p>
+      {reach > p.target && <p><button type="button" onClick={() => aim(reach)}>Make {reach} my target</button></p>}
+      <p className="soft">Points are averages over {plan.ctx.formulas.size} possible formulas. This idea comes from research on advice that lasts, which finds that aiming only at today’s cut-off often fails later.</p>
+    </section>
   )
 }
 
@@ -84,34 +107,6 @@ function Spread({ each, belief, target, now }: { each: Float64Array; belief: Flo
         </svg>
       )}
       {at !== null && <div className="tip" style={{ left: Math.min(Math.max(x(bins[at].from) + wide / 2, 90), w - 90), top: -8 }}><b>{bins[at].share > 0 ? round(bins[at].share) : 'none'}</b><span>of formulas say {bins[at].from} to {bins[at].from + WIDE - 1}</span></div>}
-    </div>
-  )
-}
-
-function Owed({ owed, lazy, labels }: { owed: number[]; lazy: number[]; labels: string[] }) {
-  const [ref, w] = useWidth()
-  const top = 26, h = 190, left = 48, right = 16
-  const max = Math.max(...owed, ...lazy) * 1.06
-  const x = (i: number) => left + (i * (w - left - right)) / (owed.length - 1)
-  const y = (v: number) => top + h - (v / max) * h
-  const pts = (v: number[]) => v.map((s, i) => [x(i), y(s)] as [number, number])
-  const { at, handlers } = useCursor(owed.length, x)
-  const short = (v: number) => (v < 1 ? '0' : v >= 100_000 ? `${+(v / 100_000).toFixed(1)}L` : `${Math.round(v / 1000)}K`)
-  const every = Math.ceil(56 / ((w - left - right) / (owed.length - 1)))
-  return (
-    <div className="month-chart" ref={ref}>
-      {w > 0 && (
-        <svg width={w} height={top + h + 24} role="img" aria-label={`Card debt falls from ${rupees(owed[0])} to ${rupees(owed.at(-1)!)} on this plan, against ${rupees(lazy.at(-1)!)} if you pay only minimums. Use arrow keys to read each month.`} {...handlers}>
-          {[0, 0.5, 1].map((t) => { const v = (max / 1.06) * t; return <g key={t}><line x1={left} x2={w - right} y1={y(v)} y2={y(v)} className="grid" /><text x={left - 8} y={y(v) + 4} textAnchor="end" className="tick">{short(v)}</text></g> })}
-          {labels.map((l, i) => i % every === 0 && (i === 0 || w - right - x(i) > 30 || i === labels.length - 1) && <text key={l} x={x(i)} y={top + h + 17} textAnchor={i === 0 ? 'start' : i === labels.length - 1 ? 'end' : 'middle'} className="tick">{l}</text>)}
-          <path d={`${line(pts(owed))}L${x(owed.length - 1)} ${y(0)}L${x(0)} ${y(0)}Z`} className="band-fill" />
-          <path d={line(pts(lazy))} className="line-muted" />
-          <path d={line(pts(owed))} className="line-main draw" pathLength={1} />
-          {at !== null && <><line x1={x(at)} x2={x(at)} y1={top} y2={top + h} className="cursor" /><circle cx={x(at)} cy={y(owed[at])} r={5} className="dot" /></>}
-        </svg>
-      )}
-      {at !== null && <div className="tip" style={{ left: Math.min(Math.max(x(at), 100), w - 100), top: -8 }}><b>{rupees(owed[at])}</b><span>owed on cards, {labels[at] === 'Today' ? 'today' : `by ${labels[at]}`}</span><span>Paying only minimums: {rupees(lazy[at])}</span></div>}
-      <p className="key"><span><i className="k-line" />This plan</span><span><i className="k-line muted" />Paying only minimums</span></p>
     </div>
   )
 }

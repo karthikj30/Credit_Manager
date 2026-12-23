@@ -3,11 +3,10 @@ import { addDays } from '../engine/dates'
 import type { Plan, PlannedRoute } from '../engine/plan'
 import { shockTest, type ShockTest } from '../engine/shock'
 import { whatIf } from '../engine/whatif'
-import { line, useCursor, useWidth } from './Charts'
+import { line, niceTicks, shortRupees, useCursor, useWidth } from './Charts'
 import { percent, rupees, shortDate } from './format'
 
 const GOAL = 0.9
-const short = (v: number) => (Math.abs(v) < 500 ? '0' : Math.abs(v) >= 100_000 ? `${(v / 100_000).toFixed(1)}L` : `${Math.round(v / 1000)}K`)
 /** Never rounds a risk away: 99.6% is not "100 in 100". */
 const of100 = (x: number) => (x >= 1 ? 100 : Math.min(99, Math.round(x * 100)))
 
@@ -69,13 +68,13 @@ function Fan({ r, start, buffer }: { r: ShockTest; start: Date; buffer: number }
   const y = (v: number) => top + h - ((v - min) / (max - min)) * h
   const pts = (v: number[]) => v.map((s, i) => [x(i), y(s)] as [number, number])
   const { at, handlers } = useCursor(n, x)
-  const grid = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max * 0.95)
+  const grid = niceTicks(0, max)
   const every = Math.ceil(n / (w < 480 ? 3 : 6))
   return (
     <div className="month-chart" ref={ref}>
       {w > 0 && (
         <svg width={w} height={top + h + 24} role="img" aria-label={`Bank balance across futures. By the end: ${rupees(r.fan.low[n - 1])} in a bad one, ${rupees(r.fan.mid[n - 1])} in the middle, ${rupees(r.fan.high[n - 1])} in a good one. Use arrow keys to read each day.`} {...handlers}>
-          {grid.map((v) => <g key={v}><line x1={left} x2={w - right} y1={y(v)} y2={y(v)} className="grid" /><text x={left - 8} y={y(v) + 4} textAnchor="end" className="tick">{short(v)}</text></g>)}
+          {grid.map((v) => <g key={v}><line x1={left} x2={w - right} y1={y(v)} y2={y(v)} className="grid" /><text x={left - 8} y={y(v) + 4} textAnchor="end" className="tick">{shortRupees(v)}</text></g>)}
           {Array.from({ length: Math.ceil(n / every) }, (_, i) => i * every).map((i) => <text key={i} x={x(i)} y={top + h + 17} textAnchor={i === 0 ? 'start' : 'middle'} className="tick">{shortDate(addDays(start, i))}</text>)}
           <path d={`${line(pts(r.fan.high))}L${pts(r.fan.low).reverse().map(([a, b]) => `${a.toFixed(1)} ${b.toFixed(1)}`).join('L')}Z`} className="band-fill fade" />
           <line x1={left} x2={w - right} y1={y(buffer)} y2={y(buffer)} className="target" />
@@ -106,7 +105,7 @@ function Enough({ r, buffer }: { r: ShockTest; buffer: number }) {
       {w > 0 && (
         <svg width={w} height={top + h + 26} role="img" aria-label={`Futures with every bill paid, by cushion: ${c.map((q) => `${rupees(q.cushion)} ${percent(q.safe)}`).join(', ')}`} {...handlers}>
           {ticks.map((g) => <g key={g}><line x1={left} x2={w - right} y1={y(g)} y2={y(g)} className="grid" /><text x={left - 8} y={y(g) + 4} textAnchor="end" className="tick">{Math.round(g * 100)}%</text></g>)}
-          {[0, 0.25, 0.5, 0.75, 1].filter((t) => w > 420 || t % 0.5 === 0).map((t) => <text key={t} x={x(t * end)} y={top + h + 19} textAnchor={t === 1 ? 'end' : 'middle'} className="tick">₹{short(t * end)}</text>)}
+          {niceTicks(0, end, w > 420 ? 5 : 3).map((t) => <text key={t} x={x(t)} y={top + h + 19} textAnchor={x(t) > w - right - 24 ? 'end' : 'middle'} className="tick">{shortRupees(t)}</text>)}
           <line x1={left} x2={w - right} y1={y(GOAL)} y2={y(GOAL)} className="target" />
           <path d={`${line(c.map((q) => [x(q.cushion), y(q.safe)]))}V${top + h}H${left}Z`} className="band-fill" />
           <path d={line(c.map((q) => [x(q.cushion), y(q.safe)]))} className="line-main draw" pathLength={1} />

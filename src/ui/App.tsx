@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { addDays, dayDiff } from '../engine/dates'
 import { chanceOf, FACTORS, factorBelief } from '../engine/formulas'
-import type { PlannedRoute } from '../engine/plan'
+import type { Plan, PlannedRoute } from '../engine/plan'
 import type { Profile } from '../engine/types'
 import { SAMPLES } from '../engine/samples'
 import { visibleOn, type Step } from '../engine/schedule'
+import { holdingBack, vitals } from '../engine/whatif'
 import { FuturePage } from './Future'
-import { Dial, MonthChart, RoadChart } from './Charts'
+import { CardHeat, Dial, shortRupees, Trend } from './Charts'
 import { Details } from './Details'
 import { RealData } from './RealData'
 import { ReportPage } from './Report'
@@ -19,7 +20,7 @@ import { ics } from '../ics'
 import { dues } from '../reminders'
 import { planPdf, letterPdf } from '../pdf/plan'
 import { BanksPage } from './Banks'
-import { Calendar } from './Calendar'
+import { MonthGlance, Spending } from './Calendar'
 import { Coins, MyCards, Thinking } from './CreditCard'
 import { useRates } from './live'
 import { Shock } from './Shock'
@@ -32,7 +33,7 @@ import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter }
 /** We call a target "likely" once 7 in 10 formulas agree. */
 const LIKELY = 0.7
 
-const PARTS = [['todo', 'To do'], ['calendar', 'Calendar'], ['shock', 'Shock test'], ['outlook', 'Predictions'], ['try', 'Try changes'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
+const PARTS = [['todo', 'To do'], ['outlook', 'Predictions'], ['shock', 'Shock test'], ['try', 'Try changes'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
 
 const TABS = [['report', 'Fix my report'], ['plan', 'Plan my payments'], ['ahead', 'See ahead'], ['banks', 'Compare banks']] as const
 type Tab = (typeof TABS)[number][0]
@@ -84,7 +85,7 @@ export function App() {
           <p className="private" title="Nothing you enter leaves this browser"><Icon name="lock" size={17} /><span>Stays on your device</span></p>
         </div>
       </header>
-      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} later={later} formulas={store.formulas} rent={samePerson ? saved.profile.bills.find((b) => /rent/i.test(b.name))?.amount ?? 0 : 0} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
+      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} preview={plan && current && <section className="wrap"><h2>Then it plans every day of your month</h2><p className="soft">{saved.sample === 'mine' ? 'Your own plan.' : `A made-up person, ${who ?? 'Karthik'}.`} Press any day to see what happens to the money.</p><MonthGlance p={plan.ctx.profile} current={current} /><p><button type="button" onClick={() => go('plan')}>See the whole plan</button></p></section>} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} later={later} formulas={store.formulas} rent={samePerson ? saved.profile.bills.find((b) => /rent/i.test(b.name))?.amount ?? 0 : 0} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
       <div className="wrap samples" >
         <span>{saved.sample === 'mine' ? (reports.demo ? 'Plan for the demo reports.' : 'Your plan.') : `Sample plan: ${who ?? 'Karthik'}. All numbers are made up.`}</span>
         {saved.sample === 'mine' ? <button type="button" className="text" onClick={() => store.replace(freshState())}>See Karthik’s sample</button> : <button type="button" className="text" onClick={() => go('report')}>Make one from my report</button>}
@@ -93,14 +94,14 @@ export function App() {
       {plan && current ? (
         <main className={busy ? 'busy' : ''} aria-busy={busy}>
           <Hero store={store} current={current} />
+          <Dashboard store={store} current={current} />
           <div className="wrap columns">
             <div>
               <div className="parts" role="tablist" aria-label="Parts of your plan">{PARTS.map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
-              {part === 'todo' && <><MyCards cards={plan.ctx.profile.cards} after={current.route.months[0].facts.cardUse} by={visibleOn(current.route.months[0])} /><HoldingBack plan={plan} />
+              {part === 'todo' && <><MyCards cards={plan.ctx.profile.cards} after={current.route.months[0].facts.cardUse} by={visibleOn(current.route.months[0])} />
               <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} /></>}
-              {part === 'calendar' && <Calendar p={plan.ctx.profile} current={current} onExport={() => exportCalendar(plan.ctx.profile, current)} />}
               {part === 'shock' && <Shock plan={plan} current={current} setCushion={(buffer) => change((s) => ({ profile: { ...s.profile, buffer } }), true)} />}
-              {part === 'outlook' && <Outlook plan={plan} current={current} formulas={store.formulas} likely={LIKELY} onBanks={() => go('banks')} />}
+              {part === 'outlook' && <Outlook plan={plan} current={current} formulas={store.formulas} likely={LIKELY} onBanks={() => go('banks')} aim={(target) => change((s) => ({ profile: { ...s.profile, target } }), true)} />}
               {part === 'checkin' && <CheckIn store={store} current={current} />}
               {part === 'try' && <><WhatIf plan={plan} /><ExtraMoney plan={plan} /></>}
               {part === 'proof' && <><Compare store={store} /><RealData p={saved.profile} /><Method /></>}
@@ -146,29 +147,73 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
         </div>
         <Dial score={p.score} next={f.mean} by={end(last)} target={p.target} />
       </div></div>
-      <div className="wrap">
-        <div className="routes" role="radiogroup" aria-label="Choose a route">
-          {plan!.routes.map(({ route, steps }) => {
-            const at = route.months.findIndex((m) => chanceOf(formulas, m.forecast, p.target) >= LIKELY)
-            return (
-              <button type="button" role="radio" aria-checked={route.id === saved.route} key={route.id} onClick={() => change({ route: route.id })}>
-                <b>{ROUTES[route.id].name}</b>
-                <span>{ROUTES[route.id].about}</span>
-                <span className="facts">{at >= 0 ? `Likely by ${shortDate(end(at))}` : `About ${Math.round(route.months[last].forecast.mean)} by ${shortDate(end(last))}`}<br />{rupees(route.interest + route.fees)} in interest and fees<br />{steps.length} steps</span>
-              </button>
-            )
-          })}
-        </div>
-      </div>
-      <div className="wrap"><div className="card road-card">
-      <header><h2>Your road to {p.target}</h2><p className="key"><span><i className="k-line" />CreditManager’s forecast</span><span><i className="k-line muted" />Paying only minimums</span></p></header>
-      <RoadChart score={p.score} target={p.target} start={new Date(saved.start)} route={current.route} minimum={plan!.rules[0].route} reached={hit} />
-      <details className="table"><summary>See the numbers</summary>
-        <div className="scroll"><table><thead><tr><th>By</th><th>Low</th><th>Likely</th><th>High</th><th>Chance of {p.target}</th><th>Limit used</th></tr></thead>
-          <tbody>{months.map((m, i) => <tr key={i}><td>{shortDate(end(i))}</td><td>{Math.round(m.forecast.low)}</td><td>{Math.round(m.forecast.mean)}</td><td>{Math.round(m.forecast.high)}</td><td>{percent(chance[i])}</td><td>{percent(m.facts.totalUse)}</td></tr>)}</tbody></table></div>
-      </details>
-      </div></div>
     </section>
+  )
+}
+
+/** The whole plan on one screen: month, balance, routes, forecast and cards. */
+function Dashboard({ store, current }: { store: Store; current: PlannedRoute }) {
+  const { saved, change, plan, formulas } = store
+  const { profile: p } = plan!.ctx
+  const months = current.route.months, last = months.length - 1
+  const chance = months.map((m) => chanceOf(formulas, m.forecast, p.target))
+  const dates = months.map(visibleOn)
+  const by = shortDate(dates[last])
+  return (
+    <div className="wrap dash">
+      <MonthGlance p={p} current={current} onExport={() => exportCalendar(p, current)} />
+      <Tiles plan={plan!} />
+      <div className="routes" role="radiogroup" aria-label="Choose a route">
+        {plan!.routes.map(({ route, steps }) => {
+          const at = route.months.findIndex((m) => chanceOf(formulas, m.forecast, p.target) >= LIKELY)
+          return (
+            <button type="button" role="radio" aria-checked={route.id === saved.route} key={route.id} onClick={() => change({ route: route.id })}>
+              <b>{ROUTES[route.id].name}</b>
+              <span>{ROUTES[route.id].about}</span>
+              <span className="facts">{at >= 0 ? `Likely by ${shortDate(dates[at])}` : `About ${Math.round(route.months[last].forecast.mean)} by ${by}`}<br />{rupees(route.interest + route.fees)} in interest and fees<br />{steps.length} steps</span>
+            </button>
+          )
+        })}
+      </div>
+      <div className="pair-row">
+        <section className="card">
+          <h2>Your road to {p.target}</h2>
+          <Trend labels={['Today', ...dates.map(shortDate)]} format={(v) => `${Math.round(v)}`} goal={{ value: p.target, name: `Target ${p.target}` }}
+            series={[{ name: 'With CreditManager', values: [p.score, ...months.map((m) => m.forecast.mean)], look: 'main' }, { name: 'Paying only minimums', values: [p.score, ...plan!.rules[0].route.months.map((m) => m.forecast.mean)], look: 'muted' }]}
+            band={{ low: [p.score, ...months.map((m) => m.forecast.low)], high: [p.score, ...months.map((m) => m.forecast.high)] }} bandName="8 in 10 formulas"
+            summary={`Forecast from ${p.score} today to about ${Math.round(months[last].forecast.mean)} by ${by}.`} />
+          <details className="table"><summary>See the numbers</summary>
+            <div className="scroll"><table><thead><tr><th>By</th><th>Low</th><th>Likely</th><th>High</th><th>Chance of {p.target}</th><th>Limit used</th></tr></thead>
+              <tbody>{months.map((m, i) => <tr key={i}><td>{shortDate(dates[i])}</td><td>{Math.round(m.forecast.low)}</td><td>{Math.round(m.forecast.mean)}</td><td>{Math.round(m.forecast.high)}</td><td>{percent(chance[i])}</td><td>{percent(m.facts.totalUse)}</td></tr>)}</tbody></table></div>
+          </details>
+        </section>
+        <Spending p={p} current={current} />
+      </div>
+      <div className="pair-row even">
+        {p.cards.length > 0 && <section className="card">
+          <h2>How full each card gets</h2>
+          <p>A stronger blue means fuller. A tick marks 30% or less, the usual guide.</p>
+          <CardHeat labels={['Today', ...dates.map(shortDate)]} rows={[
+            ...p.cards.map((c, i) => ({ name: c.name, use: [c.limit > 0 ? c.balance / c.limit : 1, ...months.map((m) => m.facts.cardUse[i])] })),
+            ...(p.cards.length > 1 ? [{ name: 'All cards', use: [p.cards.reduce((n, c) => n + c.balance, 0) / Math.max(1, p.cards.reduce((n, c) => n + c.limit, 0)), ...months.map((m) => m.facts.totalUse)] }] : []),
+          ]} />
+        </section>}
+        <HoldingBack plan={plan!} />
+      </div>
+    </div>
+  )
+}
+
+/** Four numbers that say how things stand. */
+function Tiles({ plan }: { plan: Plan }) {
+  const v = vitals(plan.ctx), worst = holdingBack(plan.ctx).reduce((a, b) => (b.cost > a.cost ? b : a))
+  return (
+    <ul className="tiles">
+      {v.use !== null && <li><span>Card limit in use</span><b>{percent(v.use)}</b><span className="meter"><i style={{ width: percent(Math.min(1, v.use)) }} /><em style={{ left: '30%' }} /></span><small>{shortRupees(v.balance)} of {shortRupees(v.limit)}. The mark is 30%.</small></li>}
+      {worst.cost >= 1 && <li><span>Biggest thing holding you back</span><b>{Math.round(worst.cost)} points</b><small>{worst.name}</small></li>}
+      {v.interest >= 1 && <li><span>Card interest</span><b>{rupees(v.interest)}</b><small>a month, if you carry today’s balances</small></li>}
+      {v.load !== null && <li><span>EMIs and card minimums</span><b>{percent(v.load)}</b><small>of your take-home. Lenders check this before a new loan.</small></li>}
+    </ul>
   )
 }
 
@@ -185,6 +230,7 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
   const month = current.route.months[at]
   const steps = current.steps.filter((s) => s.month === at)
   const total = month.decision.extra.reduce((a, b) => a + b, 0)
+  const ticks = steps.filter((s) => done.includes(stepKey(s))).length
 
   const refuse = (s: Step) => change((x) => ({
     limits: s.kind === 'pay'
@@ -214,9 +260,8 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
           {Object.entries(limits.caps).map(([m, v]) => <button type="button" key={m} onClick={() => lift(undefined, m)}>At most {rupees(v)} extra in month {+m + 1} ×</button>)}
         </div>
       )}
-      <MonthChart month={month} cash={current.cash[at]} steps={steps} buffer={p.buffer} />
       {steps.length === 0 && <p>Nothing extra this month. Pay your usual bills on time.</p>}
-      {steps.length > 0 && <p className="soft" role="status">{steps.filter((s) => done.includes(stepKey(s))).length} of {steps.length} done. The plan itself moves on when you check in.</p>}
+      {steps.length > 0 && <div className="progress"><p role="status"><b>{ticks} of {steps.length} done</b> <span className="soft">The plan itself moves on when you check in.</span></p><span className="bar"><i style={{ width: percent(ticks / steps.length) }} /></span></div>}
       <ol className="steps">
         {steps.map((s) => {
           const w = describe(s, p)

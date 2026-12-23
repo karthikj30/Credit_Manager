@@ -10,13 +10,11 @@
   --brand: #12349c;
   --gold: #ffc531;
   --on-gold: #1c1a10;
-  --road: light-dark(#1d2842, #050914);
-  --stone: light-dark(#ffffff, #e6ebf6);
   --line: light-dark(#1f5eea, #6f9dff);
   --muted-line: light-dark(#96a2b8, #6c7a96);
   --bad: light-dark(#c8372d, #f07a6c);
   --warn: light-dark(#fdebe8, #42202a);
-  --c1: light-dark(#1f5eea, #5b8dff); --c2: light-dark(#e08a00, #cf8a1e); --c3: light-dark(#8a3fd1, #a06be0); --c4: light-dark(#e0457b, #e0608c); --c5: light-dark(#0e8fb3, #2a9bbd);
+  --c1: light-dark(#1f5eea, #5b8dff); --c2: light-dark(#e08a00, #cf8a1e); --c3: light-dark(#8a3fd1, #a06be0); --c4: light-dark(#e0457b, #e0608c); --c5: light-dark(#0e8fb3, #2a9bbd); --heat: light-dark(#12349c, #2f63e6);
   --button: light-dark(#12349c, #e9effc);
   --on-button: light-dark(#ffffff, #12296f);
   --lift: 0 1px 2px light-dark(rgb(13 24 51 / .05), transparent), 0 10px 28px light-dark(rgb(13 24 51 / .07), transparent);
@@ -104,9 +102,6 @@ main.busy { opacity: .72 }
 .routes [aria-checked='true'] b::after { border: 6px solid var(--line) }
 
 .card, .columns section:not(.list), .details, .checkin, .cases > li, .read { background: var(--card); border: 1px solid var(--rule); border-radius: 22px; box-shadow: var(--lift) }
-.road-card { overflow: hidden }
-.road-card header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 20px; padding: 24px 26px 6px }
-.road, .month-chart { position: relative }
 svg { display: block; touch-action: pan-y }
 .grid { stroke: var(--rule) }
 .tick { fill: var(--soft); font-size: 13.5px; font-variant-numeric: tabular-nums }
@@ -119,16 +114,8 @@ svg { display: block; touch-action: pan-y }
 .dot { fill: var(--line); stroke: var(--card); stroke-width: 2 }
 .dot.pay { fill: var(--gold); stroke: var(--on-gold); stroke-width: 1.5 }
 .cursor { stroke: var(--ink) }
-.asphalt { fill: var(--road) }
-.lane { stroke: #eef2fb; stroke-width: 2.5; stroke-dasharray: 22 16 }
-.stone-body { fill: var(--stone); stroke: #8492ad }
-.stone-cap { fill: var(--gold) }
-.stone text { fill: #0d1833; font-weight: 700 }
-.stone-month { font-size: 13px }
-.stone.reached .stone-body { fill: var(--gold) }
 .tip { position: absolute; transform: translateX(-50%); width: max-content; max-width: 230px; pointer-events: none; background: var(--ink); color: var(--card); border-radius: 12px; padding: 10px 14px; display: grid; font-size: 14.5px; line-height: 1.35; z-index: 2 }
 .tip b { font-size: 18px }
-.table { padding-inline: 26px }
 summary { cursor: pointer; min-height: 48px; display: flex; align-items: center; gap: 12px }
 .table summary, .columns section:not(.list) > details > summary { text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge); font-weight: 500 }
 .scroll { overflow-x: auto }
@@ -153,14 +140,11 @@ tbody tr:last-child > * { border-bottom: 0 }
 .tabs [aria-selected='true'] { background: var(--button); color: var(--on-button) }
 .chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
 .chips button { background: none; color: var(--ink); border: 1px solid var(--edge); font-size: 15px; font-weight: 500; border-radius: 22px }
-.snap { stroke: var(--rule) }
-.snap-mark { fill: var(--ink) }
 .key { display: flex; flex-wrap: wrap; gap: 2px 18px; font-size: 15px; color: var(--soft); max-width: none; margin-top: 4px }
 .key span { display: inline-flex; align-items: center; gap: 7px }
 .k-line, .k-dash { width: 18px; border-top: 3px solid var(--line) }
 .k-dash { border-top: 2px dashed var(--soft) }
 .k-dot { width: 11px; height: 11px; border-radius: 50%; background: var(--gold); border: 1.5px solid #1c1a10 }
-.k-snap { width: 10px; height: 8px; border-radius: 2px; background: var(--ink) }
 
 .steps { list-style: none; margin: 0; padding: 0 }
 .steps li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 6px 20px; padding-block: 20px; border-top: 1px solid var(--rule) }
@@ -413,39 +397,98 @@ button.cc:hover:not(:disabled, .text) { filter: none }
 .seen b { display: block; font-size: 38px; line-height: 1.05; letter-spacing: -.02em; color: var(--ink) }
 .seen p { color: var(--soft) }
 
-/* Calendar */
-.with-icon { display: inline-flex; align-items: center; gap: 9px }
-.turn { display: flex; gap: 4px }
-.turn button { width: 44px; text-align: center; text-decoration: none; font-size: 22px; padding: 0; border-radius: 12px; background: var(--panel) }
-.cal-body { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px 28px; align-items: start }
-.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; text-align: center; font-variant-numeric: tabular-nums }
-.cal-grid > * { min-height: 50px; display: grid; align-content: center; justify-items: center; gap: 4px }
-.cal-name { min-height: 26px !important; font-size: 14px; color: var(--soft) }
-.cal-out { color: var(--soft); opacity: .5 }
-.cal-grid button { padding: 0; background: none; color: var(--ink); font-weight: 500; border-radius: 13px; animation: day-in .35s calc(var(--i) * 11ms) ease-out both }
-.cal-grid .busy-day { background: var(--panel); font-weight: 650 }
-.cal-grid .today { box-shadow: inset 0 0 0 1.5px var(--edge) }
-.cal-grid [aria-pressed='true'] { background: var(--button); color: var(--on-button) }
-.dots { display: flex; gap: 3px; height: 7px }
-.d-in, .d-bill, .d-step, .d-seen { flex: none; width: 7px; height: 7px; background: var(--c1); border-radius: 50% }
-.d-bill { background: var(--c4) }
-.d-step { background: var(--gold); outline: 1px solid rgb(28 26 16 / .55) }
-.d-seen { background: none; border: 1.5px solid currentColor; border-radius: 2px }
-.key .d-in, .key .d-bill, .key .d-step, .key .d-seen, .cal-day li i { width: 11px; height: 11px }
-.cal-day { background: var(--panel); border-radius: 18px; padding: 20px; display: grid; gap: 10px; animation: up .3s ease-out both }
-.cal-day ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 9px }
-.cal-day li { display: grid; grid-template-columns: 11px minmax(0, 1fr); gap: 11px; align-items: baseline; line-height: 1.35 }
-.cal-cash { display: block; font-size: 32px; line-height: 1.1; letter-spacing: -.02em }
-.split { display: flex; gap: 2px; height: 34px }
-.split i { flex-basis: 0; min-width: 4px; transition: opacity .2s, flex-grow .5s; animation: grow .7s ease-out both; transform-origin: left }
-.split i:first-child { border-radius: 9px 0 0 9px }
-.split i:last-child { border-radius: 0 9px 9px 0 }
+/* Plan dashboard */
+.chart, .month-chart { position: relative }
+.dash { display: grid; gap: 20px; padding-top: 20px }
+.dash > *, .pair-row > * { animation: up .5s cubic-bezier(.2, .9, .3, 1) both }
+.dash .card { display: grid; gap: 14px; align-content: start; padding: clamp(18px, 2.4vw, 28px) }
+.dash h2, .glance h2 { font-size: 23px }
+.pair-row { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px }
+.pair-row.even { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.pair-row > :only-child { grid-column: 1 / -1 }
+.tiles { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px }
+.tiles li { background: var(--card); border: 1px solid var(--rule); border-radius: 18px; box-shadow: var(--lift); padding: 16px 20px; display: grid; gap: 4px; align-content: start; transition: translate .2s }
+.tiles li:hover { translate: 0 -4px }
+.tiles span { color: var(--soft); font-size: 15.5px }
+.tiles b { font-size: 31px; line-height: 1.1; letter-spacing: -.02em; font-weight: 700 }
+.tiles small { font-size: 14.5px; line-height: 1.35; color: var(--soft) }
+.tiles .meter { background: var(--panel); margin-block: 5px 3px }
+.tiles .meter i { background: var(--line) }
+.progress { display: grid; gap: 8px }
+.label.strong { font-weight: 650 }
+.dot.other { fill: var(--muted-line) }
+.press { cursor: pointer }
+
+/* Before and after, card by card */
+.card-bars { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); height: 210px; margin-top: 26px; border-bottom: 1px solid var(--edge); padding-inline-end: 40px }
+.card-bars > div { display: flex; align-items: end; justify-content: center; gap: 3px; transition: opacity .15s }
+.card-bars .was, .card-bars .now { width: min(46px, 42%); border-radius: 6px 6px 0 0; position: relative; animation: rise .8s calc(var(--i) * 90ms) cubic-bezier(.2, .9, .3, 1) both }
+.card-bars .was, .k-box.was { background: var(--muted-line) }
+.card-bars .now, .k-box.now { background: var(--line) }
+.card-bars b { position: absolute; inset: auto -12px 100%; text-align: center; font-size: 15.5px; font-weight: 650; line-height: 1.5; font-variant-numeric: tabular-nums }
+.heat { width: 100%; border-collapse: separate; border-spacing: 4px; table-layout: fixed; margin-top: 10px }
+.heat th, .heat td { padding: 0; border: 0; background: none }
+.heat thead th { font-size: 13px; font-weight: 500; color: var(--soft); text-align: center; white-space: nowrap; padding-bottom: 4px }
+.heat thead td, .heat tbody th { width: 92px }
+.heat tbody th { text-align: start; font-size: 15px; font-weight: 550; color: var(--ink) }
+.heat tbody tr:last-child:not(:first-child) th { font-weight: 700 }
+.heat span { display: grid; place-content: center; justify-items: center; height: 82px; border-radius: 12px; font-size: 15.5px; font-weight: 650; line-height: 1.15; font-variant-numeric: tabular-nums; color: var(--ink); background: color-mix(in oklab, var(--heat) var(--full), var(--card)); animation: fade .5s calc(var(--i) * 60ms) both }
+.heat span[data-dark] { color: #fff }
+.heat small { font-size: 12px; line-height: 1 }
+.thirty { position: absolute; inset-inline: 0; border-top: 1.5px dashed var(--soft); z-index: 1; pointer-events: none }
+.thirty em { position: absolute; right: 0; bottom: 1px; font-style: normal; font-size: 14px; color: var(--soft) }
+.card-names { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); padding: 6px 40px 6px 0; text-align: center; font-size: 15px; line-height: 1.25 }
+
+/* Where the money goes */
+.ring { display: grid; justify-items: center; gap: 14px }
+.ring svg { width: min(100%, 212px); overflow: visible }
+.arc { fill: none; stroke-width: 27; transition: opacity .15s, stroke-width .15s; animation: arc .9s calc(var(--i) * 110ms) cubic-bezier(.3, .1, .2, 1) both }
+.arc:hover { stroke-width: 32 }
+.ring-big { fill: var(--ink); font: 700 33px/1 var(--font); letter-spacing: -.02em }
+.ring-small { fill: var(--soft); font: 500 12.5px/1 var(--font) }
+.ring ul { list-style: none; margin: 0; padding: 0; width: 100% }
+.ring li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto; gap: 12px; align-items: center; min-height: 36px; padding-inline: 8px; border-radius: 10px; font-variant-numeric: tabular-nums }
+.ring li i { width: 12px; height: 12px; border-radius: 4px }
+.ring li b { font-weight: 600 }
+.ring .on { background: var(--panel) }
 .dim { opacity: .35 }
-.split-list { list-style: none; margin: 0; padding: 0 }
-.split-list li { display: grid; grid-template-columns: 12px minmax(0, 1fr) auto 44px; gap: 12px; align-items: center; min-height: 42px; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums }
-.split-list li:first-child { border-top: 0 }
-.split-list li i { width: 12px; height: 12px; border-radius: 4px }
-.split-list li span:last-child { text-align: end; color: var(--soft) }
+
+/* Your month at a glance */
+.with-icon { display: inline-flex; align-items: center; gap: 9px }
+.glance { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 26px clamp(24px, 4vw, 56px); padding: clamp(18px, 2.4vw, 28px) }
+.dash .glance { gap: 26px clamp(24px, 4vw, 56px) }
+.glance > div { display: grid; gap: 12px; align-content: start }
+.turn { display: flex; align-items: center; gap: 6px }
+.turn b { font-weight: 600; min-width: 116px; text-align: center }
+.turn button { width: 44px; padding: 0; font-size: 24px; line-height: 1; border-radius: 12px; background: var(--panel); color: var(--ink) }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; text-align: center; font-variant-numeric: tabular-nums }
+.cal-grid > * { min-height: 54px; display: grid; align-content: center; justify-items: center; gap: 5px }
+.cal-name { min-height: 26px !important; font-size: 14.5px; color: var(--soft) }
+.cal-out { color: var(--soft); opacity: .5 }
+.cal-grid button { padding: 0; background: none; color: var(--ink); font-weight: 500; font-size: 17px; border-radius: 12px; animation: day-in .35s calc(var(--i) * 11ms) ease-out both }
+.cal-grid button:hover:not(:disabled, .text) { filter: none; box-shadow: inset 0 0 0 1.5px var(--edge) }
+.cal-grid .marked { background: color-mix(in srgb, var(--line) 9%, var(--card)); font-weight: 700 }
+.cal-grid .paying { background: color-mix(in srgb, var(--line) 28%, var(--card)); font-weight: 700 }
+.cal-grid .today { text-decoration: underline; text-underline-offset: 4px }
+.cal-grid [aria-pressed='true'] { box-shadow: inset 0 0 0 2.5px var(--line) !important }
+.marks { display: flex; justify-content: center; gap: 4px; min-height: 11px }
+.mark { flex: none; width: 11px; height: 11px; overflow: visible }
+.m-in { fill: var(--c5) }
+.m-bill { fill: var(--c2) }
+.m-step { fill: var(--c1) }
+.m-seen { fill: none; stroke: var(--ink); stroke-width: 2.4 }
+.key .mark { width: 12px; height: 12px }
+.day-now { fill: var(--line); opacity: .16 }
+.cal-day { background: var(--panel); border-radius: 16px; padding: 14px 18px; display: grid; grid-template-columns: minmax(0, auto) minmax(0, 1fr); gap: 8px 26px; animation: fade .3s ease-out both }
+.cal-day ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; align-content: center }
+.cal-day li { display: grid; grid-template-columns: 12px minmax(0, 1fr); gap: 11px; align-items: center; line-height: 1.35 }
+.kept { display: grid; gap: 2px }
+.kept > div { display: grid; grid-template-columns: minmax(0, 1fr) auto 44px 32px; gap: 14px; align-items: center; border-top: 1px solid var(--rule); min-height: 50px; font-variant-numeric: tabular-nums }
+.kept b { font-size: 20px }
+.kept span { color: var(--soft); text-align: end }
+.kept .down { color: var(--bad) }
+.kept button[aria-label] { text-decoration: none; font-size: 22px; text-align: center }
+.slips > div { grid-template-columns: minmax(0, 250px) minmax(0, 1fr) 48px }
 
 /* Shock test */
 .survive { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 20px 32px; align-items: center }
@@ -483,11 +526,6 @@ button.cc:hover:not(:disabled, .text) { filter: none }
 .bin.yes { fill: var(--line) }
 .axis { stroke: var(--edge) }
 .fade { animation: fade 1.2s .2s ease-out both }
-.rider { transition: transform .5s cubic-bezier(.3, 1.1, .4, 1) }
-.rider > g { animation: drive 1.6s .3s cubic-bezier(.3, .1, .2, 1) both }
-.rider-card { fill: #1c6ce6; stroke: #ffffff; stroke-width: 1.5 }
-.rider-chip { fill: #ffc531 }
-.rider-line { fill: none; stroke: #ffffff; stroke-width: 1.8; stroke-linecap: round }
 .columns > div > section { animation: up .5s cubic-bezier(.2, .9, .3, 1) both }
 .columns > div > section:nth-of-type(2) { animation-delay: 80ms }
 .columns > div > section:nth-of-type(n + 3) { animation-delay: 160ms }
@@ -498,10 +536,9 @@ button.cc:hover:not(:disabled, .text) { filter: none }
 .coins i { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff0b8, #ffc531 55%, #c98a12); animation: coin .95s var(--w) cubic-bezier(.15, .7, .4, 1) both }
 @keyframes up { from { transform: translateY(26px); opacity: 0 } }
 @keyframes day-in { from { transform: scale(.6); opacity: 0 } }
-@keyframes grow { from { transform: scaleX(0) } }
+@keyframes arc { from { stroke-dasharray: 0 480 } }
 @keyframes bin-up { from { transform: scaleY(0) } }
 @keyframes fade { from { opacity: 0 } }
-@keyframes drive { from { transform: translateX(var(--from)) } }
 @keyframes drift { to { transform: translate(9%, -7%) rotate(8deg) } }
 @keyframes beat { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--line) 60%, transparent) } to { box-shadow: 0 0 0 11px transparent } }
 @keyframes coin { from { transform: rotate(var(--a)) translateX(0) scale(.4); opacity: 1 } 70% { opacity: 1 } to { transform: rotate(var(--a)) translateX(var(--d)) rotateY(540deg); opacity: 0 } }
@@ -514,7 +551,7 @@ button.cc:hover:not(:disabled, .text) { filter: none }
   .top nav .icon { display: none }
 }
 @media (max-width: 960px) {
-  .deep, .fields.wants, .cases > li, .columns { grid-template-columns: minmax(0, 1fr) }
+  .deep, .fields.wants, .cases > li, .columns, .glance, .pair-row, .pair-row.even { grid-template-columns: minmax(0, 1fr) }
   .why { grid-template-columns: minmax(0, 1fr) }
   .ahead .details, .banks .details { order: -1; position: static }
   .details .fields { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) }
@@ -527,8 +564,17 @@ button.cc:hover:not(:disabled, .text) { filter: none }
   .top nav { position: fixed; z-index: 6; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 0; border-radius: 0; background: var(--card); border-top: 1px solid var(--rule); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) }
   .top nav button { flex-direction: column; gap: 3px; font-size: 12.5px; padding: 8px 2px; min-height: 56px; justify-content: center }
   .aims .who { display: none }
-  .cal-body, .survive { grid-template-columns: minmax(0, 1fr) }
-  .cal-grid > * { min-height: 46px }
+  .survive { grid-template-columns: minmax(0, 1fr) }
+  .heat { min-width: 480px }
+  .heat span { height: 56px }
+  .cal-grid { gap: 4px }
+  .cal-grid > * { min-height: 48px }
+  .marks { gap: 2px }
+  .mark { width: 9px; height: 9px }
+  .cal-day { grid-template-columns: minmax(0, 1fr) }
+  .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px }
+  .tiles li { padding: 14px }
+  .tiles b { font-size: 25px }
   .futures { max-width: 260px }
   .when-chart { gap: 4px }
   .when-chart small { font-size: 11.5px }
@@ -551,7 +597,6 @@ button.cc:hover:not(:disabled, .text) { filter: none }
   .steps .do { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 18px }
   .bars > div { grid-template-columns: minmax(0, 1fr) 48px }
   .bars > div > span:first-child, .compare small, .holding small { grid-column: 1 / -1 }
-  .road-card header, .table { padding-inline: 18px }
   .read { padding-inline: 18px }
   th, td { padding-inline: 6px; font-size: 15px }
 }

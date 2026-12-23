@@ -6,7 +6,7 @@
 **Code:** https://github.com/karthikj30/Credit_Manager
 **Slides:** [CreditManager-presentation.pdf](CreditManager-presentation.pdf)
 
-![CreditManager's payment plan: score dial, three routes and the road to 750](images/plan.png)
+![CreditManager's payment plan: score dial, calendar, daily bank balance and three routes](images/plan.png)
 
 ## In short
 
@@ -16,9 +16,12 @@ Most credit apps show a score and general tips. CreditManager gives a person the
 2. **Plan my payments.** Shows what is holding the score back, then which bill to pay, how much and on which day, using only money the person can spare.
 3. **See ahead.** Moves the credit file forward month by month, shows what real people with that file score, and picks the best dates to apply for a loan. It also checks whether moving a loan saves money after fees.
 4. **Compare banks.** Reads live rates from seven banks' own pages, shows how one score gets a different rate at each, and says whether to apply now, wait, or borrow now and move the loan later.
-5. **Shock test.** Puts the payment plan through 1,000 possible futures with surprise bills and finds how much to keep aside so that no payment is missed.
+5. **Room above the target.** Works out how far above 750 to aim, so that one application or one expensive month does not undo the work.
+6. **Shock test.** Puts the payment plan through 1,000 possible futures with surprise bills and finds how much to keep aside so that no payment is missed.
 
 ## How it works
+
+![Architecture in four coloured lanes](images/architecture.svg)
 
 React and TypeScript, running in the browser. Nothing the user enters leaves it. One small server function reads the banks' public rate pages and receives no user data. The score model is gradient boosted trees, trained in Python on a [public dataset](../data/README.md) of Indian borrowers and shipped as a small table. The planning uses dynamic programming, beam search, the Hungarian algorithm, a knapsack with Pareto pruning, a sweep line, Monte Carlo simulation and binary search.
 
