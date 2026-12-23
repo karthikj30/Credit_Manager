@@ -88,7 +88,7 @@ The same score gets a different rate at each bank. Slide the score and the bank 
 - In a [US government study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf), 129 of 1,001 people saw their score change after disputing mistakes.
 - [RBI's rules](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554) give a 30-day deadline and ₹100 a day after it. In August 2026 it [fined CIBIL ₹26.8 lakh](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63520) for paying that late.
 
-For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md). The research behind the choice, covering 24 products and 31 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
+For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 14 slides in [docs/CreditManager-presentation.pdf](docs/CreditManager-presentation.pdf). The research behind the choice, covering 24 products and 31 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## How it works
 

@@ -4,6 +4,7 @@
 
 **Live app:** https://creditmanager.vercel.app
 **Code:** https://github.com/karthikj30/Credit_Manager
+**Slides:** [CreditManager-presentation.pdf](CreditManager-presentation.pdf)
 
 ![CreditManager's payment plan: score dial, three routes and the road to 750](images/plan.png)
 
