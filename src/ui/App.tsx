@@ -1,0 +1,254 @@
+import { useEffect, useRef, useState } from 'react'
+import { addDays } from '../engine/dates'
+import { chanceOf, FACTORS, factorBelief } from '../engine/formulas'
+import type { PlannedRoute } from '../engine/plan'
+import { SAMPLES } from '../engine/samples'
+import { visibleOn, type Step } from '../engine/schedule'
+import { MonthChart, RoadChart } from './Charts'
+import { Details } from './Details'
+import { date, percent, rupees, shortDate, weekday } from './format'
+import { freshState, useStore, type Store } from './useStore'
+import { describe, disputeLetter, ROUTES, seenBy } from './words'
+
+/** We call a target "likely" once 7 in 10 formulas agree. */
+const LIKELY = 0.7
+
+export function App() {
+  const store = useStore()
+  const { saved, change, plan, busy, failed } = store
+  const [letter, setLetter] = useState<Step | null>(null)
+  const current = plan?.routes.find((r) => r.route.id === saved.route)
+
+  return (
+    <>
+      <header className="top">
+        <div className="wrap">
+          <p className="logo">Raasta</p>
+          <p className="tag">A route planner for your credit score</p>
+          <div className="samples" role="group" aria-label="Sample people">
+            {SAMPLES.map((s) => <button type="button" key={s.id} aria-pressed={saved.sample === s.id} title={s.about} onClick={() => change(freshState(s), true)}>{s.name}</button>)}
+          </div>
+        </div>
+      </header>
+      {failed && <p className="wrap warn" role="alert">The planner hit a problem with these details. Undo your last change or pick a sample.</p>}
+      {plan && current ? (
+        <main className={busy ? 'busy' : ''} aria-busy={busy}>
+          <Hero store={store} current={current} />
+          <div className="wrap columns">
+            <div>
+              <Steps store={store} current={current} onLetter={setLetter} />
+              <CheckIn store={store} current={current} />
+              <Compare store={store} />
+              <Method />
+            </div>
+            <Details p={saved.profile} set={(p) => change((s) => ({ profile: { ...s.profile, ...p } }))} />
+          </div>
+        </main>
+      ) : !failed && <p className="wrap loading">Working out your route…</p>}
+      {letter && <Letter step={letter} store={store} onClose={() => setLetter(null)} />}
+    </>
+  )
+}
+
+function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
+  const { saved, change, plan, formulas } = store
+  const { profile: p } = plan!.ctx
+  const months = current.route.months
+  const end = (i: number) => visibleOn(months[i])
+  const chance = months.map((m) => chanceOf(formulas, m.forecast, p.target))
+  const hit = chance.findIndex((c) => c >= LIKELY)
+  const last = months.length - 1
+  const f = months[last].forecast
+  const sample = SAMPLES.find((s) => s.id === saved.sample)!
+  return (
+    <section className="hero">
+      <div className="wrap">
+        <div className="answer">
+          <h1>{plan!.shortfall ? `Your money runs out on ${date(plan!.shortfall.on)}`
+            : p.score >= p.target ? `You are already at ${p.target}`
+            : hit >= 0 ? `You are likely to reach ${p.target} by ${date(end(hit))}`
+            : `${p.target} by ${date(end(last))} is a stretch`}</h1>
+          <p>{plan!.shortfall
+            ? `Even with nothing extra paid, you would be up to ${rupees(plan!.shortfall.amount)} short. Before anything else, call your lenders and ask for a lower EMI or a payment break. Do not take a new loan to cover this. The route below only holds if the gap gets filled.`
+            : <>By {date(end(last))} you would most likely be at about {Math.round(f.mean)}, somewhere from {Math.round(f.low)} to {Math.round(f.high)}. {hit < 0 && p.score < p.target && `The chance of ${p.target} by then is about ${percent(chance[last])}. `}
+              <span className="soft">{saved.log.length ? '' : `Sample person: ${sample.name}. ${sample.about}. `}</span><a href="#details">{saved.log.length ? 'Edit your details' : 'Use your own details'}</a></>}</p>
+          {hit < 0 && p.score < p.target && p.months < 12 && !plan!.shortfall &&
+            <button type="button" onClick={() => change((s) => ({ profile: { ...s.profile, months: Math.min(12, s.profile.months + 3) } }))}>Give it {Math.min(3, 12 - p.months)} more months</button>}
+        </div>
+        <div className="routes" role="radiogroup" aria-label="Choose a route">
+          {plan!.routes.map(({ route, steps }) => {
+            const at = route.months.findIndex((m) => chanceOf(formulas, m.forecast, p.target) >= LIKELY)
+            return (
+              <button type="button" role="radio" aria-checked={route.id === saved.route} key={route.id} onClick={() => change({ route: route.id })}>
+                <b>{ROUTES[route.id].name}</b>
+                <span>{ROUTES[route.id].about}</span>
+                <span className="facts">{at >= 0 ? `Likely by ${shortDate(end(at))}` : `About ${Math.round(route.months[last].forecast.mean)} by ${shortDate(end(last))}`}<br />{rupees(route.interest + route.fees)} in interest and fees<br />{steps.length} steps</span>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <RoadChart score={p.score} target={p.target} start={new Date(saved.start)} route={current.route} minimum={plan!.rules[0].route} reached={hit} />
+      <details className="wrap table"><summary>See the numbers</summary>
+        <div className="scroll"><table><thead><tr><th>By</th><th>Low</th><th>Likely</th><th>High</th><th>Chance of {p.target}</th><th>Limit used</th></tr></thead>
+          <tbody>{months.map((m, i) => <tr key={i}><td>{shortDate(end(i))}</td><td>{Math.round(m.forecast.low)}</td><td>{Math.round(m.forecast.mean)}</td><td>{Math.round(m.forecast.high)}</td><td>{percent(chance[i])}</td><td>{percent(m.facts.totalUse)}</td></tr>)}</tbody></table></div>
+      </details>
+    </section>
+  )
+}
+
+function Steps({ store, current, onLetter }: { store: Store; current: PlannedRoute; onLetter: (s: Step) => void }) {
+  const { saved, change, plan, undo, canUndo } = store
+  const p = plan!.ctx.profile
+  const { limits } = saved
+  const [open, setOpen] = useState(0)
+  const at = Math.min(open, current.route.months.length - 1)
+  const month = current.route.months[at]
+  const steps = current.steps.filter((s) => s.month === at)
+  const total = month.decision.extra.reduce((a, b) => a + b, 0)
+
+  const refuse = (s: Step) => change((x) => ({
+    limits: s.kind === 'pay'
+      ? { ...x.limits, caps: { ...x.limits.caps, [s.month]: Math.floor(total / 2 / 100) * 100 } }
+      : { ...x.limits, blocked: [...x.limits.blocked, s.id] },
+  }), true)
+  const nameOf = (id: string) => {
+    const [kind, ref] = id.split(':')
+    const x = [...p.cards, ...p.loans, ...p.settled, ...p.errors].find((y) => y.id === ref)
+    return kind === 'fdcard' ? 'No new card' : `Skipping: ${x?.name ?? 'removed item'}`
+  }
+  const lift = (id?: string, m?: string) => change((x) => {
+    const caps = { ...x.limits.caps }
+    if (m !== undefined) delete caps[+m]
+    return { limits: { blocked: x.limits.blocked.filter((b) => b !== id), caps } }
+  }, true)
+
+  return (
+    <section>
+      <div className="row"><h2>What to do</h2>{canUndo && <button type="button" className="text" onClick={undo}>Undo last change</button>}</div>
+      <div className="tabs" role="tablist" aria-label="Plan month">
+        {current.route.months.map((m, i) => <button type="button" role="tab" aria-selected={i === at} key={i} onClick={() => setOpen(i)}>{shortDate(m.calendar.start)}</button>)}
+      </div>
+      {(limits.blocked.length > 0 || Object.keys(limits.caps).length > 0) && (
+        <div className="chips"><span>Your rules:</span>
+          {limits.blocked.map((b) => <button type="button" key={b} onClick={() => lift(b)}>{nameOf(b)} ×</button>)}
+          {Object.entries(limits.caps).map(([m, v]) => <button type="button" key={m} onClick={() => lift(undefined, m)}>At most {rupees(v)} extra in month {+m + 1} ×</button>)}
+        </div>
+      )}
+      <MonthChart month={month} cash={current.cash[at]} steps={steps} buffer={p.buffer} />
+      {steps.length === 0 && <p>Nothing extra this month. Pay your usual bills on time.</p>}
+      <ol className="steps">
+        {steps.map((s) => {
+          const w = describe(s, p)
+          return (
+            <li key={s.id}>
+              <time dateTime={`${s.date.getFullYear()}-${s.date.getMonth() + 1}-${s.date.getDate()}`}><b>{s.date.getDate()}</b>{s.date.toLocaleDateString('en-IN', { month: 'short' })}<br />{weekday(s.date)}</time>
+              <div><h3>{w.title}</h3><p>{w.why}</p>{w.note && <p className="note">{w.note}</p>}<p className="soft">{s.kind === 'dispute' ? `Should show at the bureau by ${shortDate(s.atBureau)}` : seenBy(s)}</p></div>
+              <div className="do">
+                {s.kind === 'dispute' && !p.errors.find((e) => e.id === s.ref)?.filed && <button type="button" onClick={() => onLetter(s)}>Write the letter</button>}
+                <button type="button" className="text" onClick={() => refuse(s)}>{s.kind === 'pay' ? 'Too much for me' : 'I can’t do this'}</button>
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+      {(p.cards.length > 0 || p.loans.length > 0) && <p className="soft">Also set autopay so these are never late: {[
+        ...p.cards.map((c, i) => month.minimums[i] >= 1 ? `${c.name} minimum ${rupees(month.minimums[i])} (day ${c.dueDay})` : ''),
+        ...p.loans.map((l) => (l.monthsLeft > at ? `${l.name} ${rupees(l.emi)} (day ${l.dueDay})` : '')),
+      ].filter(Boolean).join(', ') || 'nothing is due this month'}.</p>}
+    </section>
+  )
+}
+
+function CheckIn({ store, current }: { store: Store; current: PlannedRoute }) {
+  const { saved, formulas, prior, checkIn, busy } = store
+  const [value, setValue] = useState('')
+  const month = current.route.months[0]
+  const next = addDays(month.calendar.start, month.calendar.length)
+  const when = visibleOn(month)
+  const real = +value
+  const ok = value !== '' && real >= 300 && real <= 900
+  const now = factorBelief(formulas)
+  const before = factorBelief(prior)
+  const last = saved.log.at(-1)
+  const max = Math.max(...now, ...before)
+  return (
+    <section className="checkin">
+      <h2>Check in each month</h2>
+      <p>No bureau publishes its formula, so Raasta plans with {prior.size} plausible ones. Your real score shows which of them fit you, and the forecast gets sharper.</p>
+      <form onSubmit={(e) => { e.preventDefault(); if (ok && !busy) { checkIn(current, Math.round(real)); setValue('') } }}>
+        <label className="field" htmlFor="real"><span>Your real score, from {shortDate(when)}</span><span className="input"><input id="real" type="number" inputMode="numeric" min={300} max={900} placeholder={`${Math.round(month.forecast.low)} to ${Math.round(month.forecast.high)} expected`} value={value} onChange={(e) => setValue(e.target.value)} /></span></label>
+        <button type="submit" disabled={!ok || busy}>Save and replan</button>
+      </form>
+      <p className="soft">By {shortDate(when)} everything you did this month should be on your report. Saving assumes you followed the steps and moves the plan to the month starting {date(next)}. If something went differently, correct your details afterwards.</p>
+      {last && <p className={last.surprise ? 'warn' : 'result'} role="status">{last.surprise
+        ? `You scored ${last.real}, but Raasta expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. Almost no formula explains that, so something new may be on your report. Get your free report and look for accounts or applications you do not recognise.`
+        : `You scored ${last.real}; Raasta expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. The forecast above now leans on the formulas that came closest.`}</p>}
+      <h3>What seems to matter for your score</h3>
+      <div className="bars">
+        {FACTORS.map((name, k) => (
+          <div key={name}><span>{name}</span><span className="bar"><i style={{ width: `${(now[k] / max) * 100}%` }} />{saved.log.length > 0 && <em style={{ left: `${(before[k] / max) * 100}%` }} />}</span><b>{percent(now[k])}</b></div>
+        ))}
+      </div>
+      <p className="soft">{saved.log.length ? 'The dark line marks where each one started.' : 'These are starting assumptions, not bureau figures.'}</p>
+    </section>
+  )
+}
+
+function Compare({ store }: { store: Store }) {
+  const { plan } = store
+  const last = plan!.ctx.profile.months - 1
+  const mid = Math.min(1, last)
+  const rows = [
+    { name: 'Raasta, fastest route', route: plan!.routes[0].route, main: true },
+    ...plan!.rules.map((r) => ({ ...r, main: false })).reverse(),
+  ]
+  const score = plan!.ctx.profile.score
+  const edge = rows[0].route.months[mid].forecast.mean - Math.max(...rows.slice(1).map((r) => r.route.months[mid].forecast.mean))
+  const max = Math.max(...rows.map((r) => Math.abs(r.route.months[mid].forecast.mean - score)), 1)
+  return (
+    <section>
+      <h2>Is it better than a simple rule?</h2>
+      <p>Same income, bills and fixes. Only how and when spare money is paid changes. Points gained after {mid + 1} months:</p>
+      <div className="bars compare">
+        {rows.map((r) => {
+          const gain = r.route.months[mid].forecast.mean - score
+          return <div key={r.name} className={r.main ? 'main' : ''}><span>{r.name}</span><span className="bar"><i style={{ width: `${(Math.max(0, gain) / max) * 100}%` }} /></span><b>{gain >= 0 ? '+' : '−'}{Math.abs(Math.round(gain))}</b><small>{Math.round(r.route.months[last].forecast.mean)} at the end, {rupees(r.route.interest)} interest</small></div>
+        })}
+      </div>
+      <p className="soft">{edge >= 1 ? `For these details the gap to the best simple rule is about ${Math.round(edge)} points.` : 'For these details a simple rule does just as well.'} Across 200 random borrowers it averaged only 2. The big win is doing any of these instead of paying the minimum.</p>
+    </section>
+  )
+}
+
+function Method() {
+  return (
+    <section>
+      <h2>How it works</h2>
+      <p><b>Your money comes first.</b> For each day, Raasta finds the most you can spend without dropping below your cushion on any later day.</p>
+      <p><b>Every sensible split is considered.</b> It weighs ways to divide that money over your cards and drops those that another beats on cost, score and interest.</p>
+      <p><b>Months are searched together.</b> A cheap choice now can cost you later, so it compares whole paths to your deadline, not single months.</p>
+      <p><b>Dates are chosen for you.</b> Since July 2026 lenders report your balance as of the 9th, 16th, 23rd and month end. Each payment goes on the first safe day, and Raasta allows two days for it to post.</p>
+      <p><b>Limits.</b> These are estimates, not a CIBIL, Experian, Equifax or CRIF score. The formulas are our own assumptions and have not been tested on real borrowers. Raasta earns nothing from lenders and never suggests settling a debt for less.</p>
+      <p className="soft">Rules: <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13180&Mode=0">RBI reporting dates</a>, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554">₹100 a day for late corrections</a>, <a href="https://www.cibil.com/freecibilscore">free yearly report</a>.</p>
+    </section>
+  )
+}
+
+function Letter({ step, store, onClose }: { step: Step; store: Store; onClose: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const [copied, setCopied] = useState('')
+  const text = disputeLetter(step, store.plan!.ctx.profile)
+  useEffect(() => { ref.current?.showModal() }, [])
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(text); setCopied('Copied') } catch { setCopied('Could not copy. Select the text instead.') }
+  }
+  return (
+    <dialog ref={ref} onClose={onClose} aria-labelledby="letter-title">
+      <h2 id="letter-title">Dispute letter</h2>
+      <p className="soft">Fill in the blanks, then send it to the bureau and the lender.</p>
+      <pre tabIndex={0}>{text}</pre>
+      <div className="row"><button type="button" onClick={copy}>Copy letter</button><span role="status">{copied}</span><button type="button" className="text" onClick={() => ref.current?.close()}>Close</button></div>
+    </dialog>
+  )
+}

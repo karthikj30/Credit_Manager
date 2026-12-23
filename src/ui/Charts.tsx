@@ -1,0 +1,148 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
+import { addDays, dayDiff } from '../engine/dates'
+import type { PlanMonth, Route } from '../engine/planner'
+import { visibleOn, type Step } from '../engine/schedule'
+import { rupees, shortDate } from './format'
+
+function useWidth() {
+  const ref = useRef<HTMLDivElement>(null)
+  const [width, setWidth] = useState(0)
+  useEffect(() => {
+    const ro = new ResizeObserver(([e]) => setWidth(e.contentRect.width))
+    ro.observe(ref.current!)
+    return () => ro.disconnect()
+  }, [])
+  return [ref, width] as const
+}
+
+const line = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
+
+/** Tracks the nearest data index under the pointer or arrow keys. */
+function useCursor(count: number, xAt: (i: number) => number) {
+  const [at, setAt] = useState<number | null>(null)
+  return {
+    at: at !== null && at < count ? at : null,
+    handlers: {
+      tabIndex: 0,
+      onPointerMove: (e: PointerEvent<SVGSVGElement>) => {
+        const x = e.clientX - e.currentTarget.getBoundingClientRect().left
+        let best = 0
+        for (let i = 1; i < count; i++) if (Math.abs(xAt(i) - x) < Math.abs(xAt(best) - x)) best = i
+        setAt(best)
+      },
+      onPointerLeave: () => setAt(null),
+      onBlur: () => setAt(null),
+      onFocus: () => setAt((v) => v ?? count - 1),
+      onKeyDown: (e: KeyboardEvent) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+        if (step) { e.preventDefault(); setAt((v) => Math.min(count - 1, Math.max(0, (v ?? 0) + step))) }
+      },
+    },
+  }
+}
+
+/** Score forecast above a road, with one milestone per month. */
+export function RoadChart({ score, target, start, route, minimum, reached }: { score: number; target: number; start: Date; route: Route; minimum: Route; reached: number }) {
+  const [ref, w] = useWidth()
+  const months = route.months
+  const low = [score, ...months.map((m) => m.forecast.low)]
+  const mid = [score, ...months.map((m) => m.forecast.mean)]
+  const high = [score, ...months.map((m) => m.forecast.high)]
+  const none = [score, ...minimum.months.map((m) => m.forecast.mean)]
+  const dates = [start, ...months.map(visibleOn)]
+
+  const top = 24
+  const plot = w < 560 ? 210 : 270
+  const yMin = Math.max(300, Math.floor((Math.min(...low, ...none) - 15) / 50) * 50)
+  const yMax = Math.min(900, Math.ceil((Math.max(...high, target) + 10) / 50) * 50)
+  const left = 34
+  const stoneW = Math.min(58, Math.max(34, (w - left) / months.length - 14))
+  const right = stoneW / 2 + 4
+  const x = (i: number) => left + (i * (w - left - right)) / months.length
+  const y = (s: number) => top + plot - ((s - yMin) / (yMax - yMin)) * plot
+  const pts = (v: number[]) => v.map((s, i) => [x(i), y(s)] as [number, number])
+  const grid: number[] = []
+  for (let g = yMin; g <= yMax; g += yMax - yMin > 200 ? 100 : 50) grid.push(g)
+  const { at, handlers } = useCursor(dates.length, x)
+
+  const every = Math.ceil((stoneW + 6) / ((w - left - right) / months.length))
+  const road = top + plot + 78
+  return (
+    <div className="road" ref={ref}>
+      {w > 0 && (
+        <svg width={w} height={road + 34} role="img" aria-label={`Forecast from ${score} today to about ${Math.round(mid.at(-1)!)} on ${shortDate(dates.at(-1)!)}. Use arrow keys to read each month.`} {...handlers}>
+          {grid.map((g) => <g key={g}><line x1={left} x2={w - right} y1={y(g)} y2={y(g)} className="grid" /><text x={left - 8} y={y(g) + 4} textAnchor="end" className="tick">{g}</text></g>)}
+          <path d={`${line(pts(high))}L${pts(low).reverse().map(([a, b]) => `${a} ${b}`).join('L')}Z`} className="band-fill" />
+          <path d={line(pts(none))} className="line-muted" />
+          <text x={x(months.length)} y={y(none.at(-1)!) + (none.at(-1)! > mid.at(-1)! - 20 ? 16 : -9)} textAnchor="end" className="label soft">Paying only minimums</text>
+          <line x1={left} x2={w - right} y1={y(target)} y2={y(target)} className="target" />
+          <text x={left + 4} y={y(target) - 8} className="label">Target {target}</text>
+          <path d={line(pts(mid))} className="line-main" />
+          {pts(mid).map(([a, b], i) => <circle key={i} cx={a} cy={b} r={at === i ? 6 : 4} className="dot" />)}
+          {at !== null && <line x1={x(at)} x2={x(at)} y1={top} y2={top + plot} className="cursor" />}
+
+          <rect x={0} y={road} width={w} height={34} className="asphalt" />
+          <line x1={0} x2={w} y1={road + 17} y2={road + 17} className="lane" />
+          {dates.map((d, i) => i > 0 && (months.length - i) % every === 0 && (
+            <g key={i} transform={`translate(${x(i) - stoneW / 2} ${road - 56})`} className={i === reached + 1 ? 'stone reached' : 'stone'}>
+              <path d={`M0 62V22a${stoneW / 2} 22 0 0 1 ${stoneW} 0V62Z`} className="stone-body" />
+              <path d={`M0 25V22a${stoneW / 2} 22 0 0 1 ${stoneW} 0V25Z`} className="stone-cap" />
+              <text x={stoneW / 2} y={20} textAnchor="middle" className="stone-month">{d.toLocaleDateString('en-IN', { month: 'short' })}</text>
+              <text x={stoneW / 2} y={49} textAnchor="middle" className="stone-score" fontSize={stoneW < 44 ? 19 : 24}>{Math.round(mid[i])}</text>
+            </g>
+          ))}
+        </svg>
+      )}
+      {at !== null && (
+        <div className="tip" style={{ left: Math.min(Math.max(x(at), 90), w - 90), top: 0 }}>
+          <b>{at === 0 ? score : `${Math.round(low[at])} to ${Math.round(high[at])}`}</b>
+          <span>{at === 0 ? 'Today' : `${shortDate(dates[at])}, most likely ${Math.round(mid[at])}`}</span>
+          {at > 0 && <span>Paying only minimums: {Math.round(none[at])}</span>}
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** Bank balance through one month, with payments and reporting snapshots marked. */
+export function MonthChart({ month, cash, steps, buffer }: { month: PlanMonth; cash: number[]; steps: Step[]; buffer: number }) {
+  const [ref, w] = useWidth()
+  const start = month.calendar.start
+  const n = cash.length
+  const h = 150
+  const top = 26
+  const left = 46
+  const right = 12
+  const max = Math.max(...cash, buffer) * 1.08 || 1
+  const min = Math.min(0, ...cash)
+  const x = (d: number) => left + (d * (w - left - right)) / (n - 1)
+  const y = (v: number) => top + h - ((v - min) / (max - min)) * h
+  const { at, handlers } = useCursor(n, x)
+  const step = `M${x(0)} ${y(cash[0])}` + cash.slice(1).map((v, i) => `H${x(i + 1).toFixed(1)}V${y(v).toFixed(1)}`).join('')
+  const snaps = Array.from({ length: n }, (_, d) => addDays(start, d)).filter((d) => [9, 16, 23].includes(d.getDate()) || addDays(d, 1).getDate() === 1)
+  const paid = steps.filter((s) => s.amount > 0)
+  const label = (v: number) => (v >= 100_000 ? `${(v / 100_000).toFixed(1)}L` : `${Math.round(v / 1000)}K`)
+  return (
+    <div className="month-chart" ref={ref}>
+      {w > 0 && (
+        <svg width={w} height={top + h + 24} role="img" aria-label={`Bank balance from ${shortDate(start)}. Lowest point ${rupees(Math.min(...cash))}. Use arrow keys to read each day.`} {...handlers}>
+          {[0, 0.5, 1].map((t) => { const v = min + (max - min) * t * 0.92; return <g key={t}><line x1={left} x2={w - right} y1={y(v)} y2={y(v)} className="grid" /><text x={left - 8} y={y(v) + 4} textAnchor="end" className="tick">{label(v)}</text></g> })}
+          {snaps.map((d) => { const i = dayDiff(start, d); return (
+            <g key={i}><line x1={x(i)} x2={x(i)} y1={top - 6} y2={top + h} className="snap" /><rect x={x(i) - 5} y={top - 14} width={10} height={8} rx={2} className="snap-mark" /><text x={x(i)} y={top + h + 17} textAnchor="middle" className="tick">{shortDate(d)}</text></g>
+          ) })}
+          <line x1={left} x2={w - right} y1={y(buffer)} y2={y(buffer)} className="target" />
+          <path d={step} className="line-main" />
+          {paid.map((s) => <circle key={s.id} cx={x(s.day)} cy={y(cash[s.day])} r={5} className="dot pay" />)}
+          {at !== null && <line x1={x(at)} x2={x(at)} y1={top} y2={top + h} className="cursor" />}
+        </svg>
+      )}
+      {at !== null && (
+        <div className="tip" style={{ left: Math.min(Math.max(x(at), 90), w - 90), top: -8 }}>
+          <b>{rupees(cash[at])}</b><span>in the bank on {shortDate(addDays(start, at))}</span>
+          {paid.filter((s) => s.day === at).map((s) => <span key={s.id}>{rupees(s.amount)} to {s.name}</span>)}
+        </div>
+      )}
+      <p className="key"><span><i className="k-line" />Bank balance</span><span><i className="k-dot" />Payment from this plan</span><span><i className="k-snap" />Bureau snapshot</span><span><i className="k-dash" />Your cushion, {rupees(buffer)}</span></p>
+    </div>
+  )
+}
