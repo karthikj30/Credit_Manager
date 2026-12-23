@@ -341,7 +341,7 @@ Why:
 1. **Best evidence for a direct effect on scores.** See papers 2 and 3.
 2. **It is free and needs no spare money**, so it helps people in difficulty too.
 3. **India has unusually strong rules** to lean on: a deadline and a daily payment.
-4. **No Indian product was found that does it all.** Parts exist: SahiSujhav writes letters, Paisabazaar sells human help, GoCredit claims detection. In the US, at least one open-source tool already does much of it.
+4. **No Indian product was found that does it all.** Parts exist: CCAOI flags possible errors and writes letters for a monthly fee, SahiSujhav writes letters, Paisabazaar sells human help, GoCredit claims detection. In the US, at least one open-source tool already does much of it.
 5. **It can be private.** Reading a report does not require sending it anywhere.
 
 **The strongest argument against it:** it only helps people whose reports contain mistakes, and nobody publishes how common those are in India. In the US study most people saw no score change. The Ombudsman figure counts complaints, not all borrowers. Bureaus can also refuse or stall. That is why the payment plan must come with it, and why the first thing to measure is how many real Indian reports have an error that matters.
@@ -359,7 +359,27 @@ Why:
 - **Closest product:** Equifax Optimal Path (US) also learns from similar consumers. So "learning from similar people" is not new. The new parts are exact ageing, a checked range, choosing dates to apply, and Indian data.
 - **Main weakness:** the public Indian data shows people at one moment. Only following the same people over time can prove a forecast.
 
-## 4.5 Reading list, in order
+## 4.5 Is each part new in India?
+
+Checked again on 23 December 2026. "Not found" means it did not turn up in these searches, not that it cannot exist.
+
+| Part of Raasta | Already in India? | What was found |
+|---|---|---|
+| Ageing a credit file, then reading what real borrowers with that file score, with a checked range | **Not found** | The simulators read here do not say they use real borrowers' data |
+| Best dates to apply for several loans or cards | **Not found** | Guides only give general advice, such as spacing applications out |
+| Comparing two bureaus' reports to prove a mistake | **Not found as a tool** | Guides tell people to [compare them by hand](https://letsinvest.in/credit-score/compare) |
+| Counting the ₹100 a day owed | **Not found as a tool** | [Guides explain the rule](https://letsinvest.in/credit-score/fix-credit-report) |
+| Reading a report without uploading it | **Not found** | [CCAOI](https://ccaoi.org/credit-crm-software) describes itself as cloud-based |
+| Plan towards a target score | Partly | OneScore has a [Score Planner](https://fintechbloom.com/how-to-check-boost-and-use-your-credit-score-for-loans-with-onescore-2/). Dated rupee amounts based on spare cash were not found |
+| Finding possible mistakes on one report | **Yes** | [CCAOI](https://ccaoi.org/credit-crm-software), from ₹599 a month. GoCredit claims it too |
+| Writing the dispute letter | **Yes** | CCAOI and [SahiSujhav](https://www.sahisujhav.com/cibil/dispute), which is free |
+| "What if" score simulator | **Yes, common** | [GoCredit](https://gocredit.money/cibil-simulator), [sum.money](https://sum.money/in/credit-score-simulator-calculator/), [Webkarya](https://finance.webkarya.in/credit-score-simulator) |
+
+**Outside India:** Equifax Optimal Path in the US also learns from similar consumers, and Credit Sesame compares bureaus.
+
+**The algorithms are not new.** The Hungarian algorithm, dynamic programming, knapsack, beam search and gradient boosted trees are all well known. What is original is how they are combined for this problem.
+
+## 4.6 Reading list, in order
 
 1. [FTC accuracy study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf) (summary): how often errors matter.
 2. [RBI compensation circular](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554): exactly who must fix what, and by when.

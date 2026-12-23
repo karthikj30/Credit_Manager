@@ -8,9 +8,47 @@ The report is read inside your browser. The published page is locked so that it 
 
 **Live app:** https://raasta-credit.vercel.app
 
+[![Raasta's home page: open a credit report, or see how two bureaus can disagree about one loan](docs/images/fix-my-report.png)](https://raasta-credit.vercel.app)
+
 The newest part, **See ahead**, turns research ideas into something you can use: it ages your credit file month by month and reads what real Indian borrowers with that file score. Then it picks the best dates to apply for things.
 
 No report at hand? Press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
+
+## A quick tour
+
+Everyone in these pictures is made up.
+
+### 1. Fix my report
+
+Raasta lists what looks wrong, with the proof from each bureau and the rule it breaks.
+
+![Three wrong entries. In the first, Experian says a loan is closed and CIBIL says it is open with ₹18,250 owed](docs/images/mistakes.png)
+
+One press writes the complaint. Sending it starts the 30-day clock.
+
+![A complaint letter to CIBIL, filled in with the report number, the lender and the evidence](docs/images/complaint.png)
+
+### 2. Plan my payments
+
+Pick the fastest, cheapest or simplest route to the target score.
+
+![A score dial at 668, three routes to choose from, and a forecast reaching 777 in July, drawn as milestones on a road](docs/images/plan.png)
+
+Each step says what to pay, on which day, and when the bureau will see it.
+
+![The steps for one month, under a chart of the bank balance that stays above the ₹10,000 cushion](docs/images/steps.png)
+
+### 3. See ahead
+
+What real people with the same file score, how that changes month by month, and when to apply.
+
+![People with this file typically score 678. A chart shows the next 12 months with two good dates to apply](docs/images/see-ahead.png)
+
+### On a phone, and in the dark
+
+![Three phone screens: a wrong entry, the score dial and the road to 750](docs/images/phone.png)
+
+![The payment plan in dark mode](docs/images/dark.png)
 
 ## Why this problem
 
@@ -54,6 +92,24 @@ flowchart LR
 | Age a file and read real scores | Exact ageing rules, then a table learned from 44,990 people | `src/engine/future.ts` |
 | Pick dates to apply | Dynamic programming over a 12-bit history, with a binary search on the answer | `src/engine/future.ts` |
 | Learn from real scores | Bayesian update over 300 possible formulas | `src/engine/formulas.ts` |
+
+These are well-known algorithms, each chosen for a reason. The date picker, the card split and the account matching are tested against trying every possibility on small cases. The planner's beam search is approximate, so a test checks that it stays within 2 points of the best path.
+
+## What is new here
+
+Checked on 23 December 2026. "Not found" means it did not turn up in a search, not that it cannot exist.
+
+| Part | Already in India? |
+|---|---|
+| Ageing a credit file and reading what real borrowers with it score, with a checked range | **Not found** |
+| Best dates to apply for several loans or cards | **Not found** |
+| Comparing two bureaus' reports to prove a mistake | **Not found as a tool** |
+| Counting the ₹100 a day you are owed | **Not found as a tool** |
+| Reading the report without uploading it | **Not found** |
+| Finding mistakes on one report, and writing the letter | Yes |
+| "What if" score simulator | Yes, common |
+
+In the US, Equifax Optimal Path also learns from similar people and Credit Sesame compares bureaus. The sources are in [docs/RESEARCH.md](docs/RESEARCH.md), section 4.5.
 
 ## Data
 

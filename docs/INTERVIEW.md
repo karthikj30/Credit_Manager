@@ -6,7 +6,7 @@
 
 ## The new idea, in 30 seconds
 
-> Bureaus keep their formula secret, so every app guesses it. I tried something found only in research papers: don't guess the formula. Age the person's credit file forward month by month, then look at what real people with exactly that kind of file score. I learned that from 44,990 Indian borrowers and checked the range on 9,128 others: it held 79.6% of them, and I had aimed for 80%.
+> Bureaus keep their formula secret, so score simulators have to guess it. I tried ideas from research papers that I did not find in any Indian app: don't guess the formula. Age the person's credit file forward month by month, then look at what real people with exactly that kind of file score. I learned that from 44,990 Indian borrowers and checked the range on 9,128 others: it held 79.6% of them, and I had aimed for 80%.
 
 **Do not say "nobody has ever done this".** Say: "I did not find it in any Indian app. The closest is Equifax Optimal Path in the US, which also learns from similar consumers. Mine adds exact ageing, a checked range and the best dates to apply."
 
@@ -71,7 +71,13 @@ On a published CIBIL sample layout, which it reads exactly, and on demos I made.
 Everything it read is on the page and can be corrected. It never sends anything itself; you check the letter and send it.
 
 **"Doesn't this already exist?"**
-Parts do. In the US, an open-source tool checks reports, writes letters and tracks deadlines, and Credit Sesame compares bureaus. SahiSujhav writes letters in India if you type in the details. GoCredit claims error detection. I found no Indian product that compares bureaus, writes the complaint and follows the deadline.
+Parts do, and I checked. In India, CCAOI flags possible errors and writes letters from ₹599 a month, SahiSujhav writes letters free if you type in the details, and score simulators are common. I did not find an Indian tool that compares two bureaus' reports, reads them without an upload, counts the ₹100 a day, forecasts from real borrowers' files, or picks the dates to apply. In the US, Equifax Optimal Path learns from similar people and Credit Sesame compares bureaus. The full table is in `docs/RESEARCH.md`, section 4.5.
+
+**"Did you invent these algorithms?"**
+No. They are well-known algorithms, and I chose each one for a reason. What is original is how they fit together: age the file exactly, read what real people with that file score, then use dynamic programming to choose the dates.
+
+**"How do you know they are correct?"**
+The date picker, the card split and the account matching are tested against trying every possibility on small cases, and they match. The planner uses beam search, which is approximate, so I check that it stays within 2 points of the best path.
 
 **"Why not just paste the report into ChatGPT?"**
 People do, and it can help. But it means giving your full financial history to another company, it can invent details, and it does not track deadlines. These checks give the same answer every time and can be tested.

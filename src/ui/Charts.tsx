@@ -42,6 +42,30 @@ function useCursor(count: number, xAt: (i: number) => number) {
   }
 }
 
+/** Half-circle score dial from 300 to 900: today solid, the forecast lighter, the target as a mark. */
+export function Dial({ score, next, by, target }: { score: number; next: number; by: Date; target: number }) {
+  const r = 118, cx = 140, cy = 140, length = Math.PI * r
+  const share = (s: number) => Math.min(1, Math.max(0, (s - 300) / 600))
+  const arc = `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}`
+  const at = (s: number, d: number) => { const a = Math.PI * (1 - share(s)); return [cx + d * Math.cos(a), cy - d * Math.sin(a)] }
+  const [x1, y1] = at(target, r - 15), [x2, y2] = at(target, r + 15)
+  return (
+    <div className="dial">
+      <svg viewBox="0 0 280 166" role="img" aria-label={`Score ${score} today, about ${Math.round(next)} by ${shortDate(by)}, target ${target}`}>
+        <path d={arc} className="dial-track" />
+        <path d={arc} className="dial-next" strokeDasharray={`${share(Math.max(next, score)) * length} ${length * 2}`} />
+        <path d={arc} className="dial-now" strokeDasharray={`${share(score) * length} ${length * 2}`} />
+        <line x1={x1} y1={y1} x2={x2} y2={y2} className="dial-goal" />
+        <text x={cx} y={128} textAnchor="middle" className="dial-score">{score}</text>
+        <text x={cx} y={152} textAnchor="middle" className="dial-text">your score today</text>
+        <text x={cx - r} y={164} textAnchor="middle" className="dial-text">300</text>
+        <text x={cx + r} y={164} textAnchor="middle" className="dial-text">900</text>
+      </svg>
+      <dl><div><dt>Likely by {shortDate(by)}</dt><dd>{Math.round(next)}</dd></div><div><dt>Your target</dt><dd>{target}</dd></div></dl>
+    </div>
+  )
+}
+
 /** Score forecast above a road, with one milestone per month. */
 export function RoadChart({ score, target, start, route, minimum, reached }: { score: number; target: number; start: Date; route: Route; minimum: Route; reached: number }) {
   const [ref, w] = useWidth()
@@ -56,9 +80,9 @@ export function RoadChart({ score, target, start, route, minimum, reached }: { s
   const plot = w < 560 ? 210 : 270
   const yMin = Math.max(300, Math.floor((Math.min(...low, ...none) - 15) / 50) * 50)
   const yMax = Math.min(900, Math.ceil((Math.max(...high, target) + 10) / 50) * 50)
-  const left = 34
+  const left = 58
   const stoneW = Math.min(58, Math.max(34, (w - left) / months.length - 14))
-  const right = stoneW / 2 + 4
+  const right = stoneW / 2 + 16
   const x = (i: number) => left + (i * (w - left - right)) / months.length
   const y = (s: number) => top + plot - ((s - yMin) / (yMax - yMin)) * plot
   const pts = (v: number[]) => v.map((s, i) => [x(i), y(s)] as [number, number])
@@ -89,7 +113,7 @@ export function RoadChart({ score, target, start, route, minimum, reached }: { s
               <path d={`M0 62V22a${stoneW / 2} 22 0 0 1 ${stoneW} 0V62Z`} className="stone-body" />
               <path d={`M0 25V22a${stoneW / 2} 22 0 0 1 ${stoneW} 0V25Z`} className="stone-cap" />
               <text x={stoneW / 2} y={20} textAnchor="middle" className="stone-month">{d.toLocaleDateString('en-IN', { month: 'short' })}</text>
-              <text x={stoneW / 2} y={49} textAnchor="middle" className="stone-score" fontSize={stoneW < 44 ? 19 : 24}>{Math.round(mid[i])}</text>
+              <text x={stoneW / 2} y={49} textAnchor="middle" className="stone-score" fontSize={stoneW < 44 ? 17 : 22}>{Math.round(mid[i])}</text>
             </g>
           ))}
         </svg>

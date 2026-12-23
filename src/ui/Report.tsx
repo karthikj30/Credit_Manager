@@ -6,6 +6,7 @@ import type { Money } from '../report/profile'
 import { isCard, isLate, type Account, type Report } from '../report/types'
 import { ics } from '../ics'
 import { freeReports, isStale } from '../reminders'
+import { Icon } from './Icons'
 import { save } from './files'
 import { rupees } from './format'
 import { DEMOS, demoBytes, LATER, readReport } from './readReport'
@@ -29,13 +30,15 @@ export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Mone
   }
   return (
     <main className="report">
-      <section className="hero wrap">
+      <section className="hero wrap"><div className="deep">
         {reports.length === 0 ? <>
           <div className="answer"><h1>Find the mistakes on your credit report. Get them fixed.</h1>
-            <p>Open your report from CIBIL, Experian, Equifax or CRIF High Mark. Raasta checks it against the rules lenders must follow, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late.</p></div>
+            <p>Open your report from CIBIL, Experian, Equifax or CRIF High Mark. Raasta checks it against the rules lenders must follow, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late.</p><Upload store={store} /></div>
+          <Clash />
         </> : <div className="answer"><h1>{wrong.length ? `${wrong.length} ${wrong.length === 1 ? 'entry looks' : 'entries look'} wrong` : claims.length ? 'Your complaints are on the way' : 'No clear mistakes found'}{ask.length ? `, ${ask.length} to check` : ''}</h1>
           <p>{wrong.length ? 'Start at the top. Each one has the proof and a ready complaint.' : 'Raasta checks what the report contradicts. Only you can tell whether every account and enquiry below is really yours.'}{reports.length === 1 && ' Add a second bureau’s report: when two bureaus disagree, one is your proof against the other.'}</p></div>}
-        <Upload store={store} />
+        {reports.length > 0 && <Upload store={store} />}
+        </div>
         {reports.length === 0 && <Why />}
       </section>
       {store.news && <NewsBox store={store} />}
@@ -49,6 +52,17 @@ export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Mone
       {reports.length > 0 && <MoneyForm store={store} onPlan={onPlan} />}
       {open && <LetterBox {...open} store={store} onClose={() => setOpen(null)} />}
     </main>
+  )
+}
+
+/** The core idea in one picture. The names match the demo reports. */
+function Clash() {
+  return (
+    <div className="clash" role="img" aria-label="Example: CIBIL says a loan is open with ₹18,250 owed, Experian says it was closed. The two reports disagree, so one proves the other wrong.">
+      <div><b>CIBIL</b><em>Open</em><span>Sahyadri Finance loan</span><em>₹18,250</em></div>
+      <div><b>Experian</b><em>Closed</em><span>Sahyadri Finance loan</span><em>10 Mar 2025</em></div>
+      <div className="found"><Icon name="clash" size={24} />The reports disagree. One is your proof against the other.</div>
+    </div>
   )
 }
 
@@ -188,7 +202,7 @@ function Everything({ store }: { store: Reports }) {
   return (
     <section className="wrap"><h2>Is all of this yours?</h2>
       <p>This is everything Raasta read. Mark anything you do not recognise, and correct any number that differs from the PDF.</p>
-      {store.reports.map((r) => <div key={r.id} className="read">
+      <div className="reads">{store.reports.map((r) => <div key={r.id} className="read">
         <h3>{r.bureau}, {showDate(r.date)}</h3>
         {r.born && <div className="line"><span><b>Date of birth</b> {showDate(r.born)}</span>
           <label className="mine"><input type="checkbox" checked={!!r.bornWrong} onChange={(e) => store.flagBirth(r.id, e.target.checked)} />Wrong</label></div>}
@@ -196,7 +210,7 @@ function Everything({ store }: { store: Reports }) {
         {r.enquiries.length > 0 && <><h4>Who checked your report</h4>
           {r.enquiries.map((e) => <div key={e.id} className="line"><span><b>{e.lender}</b> {[e.purpose, showDate(e.date)].filter(Boolean).join(', ')}</span>
             <label className="mine"><input type="checkbox" checked={!!e.notMine} onChange={(x) => store.flagEnquiry(r.id, e.id, x.target.checked)} />I did not apply</label></div>)}</>}
-      </div>)}
+      </div>)}</div>
     </section>
   )
 }

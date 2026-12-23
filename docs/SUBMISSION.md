@@ -5,6 +5,8 @@
 **Live app:** https://raasta-credit.vercel.app
 **Code:** https://github.com/karthikj30/Credit_Manager
 
+![Raasta's payment plan: score dial, three routes and the road to 750](images/plan.png)
+
 ## In short
 
 Most credit apps show a score and general tips. Raasta gives a person their next step:

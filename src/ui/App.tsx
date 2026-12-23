@@ -5,7 +5,7 @@ import type { PlannedRoute } from '../engine/plan'
 import { SAMPLES } from '../engine/samples'
 import { visibleOn, type Step } from '../engine/schedule'
 import { FuturePage } from './Future'
-import { MonthChart, RoadChart } from './Charts'
+import { Dial, MonthChart, RoadChart } from './Charts'
 import { Details } from './Details'
 import { RealData } from './RealData'
 import { ReportPage } from './Report'
@@ -16,6 +16,7 @@ import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
 import { ics } from '../ics'
 import { dues } from '../reminders'
+import { Icon, Logo } from './Icons'
 import { ExtraMoney, Footer, HoldingBack, WhatIf } from './Extras'
 import { save } from './files'
 import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter } from './words'
@@ -23,12 +24,24 @@ import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter }
 /** We call a target "likely" once 7 in 10 formulas agree. */
 const LIKELY = 0.7
 
+const PARTS = [['todo', 'To do'], ['try', 'Try changes'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
+
+type Tab = 'report' | 'plan' | 'ahead'
+const tabInAddress = (): Tab => (location.hash === '#plan' ? 'plan' : location.hash === '#ahead' ? 'ahead' : 'report')
+
 export function App() {
   const store = useStore()
   const { saved, change, plan, busy, failed } = store
   const reports = useReports()
-  const [tab, setTab] = useState<'report' | 'plan' | 'ahead'>(() => (location.hash === '#plan' ? 'plan' : location.hash === '#ahead' ? 'ahead' : 'report'))
-  const go = (t: typeof tab) => { setTab(t); history.replaceState(null, '', `#${t}`); scrollTo(0, 0) }
+  const [tab, setTab] = useState(tabInAddress)
+  const go = (t: Tab) => { if (t !== tabInAddress()) history.pushState(null, '', `#${t}`); setTab(t); scrollTo(0, 0) }
+  useEffect(() => {
+    // The Back button moves between sections.
+    const follow = () => { setTab(tabInAddress()); scrollTo(0, 0) }
+    addEventListener('popstate', follow)
+    return () => removeEventListener('popstate', follow)
+  }, [])
+  const [part, setPart] = useState<(typeof PARTS)[number][0]>('todo')
   const [letter, setLetter] = useState<Step | null>(null)
   const planMine = (money: Money) => {
     const overdue = new Set(reports.claims.filter((c) => c.status === 'open' && clock(c, new Date()).late > 0).map((c) => c.id))
@@ -46,12 +59,13 @@ export function App() {
     <>
       <header className="top">
         <div className="wrap">
-          <p className="logo">Raasta</p>
+          <Logo />
           <nav aria-label="Sections">
-            <button type="button" aria-current={tab === 'report' ? 'page' : undefined} onClick={() => go('report')}>Fix my report</button>
-            <button type="button" aria-current={tab === 'plan' ? 'page' : undefined} onClick={() => go('plan')}>Plan my payments</button>
-            <button type="button" aria-current={tab === 'ahead' ? 'page' : undefined} onClick={() => go('ahead')}>See ahead</button>
+            <button type="button" aria-current={tab === 'report' ? 'page' : undefined} onClick={() => go('report')}><Icon name="report" />Fix my report</button>
+            <button type="button" aria-current={tab === 'plan' ? 'page' : undefined} onClick={() => go('plan')}><Icon name="plan" />Plan my payments</button>
+            <button type="button" aria-current={tab === 'ahead' ? 'page' : undefined} onClick={() => go('ahead')}><Icon name="ahead" />See ahead</button>
           </nav>
+          <p className="private" title="Nothing you enter leaves this browser"><Icon name="lock" size={17} /><span>Stays on your device</span></p>
         </div>
       </header>
       {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : <>
@@ -66,14 +80,12 @@ export function App() {
           <Hero store={store} current={current} />
           <div className="wrap columns">
             <div>
-              <HoldingBack plan={plan} />
-              <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} />
-              <CheckIn store={store} current={current} />
-              <WhatIf plan={plan} />
-              <ExtraMoney plan={plan} />
-              <RealData p={saved.profile} />
-              <Compare store={store} />
-              <Method />
+              <div className="parts" role="tablist" aria-label="Parts of your plan">{PARTS.map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
+              {part === 'todo' && <><HoldingBack plan={plan} />
+              <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} /></>}
+              {part === 'checkin' && <CheckIn store={store} current={current} />}
+              {part === 'try' && <><WhatIf plan={plan} /><ExtraMoney plan={plan} /></>}
+              {part === 'proof' && <><Compare store={store} /><RealData p={saved.profile} /><Method /></>}
             </div>
             <Details p={saved.profile} set={(p) => change((s) => ({ profile: { ...s.profile, ...p } }))} />
           </div>
@@ -98,7 +110,7 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
   const sample = SAMPLES.find((s) => s.id === saved.sample)
   return (
     <section className="hero">
-      <div className="wrap">
+      <div className="wrap"><div className="deep">
         <div className="answer">
           <h1>{plan!.shortfall ? `Your money runs out on ${date(plan!.shortfall.on)}`
             : p.score >= p.target ? `You are already at ${p.target}`
@@ -111,6 +123,9 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
           {hit < 0 && p.score < p.target && p.months < 12 && !plan!.shortfall &&
             <button type="button" onClick={() => change((s) => ({ profile: { ...s.profile, months: Math.min(12, s.profile.months + 3) } }))}>Give it {Math.min(3, 12 - p.months)} more months</button>}
         </div>
+        <Dial score={p.score} next={f.mean} by={end(last)} target={p.target} />
+      </div></div>
+      <div className="wrap">
         <div className="routes" role="radiogroup" aria-label="Choose a route">
           {plan!.routes.map(({ route, steps }) => {
             const at = route.months.findIndex((m) => chanceOf(formulas, m.forecast, p.target) >= LIKELY)
@@ -124,11 +139,14 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
           })}
         </div>
       </div>
+      <div className="wrap"><div className="card road-card">
+      <header><h2>Your road to {p.target}</h2><p className="key"><span><i className="k-line" />Raasta’s forecast</span><span><i className="k-line muted" />Paying only minimums</span></p></header>
       <RoadChart score={p.score} target={p.target} start={new Date(saved.start)} route={current.route} minimum={plan!.rules[0].route} reached={hit} />
-      <details className="wrap table"><summary>See the numbers</summary>
+      <details className="table"><summary>See the numbers</summary>
         <div className="scroll"><table><thead><tr><th>By</th><th>Low</th><th>Likely</th><th>High</th><th>Chance of {p.target}</th><th>Limit used</th></tr></thead>
           <tbody>{months.map((m, i) => <tr key={i}><td>{shortDate(end(i))}</td><td>{Math.round(m.forecast.low)}</td><td>{Math.round(m.forecast.mean)}</td><td>{Math.round(m.forecast.high)}</td><td>{percent(chance[i])}</td><td>{percent(m.facts.totalUse)}</td></tr>)}</tbody></table></div>
       </details>
+      </div></div>
     </section>
   )
 }

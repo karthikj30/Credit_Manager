@@ -37,7 +37,7 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
   return (
     <main className="ahead">
       <section className="hero">
-        <div className="wrap">
+        <div className="wrap"><div className="deep">
           <div className="answer">
             <h1>{year < 3 ? 'Waiting alone will not move your score much' : `Apply for nothing new, and you could gain about ${Math.round(gain(soon))} points by ${date(on(soon))}`}</h1>
             <p>{recent > 0
@@ -52,7 +52,7 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
             {score < now.low && <p className="note">You are at {score}, lower than most of them. Something not counted here is holding you back, such as full cards, a settled loan or a mistake on your report.</p>}
             {score > now.high && <p className="note">You are at {score}, higher than most of them.</p>}
           </div>
-        </div>
+        </div></div>
       </section>
       <div className="wrap columns">
         <div>
