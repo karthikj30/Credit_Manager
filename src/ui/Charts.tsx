@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { addDays, dayDiff } from '../engine/dates'
+import { later, typical, type Credit, type Schedule } from '../engine/future'
 import type { PlanMonth, Route } from '../engine/planner'
 import { visibleOn, type Step } from '../engine/schedule'
 import { rupees, shortDate } from './format'
@@ -143,6 +144,47 @@ export function MonthChart({ month, cash, steps, buffer }: { month: PlanMonth; c
         </div>
       )}
       <p className="key"><span><i className="k-line" />Bank balance</span><span><i className="k-dot" />Payment from this plan</span><span><i className="k-snap" />Bureau snapshot</span><span><i className="k-dash" />Your cushion, {rupees(buffer)}</span></p>
+    </div>
+  )
+}
+
+/** What people with this file typically score, month by month, with planned applications marked. */
+export function FutureChart({ file, plan, rush, months, score, on }: { file: Credit; plan: Schedule; rush: Schedule | null; months: number; score: number; on: (m: number) => Date }) {
+  const [ref, w] = useWidth()
+  const path = (at: number[]) => Array.from({ length: months + 1 }, (_, m) => typical(later(file, m, at)))
+  const main = path(plan.at)
+  const other = rush && path(rush.at).map((t) => t.mid)
+  const top = 16, h = w < 560 ? 210 : 250, left = 34, right = 14
+  const all = [...main.flatMap((t) => [t.low, t.high]), ...(other ?? []), ...(score >= 300 && score <= 900 ? [score] : [])]
+  const yMin = Math.floor((Math.min(...all) - 4) / 20) * 20
+  const yMax = Math.ceil((Math.max(...all) + 4) / 20) * 20
+  const x = (m: number) => left + (m * (w - left - right)) / months
+  const y = (s: number) => top + h - ((s - yMin) / (yMax - yMin)) * h
+  const pts = (v: number[]) => v.map((s, m) => [x(m), y(s)] as [number, number])
+  const every = yMax - yMin > 200 ? 50 : yMax - yMin > 100 ? 40 : 20
+  const grid = Array.from({ length: Math.floor((yMax - yMin) / every) + 1 }, (_, i) => yMin + i * every)
+  const { at, handlers } = useCursor(months + 1, x)
+  return (
+    <div className="month-chart" ref={ref}>
+      {w > 0 && (
+        <svg width={w} height={top + h + 24} role="img" aria-label={`Typical score of people with your file: ${Math.round(main[0].mid)} today, ${Math.round(main[months].mid)} after ${months} months. Use arrow keys to read each month.`} {...handlers}>
+          {grid.map((g) => <g key={g}><line x1={left} x2={w - right} y1={y(g)} y2={y(g)} className="grid" /><text x={left - 8} y={y(g) + 4} textAnchor="end" className="tick">{g}</text></g>)}
+          {Array.from({ length: Math.floor(months / 3) + 1 }, (_, i) => i * 3).map((m) => <text key={m} x={x(m)} y={top + h + 17} textAnchor={m === 0 ? 'start' : m === months ? 'end' : 'middle'} className="tick">{m ? on(m).toLocaleDateString('en-IN', { month: 'short' }) : 'Today'}</text>)}
+          <path d={`${line(pts(main.map((t) => t.high)))}L${pts(main.map((t) => t.low)).reverse().map(([a, b]) => `${a} ${b}`).join('L')}Z`} className="band-fill" />
+          {other && <path d={line(pts(other))} className="line-muted" />}
+          <path d={line(pts(main.map((t) => t.mid)))} className="line-main" />
+          {plan.at.map((m) => <circle key={m} cx={x(m)} cy={y(main[m].mid)} r={5.5} className="dot pay" />)}
+          {score >= yMin && score <= yMax && <circle cx={x(0)} cy={y(score)} r={5} className="you" />}
+          {at !== null && <line x1={x(at)} x2={x(at)} y1={top} y2={top + h} className="cursor" />}
+        </svg>
+      )}
+      {at !== null && (
+        <div className="tip" style={{ left: Math.min(Math.max(x(at), 100), w - 100), top: -8 }}>
+          <b>{Math.round(main[at].mid)}</b><span>typical on {shortDate(on(at))}, 8 in 10 from {Math.round(main[at].low)} to {Math.round(main[at].high)}</span>
+          {other && <span>Applying right away: {Math.round(other[at])}</span>}
+        </div>
+      )}
+      <p className="key"><span><i className="k-line" />People like you, on this plan</span>{plan.at.length > 0 && <span><i className="k-dot" />Apply for something</span>}{other && <span><i className="k-line muted" />If you apply right away, one a month</span>}<span><i className="k-you" />Your score now</span></p>
     </div>
   )
 }

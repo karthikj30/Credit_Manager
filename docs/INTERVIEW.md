@@ -4,6 +4,12 @@
 
 > Every credit app tells you your score. But sometimes the report itself is wrong: a loan you closed still shows as open, or a stranger's loan is in your file. Raasta reads your report in the browser, compares bureaus to find the contradictions, writes the complaint, and tracks the ₹100 a day RBI says you are owed if they are late. Then it plans what you really owe, using only money you can spare.
 
+## The new idea, in 30 seconds
+
+> Bureaus keep their formula secret, so every app guesses it. I tried something found only in research papers: don't guess the formula. Age the person's credit file forward month by month, then look at what real people with exactly that kind of file score. I learned that from 44,990 Indian borrowers and checked the range on 9,128 others: it held 79.6% of them, and I had aimed for 80%.
+
+**Do not say "nobody has ever done this".** Say: "I did not find it in any Indian app. The closest is Equifax Optimal Path in the US, which also learns from similar consumers. Mine adds exact ageing, a checked range and the best dates to apply."
+
 ## A 4-minute demo
 
 1. **Press "Try it with two demo reports".** Say clearly that this is a made-up person, but the PDFs go through the real reader.
@@ -11,11 +17,15 @@
 3. **The Sahyadri loan.** Experian says closed, CIBIL says open. Neither report shows the mistake alone. Press "Write the complaint" and show the proof and the rule. Then "I sent it, start the clock".
 4. **Press "Skip ahead a month".** The next report shows it was fixed, and what is owed for being a day late. The score change here is invented for the demo, so say so.
 5. **Press "Make my plan".** The balances come from the report. Show the balance line staying above the cushion.
-6. **"What real borrowers show".** Patterns from 51,336 real Indian borrowers.
+6. **Open "See ahead".** Show the typical score for this file and its range. Move the "Main loan" slider and show how the dates to apply change. Compare the table rows: usual habits hurt either the main loan or the smaller ones.
 
 If you have your own report, try it at home first. Do not show a real person's report in an interview.
 
 ## The data structures and algorithms
+
+**Ageing with a 12-bit number.** Each bit says "applied that month". Shifting the number by one ages every application at once.
+
+**Dynamic programming plus binary search on the answer.** The question is when to apply for smaller things before a main loan. The state is the month, how many are left, and the 12-bit history. First find the best possible main-loan score. Then binary search the highest bar every smaller application can clear while the main loan stays within 1 point of that. Binary search works because raising the bar only removes choices. The tests compare it with trying every schedule.
 
 **Row and column rebuilding.** A PDF is only text at positions. We sort the pieces into rows, join the ones that touch, then find labels such as "Current Balance" and take the value beside or below. That is why one reader handles different layouts.
 
@@ -37,6 +47,12 @@ If you have your own report, try it at home first. Do not show a real person's r
 
 **"Is this just synthetic data?"**
 The tool works on your own report, not on sample data. The rules come from RBI and the lenders' reporting format. The starting weights come from 51,336 real borrowers. The demo person and the error test are made up, and I say so.
+
+**"Does See ahead prove my score will rise?"**
+No. The data shows different people at one moment, not one person over time. It shows what usually goes with a file like yours. To prove it, I would follow real users for six months and compare.
+
+**"What surprised you in the data?"**
+People last late 2 to 3 years ago score lower than people late in the last 3 months: 664 against 678. A simple model would tell you that waiting hurts. It is really about who is left in the data, so I never let the app give points for old late payments. Also, 28% of the textbook "copy the nearest better person" advice was impossible within a year.
 
 **"Have you tested it on real reports?"**
 On a published CIBIL sample layout, which it reads exactly, and on demos I made. Not on many current reports. That is the first thing I would do next, with people's consent.

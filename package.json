@@ -1,7 +1,7 @@
 {
   "name": "raasta",
   "private": true,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "type": "module",
   "description": "Finds mistakes on Indian credit reports, helps get them fixed, and plans affordable payments",
   "scripts": {
@@ -11,7 +11,8 @@
     "preview": "vite preview",
     "test": "vitest run",
     "bench": "node --experimental-strip-types --no-warnings scripts/bench.ts",
-    "bench:audit": "node --experimental-strip-types --no-warnings scripts/bench_audit.ts"
+    "bench:audit": "node --experimental-strip-types --no-warnings scripts/bench_audit.ts",
+    "bench:future": "node --experimental-strip-types --no-warnings scripts/bench_future.ts"
   },
   "dependencies": {
     "pdfjs-dist": "^6.5.438",

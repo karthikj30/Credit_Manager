@@ -200,13 +200,27 @@ button.main { background: var(--yellow); color: var(--on-yellow); font-size: 18p
 .money { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
 .money button { min-height: 46px }
 
+.ahead .hero > .wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) }
+.like { display: grid; gap: 8px; background: var(--yellow); color: var(--on-yellow); border-radius: 10px; padding: clamp(18px, 3vw, 28px) }
+.like h2 { font-size: 24px }
+.like .note { background: rgb(255 255 255 / .55) }
+.big { font: 600 76px/.9 var(--head) }
+.you { fill: var(--bg); stroke: var(--ink); stroke-width: 2.5 }
+.k-you { width: 11px; height: 11px; border-radius: 50%; border: 2.5px solid var(--ink) }
+.k-line.muted { border-color: var(--muted-line) }
+.ours td { font-weight: 700 }
+
 @media (max-width: 960px) {
+  .ahead .hero > .wrap, .fields.wants { grid-template-columns: minmax(0, 1fr) }
+  .ahead .details { order: -1 }
   .report .hero, .cases > li, .why { grid-template-columns: minmax(0, 1fr) }
   .hero > .wrap:first-child, .columns { grid-template-columns: minmax(0, 1fr) }
   .fields { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) }
 }
 @media (max-width: 600px) {
   .routes { grid-template-columns: minmax(0, 1fr) }
+  .top nav { gap: 0 }
+  .top nav button { padding-inline: 10px; font-size: 15px }
   .steps li { grid-template-columns: 50px minmax(0, 1fr) }
   .steps .do { grid-column: 2; display: flex; flex-wrap: wrap; gap: 4px 18px }
   .bars > div { grid-template-columns: minmax(0, 1fr) 48px }

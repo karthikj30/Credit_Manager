@@ -8,6 +8,8 @@ The report is read inside your browser. The published page is locked so that it 
 
 **Live app:** https://raasta-credit.vercel.app
 
+The newest part, **See ahead**, turns research ideas into something you can use: it ages your credit file month by month and reads what real Indian borrowers with that file score. Then it picks the best dates to apply for things.
+
 No report at hand? Press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
 
 ## Why this problem
@@ -32,6 +34,8 @@ flowchart LR
   G --> H[30-day clock<br/>₹100 a day after]
   H --> I[Next report shows<br/>if it was fixed]
   I --> B
+  B --> L[See ahead: age the file,<br/>read real people's scores]
+  L --> M[Best dates to apply]
   F --> J[Payment plan from<br/>your real balances]
   J --> K[Enter your new score<br/>and the plan adjusts]
 ```
@@ -47,6 +51,8 @@ flowchart LR
 | Order one-off tasks | Topological sort | `src/engine/tasks.ts` |
 | Split money over cards | Knapsack with Pareto pruning | `src/engine/split.ts` |
 | Plan several months | Layered graph with beam search | `src/engine/planner.ts` |
+| Age a file and read real scores | Exact ageing rules, then a table learned from 44,990 people | `src/engine/future.ts` |
+| Pick dates to apply | Dynamic programming over a 12-bit history, with a binary search on the answer | `src/engine/future.ts` |
 | Learn from real scores | Bayesian update over 300 possible formulas | `src/engine/formulas.ts` |
 
 ## Does it work?
@@ -70,6 +76,32 @@ flowchart LR
 - **Two reports are far better than one.** Several of the worst mistakes are invisible until you compare bureaus.
 - **No false alarms** on 11,068 clean accounts. These reports are generated, so real ones will be messier.
 - **A wrong balance is missed**, because bureaus update on different days and honest balances differ. Raasta shows every number so you can check it.
+
+### Seeing ahead
+
+This joins three research ideas: [advice that follows real people](https://arxiv.org/abs/1909.09369), [advice that respects time](https://arxiv.org/abs/2410.08007) and [ranges with a checked success rate](https://arxiv.org/abs/1905.03222). We found no app in India that does this. The closest product is Equifax Optimal Path in the US, which also learns from similar consumers.
+
+`scripts/fit_future.py` learns from 44,990 real borrowers. On 9,128 people it had never seen:
+
+| Check | Result |
+|---|---|
+| Real scores inside the 8-in-10 range | **79.6%** |
+| Average miss | **8.5 points**, against 15.3 for giving everyone the same number |
+| Fewer recent applications, all else the same | +19.9 points; still +18.7 among people of similar age, income, job tenure and number of accounts |
+| Textbook "copy the nearest better person" advice that is impossible within a year | **28%** |
+
+`npm run bench:future` plans 1 to 4 smaller applications before a main loan for 1,000 files. Typical score when applying:
+
+| Plan | Main loan | Weakest smaller application |
+|---|---|---|
+| **Raasta** | **690.3** | **681.2** |
+| One a month from today | 690.4 | 672.9 |
+| One every 3 months | 688.3 | 677.9 |
+| All just before the main loan | 676.6 | 680.5 |
+
+Scores come from our own table, so this tests the timing, not real-world gains.
+
+**A trap in the data:** people last late 2 to 3 years ago score lower (664) than people late in the last 3 months (678). Copying that pattern would give backwards advice, so the app never promises points for an old late payment fading.
 
 ### Real data
 
@@ -96,6 +128,7 @@ It ends about 73 points above paying minimums, but only about 3 above a good sim
 - Scans and photos cannot be read, only original PDFs.
 - It cannot know whether an account is yours. It asks.
 - A letter does not guarantee a correction, and a correction does not guarantee a higher score.
+- See ahead compares many people at one moment, not the same people over time. Only following real users can prove a forecast.
 - Score forecasts are estimates, not CIBIL, Experian, Equifax or CRIF scores. No bureau publishes its formula.
 - This is not legal advice.
 

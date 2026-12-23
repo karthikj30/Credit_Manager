@@ -7,7 +7,7 @@ type Set = (p: Partial<Profile>) => void
 let made = 0
 const newId = () => `n${Date.now().toString(36)}${made++}`
 
-function Num({ id, label, value, onChange, unit, step = 1, max }: { id: string; label: string; value: number; onChange: (x: number) => void; unit?: string; step?: number; max?: number }) {
+export function Num({ id, label, value, onChange, unit, step = 1, max }: { id: string; label: string; value: number; onChange: (x: number) => void; unit?: string; step?: number; max?: number }) {
   return (
     <label className="field" htmlFor={id}>
       <span>{label}</span>

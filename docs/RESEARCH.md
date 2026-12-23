@@ -344,7 +344,20 @@ Why:
 
 **The strongest argument against it:** it only helps people whose reports contain mistakes, and nobody publishes how common those are in India. In the US study most people saw no score change. The Ombudsman figure counts complaints, not all borrowers. Bureaus can also refuse or stall. That is why the payment plan must come with it, and why the first thing to measure is how many real Indian reports have an error that matters.
 
-## 4.4 Reading list, in order
+## 4.4 The research-only idea worth adding
+
+**Age a person's file forward, then look up real people who already look like that.** It joins three papers that were not found combined in any product:
+
+| Paper | What it adds |
+|---|---|
+| [FACE](https://arxiv.org/abs/1909.09369), 2019 **[Abstract]** | Only suggest situations real people are in |
+| [Time Can Invalidate Algorithmic Recourse](https://arxiv.org/abs/2410.08007). De Toni, Teso, Lepri, Passerini, 2024 **[Abstract]** | Advice takes time, and can fail if time is ignored |
+| [Conformalized Quantile Regression](https://arxiv.org/abs/1905.03222). Romano, Patterson, Candès, 2019 **[Abstract]** | Ranges whose success rate can be checked |
+
+- **Closest product:** Equifax Optimal Path (US) also learns from similar consumers. So "learning from similar people" is not new. The new parts are exact ageing, a checked range, choosing dates to apply, and Indian data.
+- **Main weakness:** the public Indian data shows people at one moment. Only following the same people over time can prove a forecast.
+
+## 4.5 Reading list, in order
 
 1. [FTC accuracy study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf) (summary): how often errors matter.
 2. [RBI compensation circular](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554): exactly who must fix what, and by when.

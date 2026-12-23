@@ -4,6 +4,7 @@ import { chanceOf, FACTORS, factorBelief } from '../engine/formulas'
 import type { PlannedRoute } from '../engine/plan'
 import { SAMPLES } from '../engine/samples'
 import { visibleOn, type Step } from '../engine/schedule'
+import { FuturePage } from './Future'
 import { MonthChart, RoadChart } from './Charts'
 import { Details } from './Details'
 import { RealData } from './RealData'
@@ -22,7 +23,7 @@ export function App() {
   const store = useStore()
   const { saved, change, plan, busy, failed } = store
   const reports = useReports()
-  const [tab, setTab] = useState<'report' | 'plan'>(() => (location.hash === '#plan' ? 'plan' : 'report'))
+  const [tab, setTab] = useState<'report' | 'plan' | 'ahead'>(() => (location.hash === '#plan' ? 'plan' : location.hash === '#ahead' ? 'ahead' : 'report'))
   const go = (t: typeof tab) => { setTab(t); history.replaceState(null, '', `#${t}`); scrollTo(0, 0) }
   const [letter, setLetter] = useState<Step | null>(null)
   const planMine = (money: Money) => {
@@ -31,6 +32,10 @@ export function App() {
     store.replace({ ...freshState(), sample: 'mine', profile })
     go('plan')
   }
+  const hasReport = reports.reports.length > 0
+  const ahead = hasReport ? toProfile(reports.reports, reports.cases.filter(reports.isWrong), new Set(), { cash: 0, salary: 0, salaryDay: 1, living: 0, rent: 0 }) : saved.profile
+  const who = SAMPLES.find((s) => s.id === saved.sample)?.name
+  const aheadFrom = hasReport ? (reports.demo ? 'Using the demo reports.' : 'Using the report you opened.') : who ? `Using sample person ${who}. Open your report, or type your own details below.` : 'Using the details in your payment plan.'
   const current = plan?.routes.find((r) => r.route.id === saved.route)
 
   return (
@@ -41,10 +46,11 @@ export function App() {
           <nav aria-label="Sections">
             <button type="button" aria-current={tab === 'report' ? 'page' : undefined} onClick={() => go('report')}>Fix my report</button>
             <button type="button" aria-current={tab === 'plan' ? 'page' : undefined} onClick={() => go('plan')}>Plan my payments</button>
+            <button type="button" aria-current={tab === 'ahead' ? 'page' : undefined} onClick={() => go('ahead')}>See ahead</button>
           </nav>
         </div>
       </header>
-      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : <>
+      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : <>
       <div className="wrap samples" role="group" aria-label="Whose plan">
         <span>{saved.sample === 'mine' ? (reports.demo ? 'Plan for the demo reports.' : 'Your plan.') : 'Sample plan for:'}</span>
         {SAMPLES.map((s) => <button type="button" key={s.id} aria-pressed={saved.sample === s.id} title={s.about} onClick={() => store.replace(freshState(s))}>{s.name}</button>)}
