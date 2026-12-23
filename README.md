@@ -8,7 +8,7 @@ The report is read inside your browser. The published page is locked so that it 
 
 **Live app:** https://raasta-credit.vercel.app
 
-[![Raasta's home page: open a credit report, or see how two bureaus can disagree about one loan](docs/images/fix-my-report.png)](https://raasta-credit.vercel.app)
+[![Raasta's home page: open a credit report, with two cards showing how bureaus can disagree about one loan](docs/images/fix-my-report.png)](https://raasta-credit.vercel.app)
 
 The newest part, **See ahead**, turns research ideas into something you can use: it ages your credit file month by month and reads what real Indian borrowers with that file score. Then it picks the best dates to apply for things.
 
@@ -34,6 +34,10 @@ Pick the fastest, cheapest or simplest route to the target score.
 
 ![A score dial at 668, three routes to choose from, and a forecast reaching 777 in July, drawn as milestones on a road](docs/images/plan.png)
 
+Your own cards show how full they are now and after this month's steps. Press one to turn it over.
+
+![Three credit cards. One is turned over, showing its due date, least payment and interest](docs/images/cards.png)
+
 Each step says what to pay, on which day, and when the bureau will see it.
 
 ![The steps for one month, under a chart of the bank balance that stays above the ₹10,000 cushion](docs/images/steps.png)
@@ -46,9 +50,9 @@ What real people with the same file score, how that changes month by month, and 
 
 ### On a phone, and in the dark
 
-![Three phone screens: a wrong entry, the score dial and the road to 750](docs/images/phone.png)
+![Three phone screens: two bureau reports as cards, the score dial and the road to 750](docs/images/phone.png)
 
-![The payment plan in dark mode](docs/images/dark.png)
+![Two opened reports, shown as cards in a wallet, in dark mode](docs/images/dark.png)
 
 ## Why this problem
 

@@ -3,6 +3,7 @@ import { addMonths } from '../engine/dates'
 import { FUTURE, habits, later, peopleLike, planApplications, toCredit, typical, type Credit, type Schedule } from '../engine/future'
 import type { Profile } from '../engine/types'
 import { FutureChart } from './Charts'
+import { Chip } from './CreditCard'
 import { Num } from './Details'
 import { SwitchLoan } from './Extras'
 import { date, shortDate } from './format'
@@ -45,7 +46,8 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
               : `One more application now would go with a score about ${Math.round(cost)} points lower next month.`}</p>
             <p className="soft">{from}</p>
           </div>
-          <div className="like">
+          <div className="like face midnight">
+            <Chip />
             <h2>People with a file like yours</h2>
             <p className="big">{Math.round(now.mid)}</p>
             <p>is their typical score. 8 in 10 are between {Math.round(now.low)} and {Math.round(now.high)}. {group ? `${count(group)} real people were in this group.` : 'Fewer than 20 real people were in this group, so be careful with it.'}</p>

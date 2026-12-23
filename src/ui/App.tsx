@@ -16,6 +16,7 @@ import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
 import { ics } from '../ics'
 import { dues } from '../reminders'
+import { MyCards } from './CreditCard'
 import { Icon, Logo } from './Icons'
 import { ExtraMoney, Footer, HoldingBack, WhatIf } from './Extras'
 import { save } from './files'
@@ -81,7 +82,7 @@ export function App() {
           <div className="wrap columns">
             <div>
               <div className="parts" role="tablist" aria-label="Parts of your plan">{PARTS.map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
-              {part === 'todo' && <><HoldingBack plan={plan} />
+              {part === 'todo' && <><MyCards cards={plan.ctx.profile.cards} after={current.route.months[0].facts.cardUse} by={visibleOn(current.route.months[0])} /><HoldingBack plan={plan} />
               <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} /></>}
               {part === 'checkin' && <CheckIn store={store} current={current} />}
               {part === 'try' && <><WhatIf plan={plan} /><ExtraMoney plan={plan} /></>}

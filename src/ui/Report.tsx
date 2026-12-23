@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type DragEvent } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { RULES, showDate, type Case } from '../report/audit'
 import { calendar, clock, DESKS, letter, OMBUDSMAN, TOTAL_DAYS, LENDER_DAYS, type Claim, type LetterKind } from '../report/claims'
 import { NeedsPassword, NoText } from '../report/pdf'
@@ -6,6 +6,7 @@ import type { Money } from '../report/profile'
 import { isCard, isLate, type Account, type Report } from '../report/types'
 import { ics } from '../ics'
 import { freeReports, isStale } from '../reminders'
+import { BUREAU_TONE, Chip, Face, lean } from './CreditCard'
 import { Icon } from './Icons'
 import { save } from './files'
 import { rupees } from './format'
@@ -31,13 +32,13 @@ export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Mone
   return (
     <main className="report">
       <section className="hero wrap"><div className="deep">
-        {reports.length === 0 ? <>
-          <div className="answer"><h1>Find the mistakes on your credit report. Get them fixed.</h1>
-            <p>Open your report from CIBIL, Experian, Equifax or CRIF High Mark. Raasta checks it against the rules lenders must follow, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late.</p><Upload store={store} /></div>
-          <Clash />
-        </> : <div className="answer"><h1>{wrong.length ? `${wrong.length} ${wrong.length === 1 ? 'entry looks' : 'entries look'} wrong` : claims.length ? 'Your complaints are on the way' : 'No clear mistakes found'}{ask.length ? `, ${ask.length} to check` : ''}</h1>
-          <p>{wrong.length ? 'Start at the top. Each one has the proof and a ready complaint.' : 'Raasta checks what the report contradicts. Only you can tell whether every account and enquiry below is really yours.'}{reports.length === 1 && ' Add a second bureau’s report: when two bureaus disagree, one is your proof against the other.'}</p></div>}
-        {reports.length > 0 && <Upload store={store} />}
+          <div className="answer">
+            <h1>{reports.length === 0 ? 'Find the mistakes on your credit report. Get them fixed.' : `${wrong.length ? `${wrong.length} ${wrong.length === 1 ? 'entry looks' : 'entries look'} wrong` : claims.length ? 'Your complaints are on the way' : 'No clear mistakes found'}${ask.length ? `, ${ask.length} to check` : ''}`}</h1>
+            <p>{reports.length === 0 ? 'Open your report from CIBIL, Experian, Equifax or CRIF High Mark. Raasta checks it against the rules lenders must follow, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late.'
+              : wrong.length ? 'Start at the top. Each one has the proof and a ready complaint.' : 'Raasta checks what the report contradicts. Only you can tell whether every account and enquiry below is really yours.'}{reports.length === 1 && ' Add a second bureau’s report: when two bureaus disagree, one is your proof against the other.'}</p>
+            <Upload store={store} />
+          </div>
+          {reports.length === 0 ? <Clash /> : <Wallet store={store} />}
         </div>
         {reports.length === 0 && <Why />}
       </section>
@@ -59,12 +60,22 @@ export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Mone
 function Clash() {
   return (
     <div className="clash" role="img" aria-label="Example: CIBIL says a loan is open with ₹18,250 owed, Experian says it was closed. The two reports disagree, so one proves the other wrong.">
-      <div><b>CIBIL</b><em>Open</em><span>Sahyadri Finance loan</span><em>₹18,250</em></div>
-      <div><b>Experian</b><em>Closed</em><span>Sahyadri Finance loan</span><em>10 Mar 2025</em></div>
-      <div className="found"><Icon name="clash" size={24} />The reports disagree. One is your proof against the other.</div>
+      <div className="cc one" {...lean}><Face tone="midnight" name="CIBIL"><span>Sahyadri Finance loan</span><span className="full"><b>Open</b> ₹18,250 owed</span></Face></div>
+      <div className="cc two" {...lean}><Face tone="ice" name="Experian"><span>Sahyadri Finance loan</span><span className="full"><b>Closed</b> 10 Mar 2025</span></Face></div>
+      <div className="found"><Icon name="clash" size={24} />One report proves the other wrong.</div>
     </div>
   )
 }
+
+/** The opened reports, as cards in a wallet. Everything that matters is on the part that shows. */
+const Wallet = ({ store }: { store: Reports }) => (
+  <ul className="loaded">{store.reports.map((r, i) => (
+    <li key={r.id} className={`face ${BUREAU_TONE[r.bureau] ?? 'gold'}`} style={{ '--i': i } as CSSProperties}>
+      <div className="face-top"><b>{r.bureau}</b><span>{r.score ? <>Score <strong>{r.score}</strong></> : 'Score not found'}</span></div>
+      <div className="face-top"><span>{showDate(r.date)}</span><span>{r.accounts.length} accounts</span><button type="button" className="text" onClick={() => store.remove(r.id)}>Remove</button></div>
+      <Chip />
+    </li>))}</ul>
+)
 
 function Why() {
   return (
@@ -126,9 +137,8 @@ function Upload({ store }: { store: Reports }) {
         <p className="soft">The bureau’s email or download page says what it is.</p>
       </form>}
       {notes.map((n) => <p key={n} className="warn" role="alert">{n}</p>)}
-      {reports.length === 0
-        ? <p>No report yet? Each bureau gives you one free full report a year: {FREE.map(([n, u], i) => <span key={n}>{i > 0 && ', '}<a href={u}>{n}</a></span>)}.</p>
-        : <ul className="loaded">{reports.map((r) => <li key={r.id}><b>{r.bureau}</b><span>{r.score ? `Score ${r.score}` : 'Score not found'}</span><span>{showDate(r.date)}</span><span>{r.accounts.length} accounts</span><button type="button" className="text" onClick={() => store.remove(r.id)}>Remove</button></li>)}</ul>}
+      {reports.length === 0 &&
+        <p>No report yet? Each bureau gives you one free full report a year: {FREE.map(([n, u], i) => <span key={n}>{i > 0 && ', '}<a href={u}>{n}</a></span>)}.</p>}
       {!store.demo && old.length > 0 && <p className="note">Your {old.map((r) => r.bureau).join(' and ')} {old.length === 1 ? 'report is' : 'reports are'} more than a month old, so balances have probably changed. Open a newer one, or correct the amounts in your plan.</p>}
       <p><button type="button" className="text" onClick={() => save('raasta-free-reports.ics', ics(freeReports(new Date())), 'text/calendar')}>Remind me every 3 months, a different bureau each time</button></p>
       {store.demo && <p className="soft">These are demo reports about a made-up person. Download them to try the upload yourself: {DEMOS.map((d, i) => <span key={d.name}>{i > 0 && ', '}<a href={d.url} download={d.name}>{d.name}</a></span>)}. Opening your own report clears them.</p>}
