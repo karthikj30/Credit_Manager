@@ -1,0 +1,27 @@
+export const save = (name: string, text: string, type: string) => {
+  const url = URL.createObjectURL(new Blob([text], { type }))
+  Object.assign(document.createElement('a'), { href: url, download: name }).click()
+  setTimeout(() => URL.revokeObjectURL(url), 1000)
+}
+
+const KEYS = ['raasta-v1', 'raasta-report-v1'] as const
+
+/** Everything Raasta keeps in this browser, as one file. */
+export function backup(): string {
+  return JSON.stringify({ app: 'raasta', made: new Date().toISOString(), data: Object.fromEntries(KEYS.map((k) => [k, JSON.parse(localStorage.getItem(k) ?? 'null')])) })
+}
+
+/** Checks a backup file and puts it back. Returns false, and changes nothing, if the file is not ours. */
+export function restore(text: string): boolean {
+  try {
+    const file = JSON.parse(text)
+    const plan = file?.data?.['raasta-v1'], report = file?.data?.['raasta-report-v1']
+    const list = (x: unknown) => Array.isArray(x)
+    const p = plan?.profile
+    const planOk = !plan || (p && ['cards', 'loans', 'bills', 'settled', 'errors', 'inquiries'].every((k) => list(p[k])) && Number.isFinite(p.score) && list(plan.limits?.blocked) && plan.limits.caps && list(plan.log) && !Number.isNaN(Date.parse(plan.start)))
+    const reportOk = !report || (list(report.claims) && list(report.reports) && report.reports.every((r: { accounts: unknown; enquiries: unknown }) => list(r?.accounts) && list(r?.enquiries)))
+    if (file?.app !== 'raasta' || !(plan || report) || !planOk || !reportOk) return false
+    for (const k of KEYS) if (file.data[k]) localStorage.setItem(k, JSON.stringify(file.data[k])); else localStorage.removeItem(k)
+    return true
+  } catch { return false }
+}

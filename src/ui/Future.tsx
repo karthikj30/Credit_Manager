@@ -4,6 +4,7 @@ import { FUTURE, habits, later, peopleLike, planApplications, toCredit, typical,
 import type { Profile } from '../engine/types'
 import { FutureChart } from './Charts'
 import { Num } from './Details'
+import { RateValue } from './Extras'
 import { date, shortDate } from './format'
 
 const count = (n: number) => n.toLocaleString('en-IN')
@@ -72,6 +73,7 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
             </ol>
             {plan.at.length > 0 && <Table rows={[{ name: 'Raasta', schedule: plan }, ...usual]} on={on} loan={loan} />}
           </section>
+          <RateValue />
           <Why />
         </div>
         <form className="details" onSubmit={(e) => e.preventDefault()}>

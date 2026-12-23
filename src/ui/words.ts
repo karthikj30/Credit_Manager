@@ -65,3 +65,35 @@ Please confirm in writing once the correction has been made.
 Name: ____________________
 Registered mobile number: ____________________`
 }
+
+export const BEFORE_PAYING = [
+  'The lender agrees in writing that this amount clears the debt.',
+  'The letter says they will report the account as Closed, not Settled, to all four bureaus.',
+  'You pay the lender directly, by a method that leaves a record.',
+  'You get a no dues certificate after paying, and keep it.',
+]
+
+export function settledLetter(s: Step, today = new Date()): string {
+  return `Subject: Full payment of a settled account, and correction of its status
+
+Date: ${date(today)} ${today.getFullYear()}
+
+To the Nodal Officer,
+
+  Account: ${s.name}
+  Account number: ____________________
+
+This account was closed for less than the full amount and is reported as Settled. I want to pay the rest, which I believe is ${rupees(s.amount)}.
+
+Before I pay, please confirm in writing:
+
+  1. The exact amount that clears this account in full, and the date it is valid until.
+  2. That nothing more will be due after I pay it.
+  3. That you will then report the account as Closed, with no amount due, to CIBIL, Experian, Equifax and CRIF High Mark.
+  4. That you will send me a no dues certificate.
+
+I will pay after I receive your confirmation.
+
+Name: ____________________
+Registered mobile number: ____________________`
+}

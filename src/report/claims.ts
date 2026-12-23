@@ -1,4 +1,5 @@
 import { addDays, dayDiff } from '../engine/dates.ts'
+import { ics } from '../ics.ts'
 import { RULES, showDate, type Finding } from './audit.ts'
 import { day, iso, type Bureau, type Report } from './types.ts'
 
@@ -60,7 +61,9 @@ export function letter(kind: LetterKind, c: Claim, today: Date): { subject: stri
 /** Reminders for day 21 and day 31 as a calendar file. */
 export function calendar(c: Claim): string {
   const t = clock(c, day(c.filed))
-  const stamp = (d: Date) => iso(d).replaceAll('-', '')
-  const event = (id: string, on: Date, text: string) => `BEGIN:VEVENT\r\nUID:${id}-${c.filed}-${c.id.replace(/[^a-z0-9]/gi, '')}@raasta\r\nDTSTAMP:${stamp(day(c.filed))}T000000Z\r\nDTSTART;VALUE=DATE:${stamp(on)}\r\nSUMMARY:${text.replace(/([,;\\])/g, '\\$1')}\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Raasta\r\nTRIGGER:PT9H\r\nEND:VALARM\r\nEND:VEVENT\r\n`
-  return `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Raasta//EN\r\n${event('a', t.lenderBy, `${c.findings[0].lender}: lender’s 21 days are up, check for a reply`)}${event('b', addDays(t.dueBy, 1), `${c.findings[0].lender}: ₹100 a day is now owed, send the claim letter`)}END:VCALENDAR\r\n`
+  const id = `${c.filed}-${c.id.replace(/[^a-z0-9]/gi, '')}`
+  return ics([
+    { id: `a-${id}`, on: t.lenderBy, text: `${c.findings[0].lender}: lender’s 21 days are up, check for a reply` },
+    { id: `b-${id}`, on: addDays(t.dueBy, 1), text: `${c.findings[0].lender}: ₹100 a day is now owed, send the claim letter` },
+  ])
 }

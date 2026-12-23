@@ -1,7 +1,7 @@
 {
   "name": "raasta",
   "private": true,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "type": "module",
   "description": "Finds mistakes on Indian credit reports, helps get them fixed, and plans affordable payments",
   "scripts": {

@@ -4,6 +4,7 @@ import { calendar, clock, DESKS, letter, OMBUDSMAN, TOTAL_DAYS, LENDER_DAYS, typ
 import { NeedsPassword, NoText } from '../report/pdf'
 import type { Money } from '../report/profile'
 import { isCard, isLate, type Account, type Report } from '../report/types'
+import { save } from './files'
 import { rupees } from './format'
 import { DEMOS, demoBytes, LATER, readReport } from './readReport'
 import type { Reports } from './useReports'
@@ -130,12 +131,6 @@ function CaseRow({ c, children }: { c: Case; children: React.ReactNode }) {
         <div className="do">{children}</div></div>
     </li>
   )
-}
-
-const save = (name: string, text: string, type: string) => {
-  const url = URL.createObjectURL(new Blob([text], { type }))
-  Object.assign(document.createElement('a'), { href: url, download: name }).click()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 function ClaimRow({ c, store, onLetter }: { c: Claim; store: Reports; onLetter: (k: LetterKind) => void }) {

@@ -55,6 +55,10 @@ flowchart LR
 | Pick dates to apply | Dynamic programming over a 12-bit history, with a binary search on the answer | `src/engine/future.ts` |
 | Learn from real scores | Bayesian update over 300 possible formulas | `src/engine/formulas.ts` |
 
+## Data
+
+The training data is in [`data/`](data/README.md): 51,336 real Indian borrowers and their scores, from a [public Kaggle dataset](https://www.kaggle.com/datasets/saurabhbadole/leading-indian-bank-and-cibil-real-world-dataset). That page explains the columns used, the licence, and what could not be checked. Running the two training scripts on it gives exactly the tables in the app.
+
 ## Does it work?
 
 ### Finding mistakes
@@ -105,7 +109,7 @@ Scores come from our own table, so this tests the timing, not real-world gains.
 
 ### Real data
 
-The starting weights use a [public data set of 51,336 Indian borrowers](https://www.kaggle.com/datasets/saurabhbadole/leading-indian-bank-and-cibil-real-world-dataset) with their scores. With five facts, a simple model misses a real score by 7 points on average, against 14.9 for guessing the average. It compares different people at one moment, so it cannot prove what an action will do. The bank is not named and the origin could not be checked. `scripts/fit_real_data.py` reproduces it.
+The starting weights use a [public data set of 51,336 Indian borrowers](https://www.kaggle.com/datasets/saurabhbadole/leading-indian-bank-and-cibil-real-world-dataset) with their scores. With five facts, a simple model misses a real score by 7 points on average, against 14.9 for guessing the average. It compares different people at one moment, so it cannot prove what an action will do. The bank is not named and the origin could not be checked. See [`data/`](data/README.md).
 
 ### Planning payments
 
@@ -113,12 +117,12 @@ The starting weights use a [public data set of 51,336 Indian borrowers](https://
 
 | Strategy | Score after 2 months | Final score | Interest |
 |---|---|---|---|
-| **Raasta, fastest** | **689.9** | **730.6** | ₹16,884 |
-| **Raasta, cheapest** | 684.6 | 723.6 | **₹15,762** |
-| Smallest balance first | 688.2 | 727.9 | ₹16,862 |
-| Split by balance | 687.4 | 727.5 | ₹16,783 |
-| Highest interest first | 686.6 | 726.9 | ₹16,137 |
-| Pay only the minimums | 646.0 | 657.2 | ₹40,246 |
+| **Raasta, fastest** | **690.6** | **731.3** | ₹16,889 |
+| **Raasta, cheapest** | 685.3 | 724.3 | **₹15,762** |
+| Smallest balance first | 688.9 | 728.5 | ₹16,862 |
+| Split by balance | 688.1 | 728.1 | ₹16,783 |
+| Highest interest first | 687.3 | 727.6 | ₹16,137 |
+| Pay only the minimums | 646.8 | 657.9 | ₹40,246 |
 
 It ends about 73 points above paying minimums, but only about 3 above a good simple rule. The value is a steady plan that never touches the rent.
 

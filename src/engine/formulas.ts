@@ -95,7 +95,8 @@ export function fixedPart(f: Formulas, i: number, x: Facts): number {
   const depth = 0.55 + 0.45 * Math.min(1, x.onTime / 24)
   const pay = x.overdue ? 0.1
     : x.lateCount <= 0 ? 1
-    : 1 - Math.min(1, 0.35 + 0.15 * x.lateCount) * Math.exp(-x.monthsSinceLate / f.recovery[i])
+    // Capped so that paying what is overdue can never look worse than leaving it unpaid.
+    : 1 - Math.min(0.85, 0.35 + 0.15 * x.lateCount) * Math.exp(-x.monthsSinceLate / f.recovery[i])
   let recent = 0
   for (const m of x.inquiries) if (m < f.inquiryWindow[i]) recent++
   const w = i * 5

@@ -54,6 +54,12 @@ No. The data shows different people at one moment, not one person over time. It 
 **"What surprised you in the data?"**
 People last late 2 to 3 years ago score lower than people late in the last 3 months: 664 against 678. A simple model would tell you that waiting hurts. It is really about who is left in the data, so I never let the app give points for old late payments. Also, 28% of the textbook "copy the nearest better person" advice was impossible within a year.
 
+**"Where did you get the training data?"**
+From Kaggle: "Leading Indian Bank & CIBIL Real-World Dataset", 51,336 borrowers with their scores. It is in the `data/` folder with a page on how I use it. I trained on 60%, used 20% to set the range and tested on the last 20%. The uploader says it came from a leading Indian bank but does not name it, and I could not confirm that. There are no names or phone numbers in it.
+
+**"Is there bias in the model?"**
+I left gender, marital status and education out on purpose. That does not prove it is fair: 88% of the people in the data are men, so it may fit women less well. I would test that next.
+
 **"Have you tested it on real reports?"**
 On a published CIBIL sample layout, which it reads exactly, and on demos I made. Not on many current reports. That is the first thing I would do next, with people's consent.
 
@@ -61,7 +67,7 @@ On a published CIBIL sample layout, which it reads exactly, and on demos I made.
 Everything it read is on the page and can be corrected. It never sends anything itself; you check the letter and send it.
 
 **"Doesn't this already exist?"**
-Parts do. Credit Sesame compares bureaus in the US. SahiSujhav writes letters in India if you type in the details. GoCredit claims error detection. I found no Indian product that compares bureaus, writes the complaint and follows the deadline.
+Parts do. In the US, an open-source tool checks reports, writes letters and tracks deadlines, and Credit Sesame compares bureaus. SahiSujhav writes letters in India if you type in the details. GoCredit claims error detection. I found no Indian product that compares bureaus, writes the complaint and follows the deadline.
 
 **"Why not just paste the report into ChatGPT?"**
 People do, and it can help. But it means giving your full financial history to another company, it can invent details, and it does not track deadlines. These checks give the same answer every time and can be tested.

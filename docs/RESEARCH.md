@@ -194,7 +194,9 @@ Most apps **show** a score and earn money by selling loans. Few of them change a
 
 ### Open-source tools
 
-[GAM Coach](https://github.com/poloclub/gam-coach), [DiCE](https://github.com/interpretml/DiCE), [CARLA](https://github.com/carla-recourse/CARLA), [actionable-recourse](https://github.com/ustunb/actionable-recourse) and [paycheck_optimization](https://github.com/gengsinong/paycheck_optimization) **[Earlier]**. All are research code. No open-source reader for Indian credit reports was found.
+[GAM Coach](https://github.com/poloclub/gam-coach), [DiCE](https://github.com/interpretml/DiCE), [CARLA](https://github.com/carla-recourse/CARLA), [actionable-recourse](https://github.com/ustunb/actionable-recourse) and [paycheck_optimization](https://github.com/gengsinong/paycheck_optimization) **[Earlier]**. All are research code.
+
+No open-source reader for Indian credit reports was found.
 
 ## 2.4 Scores out of 5
 
@@ -339,7 +341,7 @@ Why:
 1. **Best evidence for a direct effect on scores.** See papers 2 and 3.
 2. **It is free and needs no spare money**, so it helps people in difficulty too.
 3. **India has unusually strong rules** to lean on: a deadline and a daily payment.
-4. **No Indian product was found that does it all.** Parts exist: SahiSujhav writes letters, Paisabazaar sells human help, GoCredit claims detection.
+4. **No Indian product was found that does it all.** Parts exist: SahiSujhav writes letters, Paisabazaar sells human help, GoCredit claims detection. In the US, at least one open-source tool already does much of it.
 5. **It can be private.** Reading a report does not require sending it anywhere.
 
 **The strongest argument against it:** it only helps people whose reports contain mistakes, and nobody publishes how common those are in India. In the US study most people saw no score change. The Ombudsman figure counts complaints, not all borrowers. Bureaus can also refuse or stall. That is why the payment plan must come with it, and why the first thing to measure is how many real Indian reports have an error that matters.

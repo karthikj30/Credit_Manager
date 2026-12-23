@@ -200,6 +200,21 @@ button.main { background: var(--yellow); color: var(--on-yellow); font-size: 18p
 .money { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)) }
 .money button { min-height: 46px }
 
+.ifs label { display: grid; grid-template-columns: 22px minmax(0, 1fr) minmax(0, 150px) 48px; gap: 4px 14px; align-items: center; min-height: 48px; padding-block: 6px; border-bottom: 1px solid var(--rule); cursor: pointer }
+.ifs input { width: 20px; height: 20px; margin: 0; accent-color: var(--ink) }
+.ifs small { display: block; font-size: 14px; color: var(--soft) }
+.ifs b { text-align: end; font-variant-numeric: tabular-nums }
+.swing { height: 14px; position: relative; border-inline-start: 0; background: linear-gradient(var(--rule), var(--rule)) center / 1px 100% no-repeat }
+.swing i { position: absolute; inset-block: 0; left: 50%; background: var(--line); border-radius: 0 4px 4px 0 }
+.swing i.down { left: auto; right: 50%; background: light-dark(#c4352b, #e4685e); border-radius: 4px 0 0 4px }
+.columns .ifs-total { background: var(--panel); font-size: 17px }
+.ifs-total b { font: 600 26px/1 var(--head); margin-inline-end: 4px }
+.four { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) }
+.checks { list-style: none; margin: 8px 0; padding: 0 }
+.checks input { flex: none }
+.foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; border-top: 1px solid var(--rule); padding-block: 14px 40px }
+.foot p { flex: 1 1 340px }
+
 .ahead .hero > .wrap { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) }
 .like { display: grid; gap: 8px; background: var(--yellow); color: var(--on-yellow); border-radius: 10px; padding: clamp(18px, 3vw, 28px) }
 .like h2 { font-size: 24px }
@@ -219,6 +234,8 @@ button.main { background: var(--yellow); color: var(--on-yellow); font-size: 18p
 }
 @media (max-width: 600px) {
   .routes { grid-template-columns: minmax(0, 1fr) }
+  .ifs label { grid-template-columns: 22px minmax(0, 1fr) 48px }
+  .swing { display: none }
   .top nav { gap: 0 }
   .top nav button { padding-inline: 10px; font-size: 15px }
   .steps li { grid-template-columns: 50px minmax(0, 1fr) }

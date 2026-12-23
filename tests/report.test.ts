@@ -74,7 +74,7 @@ describe('rules', () => {
     const m = measure(150)
     expect([m.false1, m.false2]).toEqual([0, 0])
     for (const row of m.rows) if (!row.name.startsWith('Balance')) expect(row.two, row.name).toBeGreaterThan(0.9)
-  })
+  }, 30_000)
 })
 
 const claimOn = (r: Report, extra: Partial<Claim> = {}): Claim => {

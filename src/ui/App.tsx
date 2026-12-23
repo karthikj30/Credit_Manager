@@ -14,7 +14,10 @@ import { clock } from '../report/claims'
 import { toProfile, type Money } from '../report/profile'
 import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
-import { describe, disputeLetter, ROUTES, seenBy } from './words'
+import { ics } from '../ics'
+import { Footer, WhatIf } from './Extras'
+import { save } from './files'
+import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter } from './words'
 
 /** We call a target "likely" once 7 in 10 formulas agree. */
 const LIKELY = 0.7
@@ -62,8 +65,9 @@ export function App() {
           <Hero store={store} current={current} />
           <div className="wrap columns">
             <div>
-              <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' ? go('report') : setLetter(x))} />
+              <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} />
               <CheckIn store={store} current={current} />
+              <WhatIf plan={plan} />
               <RealData p={saved.profile} />
               <Compare store={store} />
               <Method />
@@ -73,6 +77,7 @@ export function App() {
         </main>
       ) : !failed && <p className="wrap loading">Working out your route…</p>}
       </>}
+      <Footer />
       {letter && <Letter step={letter} store={store} onClose={() => setLetter(null)} />}
     </>
   )
@@ -174,12 +179,14 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
               <div><h3>{w.title}</h3><p>{w.why}</p>{w.note && <p className="note">{w.note}</p>}<p className="soft">{s.kind === 'dispute' ? `Should show at the bureau by ${shortDate(s.atBureau)}` : seenBy(s)}</p></div>
               <div className="do">
                 {s.kind === 'dispute' && !p.errors.find((e) => e.id === s.ref)?.filed && <button type="button" onClick={() => onLetter(s)}>Write the letter</button>}
+                {s.kind === 'settled' && s.amount > 0 && <button type="button" onClick={() => onLetter(s)}>Before you pay</button>}
                 <button type="button" className="text" onClick={() => refuse(s)}>{s.kind === 'pay' ? 'Too much for me' : 'I can’t do this'}</button>
               </div>
             </li>
           )
         })}
       </ol>
+      {current.steps.length > 0 && <p><button type="button" className="text" onClick={() => save('raasta-plan.ics', ics(current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title }))), 'text/calendar')}>Add all {current.steps.length} steps to my calendar</button></p>}
       {(p.cards.length > 0 || p.loans.length > 0) && <p className="soft">Also set autopay so these are never late: {[
         ...p.cards.map((c, i) => month.minimums[i] >= 1 ? `${c.name} minimum ${rupees(month.minimums[i])} (day ${c.dueDay})` : ''),
         ...p.loans.map((l) => (l.monthsLeft > at ? `${l.name} ${rupees(l.emi)} (day ${l.dueDay})` : '')),
@@ -266,15 +273,17 @@ function Method() {
 function Letter({ step, store, onClose }: { step: Step; store: Store; onClose: () => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   const [copied, setCopied] = useState('')
-  const text = disputeLetter(step, store.plan!.ctx.profile)
+  const settled = step.kind === 'settled'
+  const text = settled ? settledLetter(step) : disputeLetter(step, store.plan!.ctx.profile)
   useEffect(() => { ref.current?.showModal() }, [])
   const copy = async () => {
     try { await navigator.clipboard.writeText(text); setCopied('Copied') } catch { setCopied('Could not copy. Select the text instead.') }
   }
   return (
     <dialog ref={ref} onClose={onClose} aria-labelledby="letter-title">
-      <h2 id="letter-title">Dispute letter</h2>
-      <p className="soft">Fill in the blanks, then send it to the bureau and the lender.</p>
+      <h2 id="letter-title">{settled ? 'Before you pay' : 'Dispute letter'}</h2>
+      {settled && <><p>Paying first and asking later can leave the word “Settled” on your report. Pay only when the first two are true.</p><ul className="checks">{BEFORE_PAYING.map((x) => <li key={x}><label className="mine"><input type="checkbox" />{x}</label></li>)}</ul></>}
+      <p className="soft">Fill in the blanks, then send it to the {settled ? 'lender' : 'bureau and the lender'}.</p>
       <pre tabIndex={0}>{text}</pre>
       <div className="row"><button type="button" onClick={copy}>Copy letter</button><span role="status">{copied}</span><button type="button" className="text" onClick={() => ref.current?.close()}>Close</button></div>
     </dialog>
