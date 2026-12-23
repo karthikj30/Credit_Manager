@@ -34,8 +34,8 @@ export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Mone
       <section className="hero wrap"><div className="deep">
           <div className="answer">
             <h1>{reports.length === 0 ? 'Find the mistakes on your credit report. Get them fixed.' : `${wrong.length ? `${wrong.length} ${wrong.length === 1 ? 'entry looks' : 'entries look'} wrong` : claims.length ? 'Your complaints are on the way' : 'No clear mistakes found'}${ask.length ? `, ${ask.length} to check` : ''}`}</h1>
-            <p>{reports.length === 0 ? 'Open your report from CIBIL, Experian, Equifax or CRIF High Mark. Raasta checks it against the rules lenders must follow, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late.'
-              : wrong.length ? 'Start at the top. Each one has the proof and a ready complaint.' : 'Raasta checks what the report contradicts. Only you can tell whether every account and enquiry below is really yours.'}{reports.length === 1 && ' Add a second bureau’s report: when two bureaus disagree, one is your proof against the other.'}</p>
+            <p>{reports.length === 0 ? 'Open your report from CIBIL, Experian, Equifax or CRIF High Mark. CreditManager checks it against the rules lenders must follow, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late.'
+              : wrong.length ? 'Start at the top. Each one has the proof and a ready complaint.' : 'CreditManager checks what the report contradicts. Only you can tell whether every account and enquiry below is really yours.'}{reports.length === 1 && ' Add a second bureau’s report: when two bureaus disagree, one is your proof against the other.'}</p>
             <Upload store={store} />
           </div>
           {reports.length === 0 ? <Clash /> : <Wallet store={store} />}
@@ -105,7 +105,7 @@ function Upload({ store }: { store: Reports }) {
         // pdf.js takes over the bytes it is given, so it gets a copy.
         const r = await readReport(f.data.slice(), pass)
         const old = reports.find((x) => x.bureau === r.bureau)
-        if (!r.accounts.length && !r.enquiries.length) said.push(`${f.name}: found the ${r.bureau} report but could not read any accounts. Its layout may be new to Raasta.`)
+        if (!r.accounts.length && !r.enquiries.length) said.push(`${f.name}: found the ${r.bureau} report but could not read any accounts. Its layout may be new to CreditManager.`)
         else if (!demo && old && !store.demo && r.date < old.date) said.push(`${f.name} is older than the ${r.bureau} report you already have, so it was not added.`)
         else store.add(r, demo)
       } catch (e) {
@@ -140,7 +140,7 @@ function Upload({ store }: { store: Reports }) {
       {reports.length === 0 &&
         <p>No report yet? Each bureau gives you one free full report a year: {FREE.map(([n, u], i) => <span key={n}>{i > 0 && ', '}<a href={u}>{n}</a></span>)}.</p>}
       {!store.demo && old.length > 0 && <p className="note">Your {old.map((r) => r.bureau).join(' and ')} {old.length === 1 ? 'report is' : 'reports are'} more than a month old, so balances have probably changed. Open a newer one, or correct the amounts in your plan.</p>}
-      <p><button type="button" className="text" onClick={() => save('raasta-free-reports.ics', ics(freeReports(new Date())), 'text/calendar')}>Remind me every 3 months, a different bureau each time</button></p>
+      <p><button type="button" className="text" onClick={() => save('creditmanager-free-reports.ics', ics(freeReports(new Date())), 'text/calendar')}>Remind me every 3 months, a different bureau each time</button></p>
       {store.demo && <p className="soft">These are demo reports about a made-up person. Download them to try the upload yourself: {DEMOS.map((d, i) => <span key={d.name}>{i > 0 && ', '}<a href={d.url} download={d.name}>{d.name}</a></span>)}. Opening your own report clears them.</p>}
       {store.demo && store.claims.some((c) => c.status === 'open') && !store.news && <button type="button" disabled={busy} onClick={() => { store.backdate(); void read([{ name: LATER.name, data: demoBytes(LATER.url) }], undefined, true) }}>Skip ahead a month: open the next demo report</button>}
       {reports.length > 0 && <p><button type="button" className="text" onClick={store.clear}>Delete everything on this page</button></p>}
@@ -182,7 +182,7 @@ function ClaimRow({ c, store, onLetter }: { c: Claim; store: Reports; onLetter: 
         <div className="do">
           {t.owed > 0 && <button type="button" onClick={() => onLetter('claim')}>Claim {rupees(t.owed)}</button>}
           {((open && t.late > 0) || c.status === 'refused') && <button type="button" className={t.owed ? 'text' : ''} onClick={() => onLetter('ombudsman')}>Go to the RBI Ombudsman</button>}
-          {open && !t.late && <button type="button" onClick={() => save('raasta-reminders.ics', calendar(c), 'text/calendar')}>Add reminders to my calendar</button>}
+          {open && !t.late && <button type="button" onClick={() => save('creditmanager-reminders.ics', calendar(c), 'text/calendar')}>Add reminders to my calendar</button>}
           {open && <><button type="button" className="text" onClick={() => store.updateClaim(c.id, { status: 'fixed', ended: store.today })}>They fixed it</button>
             <button type="button" className="text" onClick={() => store.updateClaim(c.id, { status: 'refused', ended: store.today })}>They refused</button></>}
           <button type="button" className="text" onClick={() => store.dropClaim(c.id)}>Remove</button>
@@ -211,7 +211,7 @@ function NewsBox({ store }: { store: Reports }) {
 function Everything({ store }: { store: Reports }) {
   return (
     <section className="wrap"><h2>Is all of this yours?</h2>
-      <p>This is everything Raasta read. Mark anything you do not recognise, and correct any number that differs from the PDF.</p>
+      <p>This is everything CreditManager read. Mark anything you do not recognise, and correct any number that differs from the PDF.</p>
       <div className="reads">{store.reports.map((r) => <div key={r.id} className="read">
         <h3>{r.bureau}, {showDate(r.date)}</h3>
         {r.born && <div className="line"><span><b>Date of birth</b> {showDate(r.born)}</span>
@@ -250,7 +250,7 @@ function MoneyForm({ store, onPlan }: { store: Reports; onPlan: (m: Money) => vo
   const ok = (m.salary ?? 0) > 0 && (m.salaryDay ?? 0) >= 1 && (m.salaryDay ?? 0) <= 31 && m.cash !== undefined && m.living !== undefined
   return (
     <section className="wrap"><div className="checkin"><h2>Now plan the rest</h2>
-      <p>Mistakes are free to fix. For what you do owe, Raasta plans which bill to pay, how much and on which day. Your report cannot tell it five things:</p>
+      <p>Mistakes are free to fix. For what you do owe, CreditManager plans which bill to pay, how much and on which day. Your report cannot tell it five things:</p>
       <form className="money" onSubmit={(e) => { e.preventDefault(); if (ok) { const all = { rent: 0, ...m } as Money; store.setMoney(all); onPlan(all) } }}>
         {fields.map(([k, label, money]) => <label key={k} className="field" htmlFor={`m-${k}`}><span>{label}</span><span className="input">{money && <i>₹</i>}<input id={`m-${k}`} type="number" inputMode="numeric" min={0} value={m[k] ?? ''} onChange={(e) => setM({ ...m, [k]: e.target.value === '' ? undefined : +e.target.value })} /></span></label>)}
         <button type="submit" disabled={!ok}>Make my plan</button>
@@ -273,7 +273,7 @@ function LetterBox({ claim, kind, filed, store, onClose }: { claim: Claim; kind:
       <h2 id="letter-title">{kind === 'complain' ? 'Your complaint' : kind === 'claim' ? 'Your compensation claim' : 'Your Ombudsman complaint'}</h2>
       <p className="soft">{kind === 'ombudsman' ? <>File it free at <a href={OMBUDSMAN}>cms.rbi.org.in</a>. <a href="https://kotakinsights.substack.com/p/paid-off-loan-closure-noc-credit-report-rbi-ombudsman">89% of complaints</a> were turned away in 2025-26 without being judged, often on procedure, so attach your first complaint and any reply. It cannot rule on how a score is calculated.</> : <>Send it to {claim.findings[0].bureau}: <a href={desk.url}>dispute page</a>. {desk.how} {claim.findings[0].kind !== 'birth' && 'Email a copy to the lender. '}Read it first and fill in the blanks.</>}</p>
       <pre tabIndex={0}>{`Subject: ${text.subject}\n\n${text.body}`}</pre>
-      <div className="row"><button type="button" onClick={copy}>Copy</button><button type="button" className="text" onClick={() => save('raasta-letter.txt', `Subject: ${text.subject}\n\n${text.body}`, 'text/plain')}>Save as a file</button><span role="status">{copied}</span>
+      <div className="row"><button type="button" onClick={copy}>Copy</button><button type="button" className="text" onClick={() => save('creditmanager-letter.txt', `Subject: ${text.subject}\n\n${text.body}`, 'text/plain')}>Save as a file</button><span role="status">{copied}</span>
         {!filed && <button type="button" onClick={() => { store.file({ ...claim, filed: store.today }); ref.current?.close() }}>I sent it, start the clock</button>}
         <button type="button" className="text" onClick={() => ref.current?.close()}>Close</button></div>
     </dialog>

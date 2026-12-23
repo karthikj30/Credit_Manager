@@ -9,7 +9,7 @@ Both files come from **[Leading Indian Bank & CIBIL Real-World Dataset](https://
 
 The two files join on `PROSPECTID`. The value `-99999` means "missing". A full list of columns is on the Kaggle page.
 
-## How Raasta uses it
+## How CreditManager uses it
 
 | Script | Learns | Writes |
 |---|---|---|

@@ -21,7 +21,7 @@ export interface Saved {
   done?: string[]
 }
 
-const KEY = 'raasta-v1'
+const KEY = 'creditmanager-v1'
 const FORMULAS = drawFormulas()
 const today = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()) }
 

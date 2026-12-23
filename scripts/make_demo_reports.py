@@ -10,7 +10,7 @@ from reportlab.pdfgen.canvas import Canvas
 
 OUT = Path(__file__).parent.parent / "src" / "demo"
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
-NOTE = "DEMO FILE. Made-up person, lenders and numbers. Written for the Raasta app, not issued by any credit bureau."
+NOTE = "DEMO FILE. Made-up person, lenders and numbers. Written for the CreditManager app, not issued by any credit bureau."
 
 
 def back(year, month, n):

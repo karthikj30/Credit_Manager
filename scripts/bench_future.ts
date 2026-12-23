@@ -27,7 +27,7 @@ for (let i = 0; i < N; i++) {
   const t0 = performance.now()
   const plan = planApplications(f, n, loan)
   times.push(performance.now() - t0)
-  add('Raasta', plan)
+  add('CreditManager', plan)
   for (const h of habits(f, n, loan)) add(h.name, h.schedule)
   if (a >= 2) { busy++; wait3 += typical(later(f, 3)).mid - typical(f).mid; wait12 += typical(later(f, 12)).mid - typical(f).mid }
 }

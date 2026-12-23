@@ -15,7 +15,7 @@ interface Saved {
   news: News | null
   demo: boolean
 }
-const KEY = 'raasta-report-v1'
+const KEY = 'creditmanager-report-v1'
 const EMPTY: Saved = { reports: [], answers: {}, claims: [], money: null, news: null, demo: false }
 
 function load(): Saved {

@@ -16,7 +16,9 @@ import { date, percent, rupees, shortDate, weekday } from './format'
 import { freshState, useStore, type Store } from './useStore'
 import { ics } from '../ics'
 import { dues } from '../reminders'
-import { MyCards } from './CreditCard'
+import { BanksPage } from './Banks'
+import { MyCards, Thinking } from './CreditCard'
+import { Outlook } from './Outlook'
 import { Icon, Logo } from './Icons'
 import { ExtraMoney, Footer, HoldingBack, WhatIf } from './Extras'
 import { save } from './files'
@@ -25,10 +27,11 @@ import { BEFORE_PAYING, describe, disputeLetter, ROUTES, seenBy, settledLetter }
 /** We call a target "likely" once 7 in 10 formulas agree. */
 const LIKELY = 0.7
 
-const PARTS = [['todo', 'To do'], ['try', 'Try changes'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
+const PARTS = [['todo', 'To do'], ['outlook', 'Predictions'], ['try', 'Try changes'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
 
-type Tab = 'report' | 'plan' | 'ahead'
-const tabInAddress = (): Tab => (location.hash === '#plan' ? 'plan' : location.hash === '#ahead' ? 'ahead' : 'report')
+const TABS = [['report', 'Fix my report'], ['plan', 'Plan my payments'], ['ahead', 'See ahead'], ['banks', 'Compare banks']] as const
+type Tab = (typeof TABS)[number][0]
+const tabInAddress = (): Tab => TABS.find(([id]) => location.hash === `#${id}`)?.[0] ?? 'report'
 
 export function App() {
   const store = useStore()
@@ -55,6 +58,13 @@ export function App() {
   const who = SAMPLES.find((s) => s.id === saved.sample)?.name
   const aheadFrom = hasReport ? (reports.demo ? 'Using the demo reports.' : 'Using the report you opened.') : who ? `Using sample person ${who}. Open your report, or type your own details below.` : 'Using the details in your payment plan.'
   const current = plan?.routes.find((r) => r.route.id === saved.route)
+  /** When the current plan is likely to reach a score. Only if the plan is about the same person. */
+  const samePerson = !!plan && plan.ctx.profile.score === ahead.score && (!hasReport || saved.sample === 'mine')
+  const when = (score: number) => {
+    const m = samePerson ? current?.route.months.find((x) => chanceOf(store.formulas, x.forecast, score) >= LIKELY) : undefined
+    return m ? visibleOn(m) : null
+  }
+  const seen = reports.reports.filter((r) => r.score).map((r) => ({ bureau: r.bureau as string, score: r.score! }))
 
   return (
     <>
@@ -62,14 +72,12 @@ export function App() {
         <div className="wrap">
           <Logo />
           <nav aria-label="Sections">
-            <button type="button" aria-current={tab === 'report' ? 'page' : undefined} onClick={() => go('report')}><Icon name="report" />Fix my report</button>
-            <button type="button" aria-current={tab === 'plan' ? 'page' : undefined} onClick={() => go('plan')}><Icon name="plan" />Plan my payments</button>
-            <button type="button" aria-current={tab === 'ahead' ? 'page' : undefined} onClick={() => go('ahead')}><Icon name="ahead" />See ahead</button>
+            {TABS.map(([id, name]) => <button type="button" key={id} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon name={id} />{name}</button>)}
           </nav>
           <p className="private" title="Nothing you enter leaves this browser"><Icon name="lock" size={17} /><span>Stays on your device</span></p>
         </div>
       </header>
-      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : <>
+      {tab === 'report' ? <ReportPage store={reports} onPlan={planMine} /> : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
       <div className="wrap samples" role="group" aria-label="Whose plan">
         <span>{saved.sample === 'mine' ? (reports.demo ? 'Plan for the demo reports.' : 'Your plan.') : 'Sample plan for:'}</span>
         {SAMPLES.map((s) => <button type="button" key={s.id} aria-pressed={saved.sample === s.id} title={s.about} onClick={() => store.replace(freshState(s))}>{s.name}</button>)}
@@ -84,6 +92,7 @@ export function App() {
               <div className="parts" role="tablist" aria-label="Parts of your plan">{PARTS.map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
               {part === 'todo' && <><MyCards cards={plan.ctx.profile.cards} after={current.route.months[0].facts.cardUse} by={visibleOn(current.route.months[0])} /><HoldingBack plan={plan} />
               <Steps store={store} current={current} onLetter={(x) => (saved.sample === 'mine' && x.kind === 'dispute' ? go('report') : setLetter(x))} /></>}
+              {part === 'outlook' && <Outlook plan={plan} current={current} formulas={store.formulas} likely={LIKELY} onBanks={() => go('banks')} />}
               {part === 'checkin' && <CheckIn store={store} current={current} />}
               {part === 'try' && <><WhatIf plan={plan} /><ExtraMoney plan={plan} /></>}
               {part === 'proof' && <><Compare store={store} /><RealData p={saved.profile} /><Method /></>}
@@ -91,7 +100,7 @@ export function App() {
             <Details p={saved.profile} set={(p) => change((s) => ({ profile: { ...s.profile, ...p } }))} />
           </div>
         </main>
-      ) : !failed && <p className="wrap loading">Working out your route…</p>}
+      ) : !failed && <Thinking>Working out your route…</Thinking>}
       </>}
       <Footer />
       {letter && <Letter step={letter} store={store} onClose={() => setLetter(null)} />}
@@ -141,7 +150,7 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
         </div>
       </div>
       <div className="wrap"><div className="card road-card">
-      <header><h2>Your road to {p.target}</h2><p className="key"><span><i className="k-line" />Raasta’s forecast</span><span><i className="k-line muted" />Paying only minimums</span></p></header>
+      <header><h2>Your road to {p.target}</h2><p className="key"><span><i className="k-line" />CreditManager’s forecast</span><span><i className="k-line muted" />Paying only minimums</span></p></header>
       <RoadChart score={p.score} target={p.target} start={new Date(saved.start)} route={current.route} minimum={plan!.rules[0].route} reached={hit} />
       <details className="table"><summary>See the numbers</summary>
         <div className="scroll"><table><thead><tr><th>By</th><th>Low</th><th>Likely</th><th>High</th><th>Chance of {p.target}</th><th>Limit used</th></tr></thead>
@@ -159,6 +168,8 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
   const p = plan!.ctx.profile
   const { limits, done = [] } = saved
   const [open, setOpen] = useState(0)
+  /** The step ticked a moment ago, for the card that swipes across it. */
+  const [paid, setPaid] = useState('')
   const at = Math.min(open, current.route.months.length - 1)
   const month = current.route.months[at]
   const steps = current.steps.filter((s) => s.month === at)
@@ -201,11 +212,11 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
           const key = stepKey(s)
           const ticked = done.includes(key)
           return (
-            <li key={s.id} className={ticked ? 'done' : ''}>
+            <li key={s.id} className={ticked ? (paid === key ? 'done swipe' : 'done') : ''}>
               <time dateTime={`${s.date.getFullYear()}-${s.date.getMonth() + 1}-${s.date.getDate()}`}><b>{s.date.getDate()}</b>{s.date.toLocaleDateString('en-IN', { month: 'short' })}<br />{weekday(s.date)}</time>
               <div><h3>{w.title}</h3><p>{w.why}</p>{w.note && <p className="note">{w.note}</p>}<p className="soft">{s.kind === 'dispute' ? `Should show at the bureau by ${shortDate(s.atBureau)}` : seenBy(s)}</p></div>
               <div className="do">
-                <label className="tick"><input type="checkbox" aria-label={`Done: ${w.title}`} checked={ticked} onChange={() => change({ done: ticked ? done.filter((x) => x !== key) : [...done, key] })} />Done</label>
+                <label className="tick"><input type="checkbox" aria-label={`Done: ${w.title}`} checked={ticked} onChange={() => { setPaid(ticked ? '' : key); change({ done: ticked ? done.filter((x) => x !== key) : [...done, key] }) }} />Done</label>
                 {s.kind === 'dispute' && !p.errors.find((e) => e.id === s.ref)?.filed && <button type="button" onClick={() => onLetter(s)}>Write the letter</button>}
                 {s.kind === 'settled' && s.amount > 0 && <button type="button" onClick={() => onLetter(s)}>Before you pay</button>}
                 <button type="button" className="text" onClick={() => refuse(s)}>{s.kind === 'pay' ? 'Too much for me' : 'I can’t do this'}</button>
@@ -214,7 +225,7 @@ function Steps({ store, current, onLetter }: { store: Store; current: PlannedRou
           )
         })}
       </ol>
-      <p><button type="button" className="text" onClick={() => save('raasta-plan.ics', ics([...current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title })), ...dues(p, current.route)]), 'text/calendar')}>Add every step and due date to my calendar</button></p>
+      <p><button type="button" className="text" onClick={() => save('creditmanager-plan.ics', ics([...current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title })), ...dues(p, current.route)]), 'text/calendar')}>Add every step and due date to my calendar</button></p>
       {(p.cards.length > 0 || p.loans.length > 0) && <p className="soft">Also set autopay so these are never late: {[
         ...p.cards.map((c, i) => month.minimums[i] >= 1 ? `${c.name} minimum ${rupees(month.minimums[i])} (day ${c.dueDay})` : ''),
         ...p.loans.map((l) => (l.monthsLeft > at ? `${l.name} ${rupees(l.emi)} (day ${l.dueDay})` : '')),
@@ -239,18 +250,18 @@ function CheckIn({ store, current }: { store: Store; current: PlannedRoute }) {
   return (
     <section className="checkin">
       <h2>Check in each month</h2>
-      <p>No bureau publishes its formula, so Raasta plans with {prior.size} plausible ones. Your real score shows which of them fit you, and the forecast gets sharper.</p>
+      <p>No bureau publishes its formula, so CreditManager plans with {prior.size} plausible ones. Your real score shows which of them fit you, and the forecast gets sharper.</p>
       <form onSubmit={(e) => { e.preventDefault(); if (ok && !busy) { checkIn(current, Math.round(real)); setValue('') } }}>
         <label className="field" htmlFor="real"><span>Your real score, from {shortDate(when)}</span><span className="input"><input id="real" type="number" inputMode="numeric" min={300} max={900} placeholder={`${Math.round(month.forecast.low)} to ${Math.round(month.forecast.high)} expected`} value={value} onChange={(e) => setValue(e.target.value)} /></span></label>
         <button type="submit" disabled={!ok || busy}>Save and replan</button>
       </form>
       <p className="soft">By {shortDate(when)} everything you did this month should be on your report. {left > 0 && `${left} of this month’s steps ${left === 1 ? 'is' : 'are'} not ticked yet. `}Saving assumes you followed them all and moves the plan to the month starting {date(next)}. If something went differently, correct your details afterwards.</p>
       {last && <p className={last.surprise ? 'warn' : 'result'} role="status">{last.surprise
-        ? `You scored ${last.real}, but Raasta expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. Almost no formula explains that, so something new may be on your report. Get your free report and look for accounts or applications you do not recognise.`
-        : `You scored ${last.real}; Raasta expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. The forecast above now leans on the formulas that came closest.`}</p>}
+        ? `You scored ${last.real}, but CreditManager expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. Almost no formula explains that, so something new may be on your report. Get your free report and look for accounts or applications you do not recognise.`
+        : `You scored ${last.real}; CreditManager expected ${Math.round(last.expected[0])} to ${Math.round(last.expected[1])}. The forecast above now leans on the formulas that came closest.`}</p>}
       {saved.log.length > 0 && <>
         <h3>Forecast against real</h3>
-        <table><thead><tr><th scope="col">Month to</th><th scope="col">Raasta expected</th><th scope="col">Your real score</th></tr></thead>
+        <table><thead><tr><th scope="col">Month to</th><th scope="col">CreditManager expected</th><th scope="col">Your real score</th></tr></thead>
           <tbody>{saved.log.map((c) => <tr key={c.when}><th scope="row">{shortDate(new Date(c.when))}</th><td>{Math.round(c.expected[0])} to {Math.round(c.expected[1])}</td><td>{c.real}</td></tr>)}</tbody></table>
       </>}
       <h3>What seems to matter for your score</h3>
@@ -269,7 +280,7 @@ function Compare({ store }: { store: Store }) {
   const last = plan!.ctx.profile.months - 1
   const mid = Math.min(1, last)
   const rows = [
-    { name: 'Raasta, fastest route', route: plan!.routes[0].route, main: true },
+    { name: 'CreditManager, fastest route', route: plan!.routes[0].route, main: true },
     ...plan!.rules.map((r) => ({ ...r, main: false })).reverse(),
   ]
   const score = plan!.ctx.profile.score
@@ -294,11 +305,11 @@ function Method() {
   return (
     <section>
       <h2>How it works</h2>
-      <p><b>Your money comes first.</b> For each day, Raasta finds the most you can spend without dropping below your cushion on any later day.</p>
+      <p><b>Your money comes first.</b> For each day, CreditManager finds the most you can spend without dropping below your cushion on any later day.</p>
       <p><b>Every sensible split is considered.</b> It weighs ways to divide that money over your cards and drops those that another beats on cost, score and interest.</p>
       <p><b>Months are searched together.</b> A cheap choice now can cost you later, so it compares whole paths to your deadline, not single months.</p>
-      <p><b>Dates are chosen for you.</b> Since July 2026 lenders report your balance as of the 9th, 16th, 23rd and month end. Each payment goes on the first safe day, and Raasta allows two days for it to post.</p>
-      <p><b>Limits.</b> These are estimates, not a CIBIL, Experian, Equifax or CRIF score. The formulas start from public guidance and one set of real borrowers, and Raasta has not been tested on people over time. Raasta earns nothing from lenders and never suggests settling a debt for less.</p>
+      <p><b>Dates are chosen for you.</b> Since July 2026 lenders report your balance as of the 9th, 16th, 23rd and month end. Each payment goes on the first safe day, and CreditManager allows two days for it to post.</p>
+      <p><b>Limits.</b> These are estimates, not a CIBIL, Experian, Equifax or CRIF score. The formulas start from public guidance and one set of real borrowers, and CreditManager has not been tested on people over time. CreditManager earns nothing from lenders and never suggests settling a debt for less.</p>
       <p className="soft">Rules: <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13180&Mode=0">RBI reporting dates</a>, <a href="https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554">₹100 a day for late corrections</a>, <a href="https://www.cibil.com/freecibilscore">free yearly report</a>.</p>
     </section>
   )

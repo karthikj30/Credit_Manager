@@ -36,9 +36,9 @@ function againstRules() {
     const t = performance.now()
     const [fast, cheap, light] = findRoutes(ctx)
     times.push(performance.now() - t)
-    put('Raasta: fastest', fast, p.target, p.months)
-    put('Raasta: cheapest', cheap, p.target, p.months)
-    put('Raasta: fewest steps', light, p.target, p.months)
+    put('CreditManager: fastest', fast, p.target, p.months)
+    put('CreditManager: cheapest', cheap, p.target, p.months)
+    put('CreditManager: fewest steps', light, p.target, p.months)
     let bestRule = -Infinity
     for (const rule of RULES) {
       const r = runRule(ctx, rule.id, fast)

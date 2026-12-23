@@ -12,6 +12,8 @@ export const lean = {
   onPointerMove: (e: PointerEvent<HTMLElement>) => {
     if (e.pointerType !== 'mouse') return
     const box = e.currentTarget.getBoundingClientRect()
+    e.currentTarget.style.setProperty('--mx', `${Math.round(((e.clientX - box.left) / box.width) * 100)}%`)
+    e.currentTarget.style.setProperty('--my', `${Math.round(((e.clientY - box.top) / box.height) * 100)}%`)
     e.currentTarget.style.setProperty('--ry', `${(((e.clientX - box.left) / box.width - 0.5) * 16).toFixed(1)}deg`)
     e.currentTarget.style.setProperty('--rx', `${((0.5 - (e.clientY - box.top) / box.height) * 12).toFixed(1)}deg`)
   },
@@ -21,11 +23,16 @@ export const lean = {
 export const Chip = () => (
   <svg className="chip" width={42} height={32} viewBox="0 0 42 32" aria-hidden="true"><rect x={0.5} y={0.5} width={41} height={31} rx={6.5} /><path d="M0 11h13v10H0M42 11H29v10h13M13 0v32M29 0v32" /></svg>
 )
-const Waves = () => <svg className="waves" width={20} height={24} viewBox="0 0 20 24" aria-hidden="true"><path d="M3 8a8 8 0 0 1 0 8M8 5a14 14 0 0 1 0 14M13 2a20 20 0 0 1 0 20" /></svg>
+export const Waves = () => <svg className="waves" width={20} height={24} viewBox="0 0 20 24" aria-hidden="true"><path d="M3 8a8 8 0 0 1 0 8M8 5a14 14 0 0 1 0 14M13 2a20 20 0 0 1 0 20" /></svg>
 
 /** The front of a card: a name at the top, a chip, and two lines at the bottom. */
 export const Face = ({ tone, name, children }: { tone: Tone; name: string; children: ReactNode }) => (
   <div className={`face ${tone}`}><div className="face-top"><b>{name}</b><Waves /></div><Chip /><div className="face-foot">{children}</div></div>
+)
+
+/** Shown while a plan is being worked out. */
+export const Thinking = ({ children }: { children: ReactNode }) => (
+  <div className="wrap thinking" role="status"><div className="spin" aria-hidden="true"><span className="face royal"><Chip /></span><span className="face back midnight"><span className="stripe" /></span></div><p>{children}</p></div>
 )
 
 /** The person's own cards: how full each is now and after this month's steps. Pressing one turns it over. */

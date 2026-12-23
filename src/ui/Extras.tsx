@@ -68,7 +68,7 @@ export function ExtraMoney({ plan }: { plan: Plan }) {
   return (
     <section>
       <h2>Got extra money?</h2>
-      <p>A bonus, a gift or a tax refund that is not in your plan. Raasta clears late bills first, then splits the rest for the most points.</p>
+      <p>A bonus, a gift or a tax refund that is not in your plan. CreditManager clears late bills first, then splits the rest for the most points.</p>
       <div className="fields four"><Num id="extra-money" label="Extra money" unit="₹" step={1_000} value={amount} onChange={setAmount} /></div>
       {x.pay.length > 0 && <table><thead><tr><th scope="col">Pay</th><th scope="col">Amount</th><th scope="col">Limit in use</th></tr></thead>
         <tbody>{x.pay.map((p) => <tr key={p.id}><th scope="row">{p.name}</th><td>{rupees(p.amount)}{p.late > 0 && p.late < p.amount ? ` (${rupees(p.late)} is late)` : p.late > 0 ? ' (late)' : ''}</td><td>{p.from === undefined ? '' : `${percent(p.from)} to ${percent(p.to!)}`}</td></tr>)}</tbody></table>}
@@ -115,12 +115,12 @@ export function Footer() {
   const open = async (f?: File) => {
     if (!f) return
     if (restore(await f.text())) location.reload()
-    else setSaid('That is not a Raasta backup, so nothing was changed.')
+    else setSaid('That is not a CreditManager backup, so nothing was changed.')
   }
   return (
     <footer className="wrap foot">
       <p className="soft">Your data lives only in this browser. A backup is not encrypted, so keep it somewhere private. Opening one replaces what is here.</p>
-      <button type="button" className="text" onClick={() => save('raasta-backup.json', backup(), 'application/json')}>Save a backup</button>
+      <button type="button" className="text" onClick={() => save('creditmanager-backup.json', backup(), 'application/json')}>Save a backup</button>
       <button type="button" className="text" onClick={() => input.current?.click()}>Open a backup</button>
       <input ref={input} type="file" accept="application/json,.json" hidden aria-label="Backup file" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = '' }} />
       <span role="status">{said}</span>

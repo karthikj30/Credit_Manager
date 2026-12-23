@@ -1,7 +1,7 @@
 {
-  "name": "raasta",
+  "name": "creditmanager",
   "private": true,
-  "version": "2.6.0",
+  "version": "3.0.0",
   "type": "module",
   "description": "Finds mistakes on Indian credit reports, helps get them fixed, and plans affordable payments",
   "scripts": {

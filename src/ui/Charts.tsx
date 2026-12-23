@@ -5,7 +5,7 @@ import type { PlanMonth, Route } from '../engine/planner'
 import { visibleOn, type Step } from '../engine/schedule'
 import { rupees, shortDate } from './format'
 
-function useWidth() {
+export function useWidth() {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(0)
   useEffect(() => {
@@ -16,10 +16,10 @@ function useWidth() {
   return [ref, width] as const
 }
 
-const line = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
+export const line = (pts: [number, number][]) => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('')
 
 /** Tracks the nearest data index under the pointer or arrow keys. */
-function useCursor(count: number, xAt: (i: number) => number) {
+export function useCursor(count: number, xAt: (i: number) => number) {
   const [at, setAt] = useState<number | null>(null)
   return {
     at: at !== null && at < count ? at : null,
@@ -42,8 +42,27 @@ function useCursor(count: number, xAt: (i: number) => number) {
   }
 }
 
+/** Counts up to a number when it first shows. Off for people who ask for less motion. */
+function useCount(to: number) {
+  const [n, setN] = useState(() => (matchMedia('(prefers-reduced-motion: reduce)').matches ? to : 300))
+  const from = useRef(n)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(to); return }
+    const start = performance.now(), a = from.current
+    let id = requestAnimationFrame(function tick(t) {
+      const k = Math.min(1, Math.max(0, (t - start) / 900))
+      from.current = a + (to - a) * (1 - (1 - k) ** 3)
+      setN(from.current)
+      if (k < 1) id = requestAnimationFrame(tick)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [to])
+  return Math.round(n)
+}
+
 /** Half-circle score dial from 300 to 900: today solid, the forecast lighter, the target as a mark. */
 export function Dial({ score, next, by, target }: { score: number; next: number; by: Date; target: number }) {
+  const shown = useCount(score)
   const r = 118, cx = 140, cy = 140, length = Math.PI * r
   const share = (s: number) => Math.min(1, Math.max(0, (s - 300) / 600))
   const arc = `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}`
@@ -56,7 +75,7 @@ export function Dial({ score, next, by, target }: { score: number; next: number;
         <path d={arc} className="dial-next" strokeDasharray={`${share(Math.max(next, score)) * length} ${length * 2}`} />
         <path d={arc} className="dial-now" strokeDasharray={`${share(score) * length} ${length * 2}`} />
         <line x1={x1} y1={y1} x2={x2} y2={y2} className="dial-goal" />
-        <text x={cx} y={128} textAnchor="middle" className="dial-score">{score}</text>
+        <text x={cx} y={128} textAnchor="middle" className="dial-score">{shown}</text>
         <text x={cx} y={152} textAnchor="middle" className="dial-text">your score today</text>
         <text x={cx - r} y={164} textAnchor="middle" className="dial-text">300</text>
         <text x={cx + r} y={164} textAnchor="middle" className="dial-text">900</text>

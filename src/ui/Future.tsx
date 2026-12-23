@@ -64,7 +64,7 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
           </section>
           <section>
             <h2>When to apply</h2>
-            <p>Say what you want before your main loan, such as a card or a phone on EMI. Raasta finds the dates that protect the main loan and still let you ask for the rest from a strong position.</p>
+            <p>Say what you want before your main loan, such as a card or a phone on EMI. CreditManager finds the dates that protect the main loan and still let you ask for the rest from a strong position.</p>
             <div className="fields wants">
               <label className="slider" htmlFor="things"><span>Smaller things to apply for <b>{things}</b></span><input id="things" type="range" min={0} max={4} value={things} onChange={(e) => setThings(+e.target.value)} /></label>
               <label className="slider" htmlFor="loan"><span>Main loan <b>{date(on(loan))}</b></span><input id="loan" type="range" min={4} max={24} value={loan} onChange={(e) => setLoan(+e.target.value)} /></label>
@@ -73,7 +73,7 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
               {plan.at.map((m, i) => <Apply key={m} when={on(m)} title={`Apply for ${plan.at.length === 1 ? 'your smaller thing' : `smaller thing ${i + 1}`}`} score={plan.scores[i]} />)}
               <Apply when={on(loan)} title="Apply for your main loan" score={plan.main} />
             </ol>
-            {plan.at.length > 0 && <Table rows={[{ name: 'Raasta', schedule: plan }, ...usual]} on={on} loan={loan} />}
+            {plan.at.length > 0 && <Table rows={[{ name: 'CreditManager', schedule: plan }, ...usual]} on={on} loan={loan} />}
           </section>
           <SwitchLoan />
           <Why />
@@ -117,7 +117,7 @@ function Why() {
   return (
     <section>
       <h2>Why this is different</h2>
-      <p><b>No guessed formula.</b> Raasta ages your file month by month, then reads what real people with that file score. It learned from {count(f.people)} Indian borrowers.</p>
+      <p><b>No guessed formula.</b> CreditManager ages your file month by month, then reads what real people with that file score. It learned from {count(f.people)} Indian borrowers.</p>
       <p><b>No impossible advice.</b> The usual research method says “be like the closest person who scores more”. When we tried it, {Math.round(f.impossible * 100)}% of that advice could not happen within a year, because nobody can make an account older or erase a late payment. Here, only time that really passes counts.</p>
       <p><b>A range that was checked.</b> On {count(f.tested)} people it had never seen, the 8-in-10 range held {(f.inside * 100).toFixed(1)}% of real scores. Its best guess misses by {f.typicalMiss} points on average, against {f.missGuessing} for giving everyone the same number.</p>
       <p><b>A trap we avoid.</b> In this data, people last late 2 to 3 years ago score {f.lateMonthsAgo['24to36']}, below the {f.lateMonthsAgo.upTo3} of people late in the last 3 months. That shows who is left in the data, not that a recent late payment helps, so we never promise points for an old late payment fading.</p>

@@ -2,7 +2,7 @@
 
 ## The pitch, in 30 seconds
 
-> Every credit app tells you your score. But sometimes the report itself is wrong: a loan you closed still shows as open, or a stranger's loan is in your file. Raasta reads your report in the browser, compares bureaus to find the contradictions, writes the complaint, and tracks the ₹100 a day RBI says you are owed if they are late. Then it plans what you really owe, using only money you can spare.
+> Every credit app tells you your score. But sometimes the report itself is wrong: a loan you closed still shows as open, or a stranger's loan is in your file. CreditManager reads your report in the browser, compares bureaus to find the contradictions, writes the complaint, and tracks the ₹100 a day RBI says you are owed if they are late. Then it plans what you really owe, using only money you can spare.
 
 ## The new idea, in 30 seconds
 
@@ -18,7 +18,9 @@
 4. **Press "Skip ahead a month".** The next report shows it was fixed, and what is owed for being a day late. The score change here is invented for the demo, so say so.
 5. **Press "Make my plan".** The balances come from the report. Show the balance line staying above the cushion.
 6. **Open "See ahead".** Show the typical score for this file and its range. Move the "Main loan" slider and show how the dates to apply change. Compare the table rows: usual habits hurt either the main loan or the smaller ones.
-7. **Scroll to "Is it worth moving your loan?"** Change the cost of moving to ₹5,00,000 and show that Raasta says no. This is closest to what Sure does.
+7. **Scroll to "Is it worth moving your loan?"** Change the cost of moving to ₹5,00,000 and show that CreditManager says no. This is closest to what Sure does.
+
+8. **Open "Compare banks".** Slide the score from 668 to 750 and let the cards change places. Say: "The same score is not worth the same at every bank, and after about 750 going higher saves little."
 
 If you have your own report, try it at home first. Do not show a real person's report in an interview.
 
@@ -42,6 +44,8 @@ If you have your own report, try it at home first. Do not show a real person's r
 
 **Layered graph with beam search.** Each month is a layer. We merge similar states and keep the best 40 on each of four rankings.
 
+**Sweep line.** Each bank's rate is a staircase over the score. Put every step of every bank in one sorted list and walk it once. Whenever the cheapest rate drops, that is a score worth aiming for. The tests compare it with asking every bank at every score from 300 to 900.
+
 **Bayesian update.** Formulas that predicted your real score well gain weight.
 
 ## Hard questions
@@ -62,10 +66,16 @@ From Kaggle: "Leading Indian Bank & CIBIL Real-World Dataset", 51,336 borrowers 
 I left gender, marital status and education out on purpose. That does not prove it is fair: 88% of the people in the data are men, so it may fit women less well. I would test that next.
 
 **"What do you know about Sure, and how does this fit?"**
-Your site says "Never Pay More on your Home Loans". You show people their score, help them get their own bank to cut the rate, or help them switch. Raasta covers the step before that: fix the report and raise the score, so the offer is better. "See ahead" picks when to apply, and "Is it worth moving your loan?" shows the saving after fees. I would test this first with users who track a home loan but have a low score.
+Your site says "Never Pay More on your Home Loans". You show people their score, help them get their own bank to cut the rate, or help them switch. CreditManager covers the step before that: fix the report and raise the score, so the offer is better. "See ahead" picks when to apply, and "Is it worth moving your loan?" shows the saving after fees. I would test this first with users who track a home loan but have a low score.
 
 **"Have you tested it on real reports?"**
 On a published CIBIL sample layout, which it reads exactly, and on demos I made. Not on many current reports. That is the first thing I would do next, with people's consent.
+
+**"Where do the bank rates come from? Are they live?"**
+From each bank's own page or PDF, copied by hand on 23 December 2026. They are not live. The app shows the date and warns when a rate card has ended; the Punjab National Bank and ICICI home loan rates run until 31 December 2026. A real product would need a feed or a partnership. Many banks do not publish a rate for each score, so I list some of those separately and do not guess.
+
+**"Why does my score differ from bank to bank?"**
+There are four bureaus with four formulas, and a bank chooses which one to check. Then each bank sets its own cut-offs. At 690, a home loan falls in a 680 to 699 group at Union Bank and a 600 to 699 group at Punjab National Bank.
 
 **"What if it reads something wrong?"**
 Everything it read is on the page and can be corrected. It never sends anything itself; you check the letter and send it.

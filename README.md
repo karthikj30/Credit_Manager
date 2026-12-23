@@ -1,14 +1,14 @@
-# Raasta
+# CreditManager
 
-**Find the mistakes on your credit report, get them fixed, then plan the rest.** *Raasta* means "path" in Hindi.
+**Find the mistakes on your credit report, get them fixed, then plan the rest.**
 
-Open the PDF report from CIBIL, Experian, Equifax or CRIF High Mark. Raasta checks it against the rules lenders must follow, compares bureaus with each other, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late. For what you really owe, it plans which bill to pay, how much and on which day, using only money you can spare.
+Open the PDF report from CIBIL, Experian, Equifax or CRIF High Mark. CreditManager checks it against the rules lenders must follow, compares bureaus with each other, writes the complaint, and tracks the ₹100 a day you are owed when a fix is late. For what you really owe, it plans which bill to pay, how much and on which day, using only money you can spare.
 
 The report is read inside your browser. The published page is locked so that it cannot send data anywhere.
 
-**Live app:** https://raasta-credit.vercel.app
+**Live app:** https://creditmanager.vercel.app
 
-[![Raasta's home page: open a credit report, with two cards showing how bureaus can disagree about one loan](docs/images/fix-my-report.png)](https://raasta-credit.vercel.app)
+[![CreditManager's home page: open a credit report, with two cards showing how bureaus can disagree about one loan](docs/images/fix-my-report.png)](https://creditmanager.vercel.app)
 
 The newest part, **See ahead**, turns research ideas into something you can use: it ages your credit file month by month and reads what real Indian borrowers with that file score. Then it picks the best dates to apply for things.
 
@@ -20,7 +20,7 @@ Everyone in these pictures is made up.
 
 ### 1. Fix my report
 
-Raasta lists what looks wrong, with the proof from each bureau and the rule it breaks.
+CreditManager lists what looks wrong, with the proof from each bureau and the rule it breaks.
 
 ![Three wrong entries. In the first, Experian says a loan is closed and CIBIL says it is open with ₹18,250 owed](docs/images/mistakes.png)
 
@@ -42,15 +42,27 @@ Each step says what to pay, on which day, and when the bureau will see it.
 
 ![The steps for one month, under a chart of the bank balance that stays above the ₹10,000 cushion](docs/images/steps.png)
 
+**Predictions** shows the chance of reaching the target by each date, how fast the card debt falls, and what the new score could do for a home loan.
+
+![Bars showing the chance of reaching 750 growing to 76% by July, card debt falling to zero, and a home loan rate going from 9.60% to 8.00%](docs/images/predictions.png)
+
 ### 3. See ahead
 
 What real people with the same file score, how that changes month by month, and when to apply.
 
 ![People with this file typically score 678. A chart shows the next 12 months with two good dates to apply](docs/images/see-ahead.png)
 
+### 4. Compare banks
+
+The same score gets a different rate at each bank. Slide the score and the bank cards change places. The chart shows where a better score saves money, and where it stops mattering.
+
+![At 668 the cheapest published home loan is 9.60%. Four bank cards are stacked from cheapest to dearest, above a chart of rate by score](docs/images/banks.png)
+
+Rates were copied by hand from each bank's own page on 23 December 2026. They are not live and not offers. The app warns when they get old.
+
 ### On a phone, and in the dark
 
-![Three phone screens: two bureau reports as cards, the score dial and the road to 750](docs/images/phone.png)
+![Three phone screens: two bureau reports as cards, the score dial, and four banks as a stack of cards](docs/images/phone.png)
 
 ![Two opened reports, shown as cards in a wallet, in dark mode](docs/images/dark.png)
 
@@ -95,9 +107,10 @@ flowchart LR
 | Plan several months | Layered graph with beam search | `src/engine/planner.ts` |
 | Age a file and read real scores | Exact ageing rules, then a table learned from 44,990 people | `src/engine/future.ts` |
 | Pick dates to apply | Dynamic programming over a 12-bit history, with a binary search on the answer | `src/engine/future.ts` |
+| Cheapest bank at every score | Sweep line over the banks' score cut-offs, and binary search in one bank's table | `src/engine/banks.ts` |
 | Learn from real scores | Bayesian update over 300 possible formulas | `src/engine/formulas.ts` |
 
-These are well-known algorithms, each chosen for a reason. The date picker, the card split and the account matching are tested against trying every possibility on small cases. The planner's beam search is approximate, so a test checks that it stays within 2 points of the best path.
+These are well-known algorithms, each chosen for a reason. The date picker, the card split, the account matching and the bank comparison are tested against trying every possibility on small cases. The planner's beam search is approximate, so a test checks that it stays within 2 points of the best path.
 
 ## What is new here
 
@@ -131,7 +144,7 @@ The training data is in [`data/`](data/README.md): 51,336 real Indian borrowers 
 | Calendar | Every plan step, card minimum and EMI, and a free report from a different bureau every 3 months |
 | Backup | Saves everything to one file and opens it again |
 
-There is no AI chat, on purpose. It would send financial details to another company, and Raasta's promise is that nothing leaves the browser.
+There is no AI chat, on purpose. It would send financial details to another company, and CreditManager's promise is that nothing leaves the browser.
 
 ## Does it work?
 
@@ -153,7 +166,7 @@ There is no AI chat, on purpose. It would send financial details to another comp
 
 - **Two reports are far better than one.** Several of the worst mistakes are invisible until you compare bureaus.
 - **No false alarms** on 11,068 clean accounts. These reports are generated, so real ones will be messier.
-- **A wrong balance is missed**, because bureaus update on different days and honest balances differ. Raasta shows every number so you can check it.
+- **A wrong balance is missed**, because bureaus update on different days and honest balances differ. CreditManager shows every number so you can check it.
 
 ### Seeing ahead
 
@@ -172,7 +185,7 @@ This joins three research ideas: [advice that follows real people](https://arxiv
 
 | Plan | Main loan | Weakest smaller application |
 |---|---|---|
-| **Raasta** | **690.3** | **681.2** |
+| **CreditManager** | **690.3** | **681.2** |
 | One a month from today | 690.4 | 672.9 |
 | One every 3 months | 688.3 | 677.9 |
 | All just before the main loan | 676.6 | 680.5 |
@@ -191,8 +204,8 @@ The starting weights use a [public data set of 51,336 Indian borrowers](https://
 
 | Strategy | Score after 2 months | Final score | Interest |
 |---|---|---|---|
-| **Raasta, fastest** | **690.6** | **731.3** | ₹16,889 |
-| **Raasta, cheapest** | 685.3 | 724.3 | **₹15,762** |
+| **CreditManager, fastest** | **690.6** | **731.3** | ₹16,889 |
+| **CreditManager, cheapest** | 685.3 | 724.3 | **₹15,762** |
 | Smallest balance first | 688.9 | 728.5 | ₹16,862 |
 | Split by balance | 688.1 | 728.1 | ₹16,783 |
 | Highest interest first | 687.3 | 727.6 | ₹16,137 |
@@ -208,6 +221,7 @@ It ends about 73 points above paying minimums, but only about 3 above a good sim
 - A letter does not guarantee a correction, and a correction does not guarantee a higher score.
 - See ahead compares many people at one moment, not the same people over time. Only following real users can prove a forecast.
 - Score forecasts are estimates, not CIBIL, Experian, Equifax or CRIF scores. No bureau publishes its formula.
+- Compare banks covers the four banks whose published tables tie a rate to a score. Others give only a range, or their page could not be read. A bank also looks at income, job and property.
 - This is not legal advice.
 
 ## Run it
@@ -227,4 +241,5 @@ npm run dev
 - [RBI: credit reporting directions](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=13154&Mode=0) and [compensation for late corrections](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554)
 - [Lenders' reporting format, version 3.73](https://www.experian.in/wp-content/uploads/sites/27/2025/05/Uniform-Credit-Reporting-Format-Consumer-Repository.pdf)
 - [One person's CIBIL mix-up](https://mrkaran.dev/posts/fixing-cibil-with-ai/), the reason for the birth-date check
+- Bank rates: [Union Bank of India](https://www.unionbankofindia.bank.in/pdf/retail_roi.pdf), [Punjab National Bank](https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html), [UCO Bank](https://www.uco.bank.in/en/web/guest/repo), [ICICI Bank](https://www.icicibank.com/personal-banking/loans/home-loan/interest-rates)
 - Planning ideas: [Equifax Optimal Path](https://developer.equifax.com/products/apiproducts/optimal-path), [GAM Coach](https://arxiv.org/abs/2302.14165), [Synthesizing Action Sequences](https://arxiv.org/abs/1910.00057)

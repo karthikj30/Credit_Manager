@@ -363,7 +363,7 @@ Why:
 
 Checked again on 23 December 2026. "Not found" means it did not turn up in these searches, not that it cannot exist.
 
-| Part of Raasta | Already in India? | What was found |
+| Part of CreditManager | Already in India? | What was found |
 |---|---|---|
 | Ageing a credit file, then reading what real borrowers with that file score, with a checked range | **Not found** | The simulators read here do not say they use real borrowers' data |
 | Best dates to apply for several loans or cards | **Not found** | Guides only give general advice, such as spacing applications out |
@@ -378,6 +378,22 @@ Checked again on 23 December 2026. "Not found" means it did not turn up in these
 **Outside India:** Equifax Optimal Path in the US also learns from similar consumers, and Credit Sesame compares bureaus.
 
 **The algorithms are not new.** The Hungarian algorithm, dynamic programming, knapsack, beam search and gradient boosted trees are all well known. What is original is how they are combined for this problem.
+
+### Bank rates used in "Compare banks"
+
+Copied on 23 December 2026 from the banks' own pages.
+
+| Bank | What it publishes |
+|---|---|
+| [Union Bank of India](https://www.unionbankofindia.bank.in/pdf/retail_roi.pdf) | A rate for each score group, from 5 December 2026 |
+| [Punjab National Bank](https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html) | A rate for each score group. Home rates are a festival offer until 31 December 2026 |
+| [UCO Bank](https://www.uco.bank.in/en/web/guest/repo) | A rate for each score group, from 5 December 2026 |
+| [ICICI Bank](https://www.icicibank.com/personal-banking/loans/home-loan/interest-rates) | Home loan rates from 750 up, until 31 December 2026. Only a range below that |
+| Axis Bank, Canara Bank, Bank of Baroda, LIC Housing Finance | Ranges or averages, not one rate for one score |
+| State Bank of India | "8.00% onwards", with no table by score |
+| HDFC Bank, Bank of India, Indian Bank, Indian Overseas Bank, Kotak Mahindra Bank | No table by score could be read |
+
+Loan comparison sites are common in India, so comparing banks is not claimed as new.
 
 ## 4.6 Reading list, in order
 
