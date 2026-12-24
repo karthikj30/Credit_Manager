@@ -12,6 +12,7 @@ import { Icon } from './Icons'
 import { useRates } from './live'
 import { percent, rupees, shortDate } from './format'
 import type { Reports } from './useReports'
+import { leftOver } from './Setup'
 import { describe } from './words'
 
 const HOME: Loan = { kind: 'home', salaried: true, amount: 3_500_000, months: 240 }
@@ -37,7 +38,7 @@ export function Home({ plan, current, formulas, reports, likely, hello, onExport
           <Dial score={p.score} next={last.forecast.mean} by={dates.at(-1)!} target={p.target} />
           <div className="answer">
             <h1>{plan.shortfall ? 'Your bills are more than your money' : p.score >= p.target ? `You are already at ${p.target}` : hit >= 0 ? `${p.target} is likely by ${shortDate(dates[hit])}` : `${p.target} needs more time`}</h1>
-            <p>{plan.shortfall ? 'See the action plan for what to do first.' : `${current.steps.length} steps, using only money you can spare.`}</p>
+            <p>{plan.shortfall ? 'See the action plan for what to do first.' : current.steps.length ? `${current.steps.length} step${current.steps.length === 1 ? '' : 's'}, using only money you can spare.` : p.cards.some((c) => c.balance > 0) ? 'Nothing extra is safe to pay yet. Keep every bill on time.' : 'No card debt to clear, so time does the work. Keep every bill on time.'}</p>
             <button type="button" className="main" onClick={() => go('plan')}>Open my action plan</button>
           </div>
         </section>
@@ -88,14 +89,19 @@ export function Home({ plan, current, formulas, reports, likely, hello, onExport
 /** Four numbers that say how things stand. */
 function Tiles({ plan, current }: { plan: Plan; current: PlannedRoute }) {
   const v = vitals(plan.ctx), worst = holdingBack(plan.ctx).reduce((a, b) => (b.cost > a.cost ? b : a))
-  const gain = current.route.months.at(-1)!.forecast.mean - plan.ctx.profile.score
+  const p = plan.ctx.profile, gain = current.route.months.at(-1)!.forecast.mean - p.score, left = leftOver(p)
+  // The first four that apply, so there is never a gap in the grid.
+  const tiles = [
+    v.use !== null && <li key="use"><span>Card limit in use</span><b>{percent(v.use)}</b><span className="meter"><i style={{ width: percent(Math.min(1, v.use)) }} /><em style={{ left: '30%' }} /></span><small>{shortRupees(v.balance)} of {shortRupees(v.limit)}. The mark is 30%.</small></li>,
+    worst.cost >= 1 && <li key="worst"><span>Biggest thing holding you back</span><b>{Math.round(worst.cost)} points</b><small>{worst.name}</small></li>,
+    <li key="gain"><span>What the plan could add</span><b>{gain >= 1 ? `+${Math.round(gain)}` : 'Little'}</b><small>points by {shortDate(visibleOn(current.route.months.at(-1)!))}</small></li>,
+    v.interest >= 1 && <li key="interest"><span>Card interest</span><b>{rupees(v.interest)}</b><small>a month, if you carry today’s balances</small></li>,
+    v.load !== null && v.load > 0 && <li key="load"><span>EMIs and card minimums</span><b>{percent(v.load)}</b><small>of your take-home. Lenders check this before a new loan.</small></li>,
+    p.salary > 0 && <li key="left"><span>Left in a normal month</span><b>{left < 0 ? '−' : ''}{rupees(Math.abs(left))}</b><small>after spending, bills and minimums</small></li>,
+    <li key="age"><span>Oldest account</span><b>{p.oldestMonths < 24 ? `${p.oldestMonths} months` : `${+(p.oldestMonths / 12).toFixed(1)} years`}</b><small>Keep it open. Age only grows with time.</small></li>,
+    <li key="late"><span>Late payments</span><b>{p.lateCount || 'None'}</b><small>on your report, last 2 years</small></li>,
+  ]
   return (
-    <ul className="tiles">
-      {v.use !== null && <li><span>Card limit in use</span><b>{percent(v.use)}</b><span className="meter"><i style={{ width: percent(Math.min(1, v.use)) }} /><em style={{ left: '30%' }} /></span><small>{shortRupees(v.balance)} of {shortRupees(v.limit)}. The mark is 30%.</small></li>}
-      {worst.cost >= 1 && <li><span>Biggest thing holding you back</span><b>{Math.round(worst.cost)} points</b><small>{worst.name}</small></li>}
-      <li><span>What the plan could add</span><b>{gain >= 1 ? `+${Math.round(gain)}` : 'Little'}</b><small>points by {shortDate(visibleOn(current.route.months.at(-1)!))}</small></li>
-      {v.interest >= 1 && <li><span>Card interest</span><b>{rupees(v.interest)}</b><small>a month, if you carry today’s balances</small></li>}
-      {(v.interest < 1 || v.use === null || worst.cost < 1) && v.load !== null && <li><span>EMIs and card minimums</span><b>{percent(v.load)}</b><small>of your take-home. Lenders check this before a new loan.</small></li>}
-    </ul>
+    <ul className="tiles">{tiles.filter(Boolean).slice(0, 4)}</ul>
   )
 }

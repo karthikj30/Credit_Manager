@@ -138,12 +138,14 @@ const Slide = ({ id, label, value, show, onChange, ...range }: { id: string; lab
   <label className="slider" htmlFor={id}><span>{label} <b>{show}</b></span><input id={id} type="range" value={value} {...range} onChange={(e) => onChange(+e.target.value)} /></label>
 )
 
+/** What a normal month leaves after spending, bills, EMIs and card minimums. */
+export const leftOver = (p: Profile) => n0(p.salary) - n0(p.living) - [...p.bills.map((b) => n0(b.amount)), ...p.loans.map((l) => n0(l.emi)), ...p.cards.filter((c) => c.limit > 0).map((c) => minimumDue(n0(c.balance)))].reduce((a, b) => a + b, 0)
+
 /** Fills up as the person types, so they see that every answer counts. */
 function SoFar({ p, name }: { p: Profile; name: string }) {
   const cards = p.cards.filter((c) => c.limit > 0)
   const owed = cards.reduce((a, c) => a + n0(c.balance), 0), limit = cards.reduce((a, c) => a + c.limit, 0)
-  const out = n0(p.living) + p.bills.reduce((a, b) => a + n0(b.amount), 0) + p.loans.reduce((a, l) => a + n0(l.emi), 0) + cards.reduce((a, c) => a + minimumDue(n0(c.balance)), 0)
-  const left = n0(p.salary) - out, use = limit ? owed / limit : 0
+  const left = leftOver(p), use = limit ? owed / limit : 0
   return (
     <aside className="deep so-far" aria-label="What you have told us so far">
       <h2>{name ? `${name}’s file so far` : 'Your file so far'}</h2>
