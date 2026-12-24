@@ -1,10 +1,10 @@
-import { useMemo, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { BANKS, enough, ladder, offers, type Loan } from '../engine/banks'
 import type { Plan, PlannedRoute } from '../engine/plan'
 import { visibleOn } from '../engine/schedule'
 import { emi } from '../engine/whatif'
 import { useAccount } from './account'
-import { Deck, Feed, RateChart } from './Banks'
+import { CostChart, Deck, Feed, RateChart } from './Banks'
 import { Dial, Trend } from './Charts'
 import { Icon } from './Icons'
 import { useRates } from './live'
@@ -90,21 +90,22 @@ export function Landing({ plan, current, onDemo, onOpen }: { plan: Plan | null; 
 function Banks() {
   useRates()
   const [score, setScore] = useState(690)
-  const list = useMemo(() => offers(score, LOAN), [score])
+  const list = offers(score, LOAN)
   const best = list.find((o) => o.rate !== null), goal = enough(ladder(LOAN))
   const save = best && goal.from > score ? best.emi - emi(LOAN.amount, LOAN.months, goal.rate) : 0
   return (
     <section className="wrap band" id="rates">
       <h2>One score, {BANKS.filter((b) => b.rates.home).length} banks, live rates</h2>
       <Feed />
-      <div className="pair-row">
+      <div className="pair-row even">
         <div className="card road">
           <label className="slider score-slider" htmlFor="land-score"><span>Slide a score <b>{score}</b></span><input id="land-score" type="range" min={600} max={850} step={5} value={score} onChange={(e) => setScore(+e.target.value)} /></label>
           <p>{best ? <>Cheapest home loan at {score}: <b>{best.bank.name}, {best.rate!.toFixed(2)}%</b>.{save >= 1 ? ` Reaching ${goal.from} would save ${rupees(save)} a month on ₹35 lakh over 20 years.` : ' That is nearly as low as it gets.'}</> : 'No bank here publishes a rate for this score.'}</p>
           <RateChart loan={LOAN} score={score} />
         </div>
-        <Deck list={list} ok />
+        <div className="card road"><CostChart loan={LOAN} score={score} /></div>
       </div>
+      <Deck list={list} ok wide />
       <p className="soft">Published rates, not offers. A bank also checks income and past payments.</p>
     </section>
   )

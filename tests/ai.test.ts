@@ -4,7 +4,7 @@ import { TOOL_IDS } from '../src/ai/catalog.js'
 import { toPlan, readReply } from '../src/ai/forms.ts'
 import { check, figures, unknownFigures } from '../src/ai/numbers.ts'
 import { disguise, hide } from '../src/ai/private.ts'
-import { answer, checkup, type Send } from '../src/ai/team.ts'
+import { guess, answer, checkup, type Send } from '../src/ai/team.ts'
 import { actionsFor, NO_INPUTS, RUN, trusted, type World } from '../src/ai/tools.ts'
 import { drawFormulas } from '../src/engine/formulas.ts'
 import { makePlan } from '../src/engine/plan.ts'
@@ -108,7 +108,13 @@ describe('team', () => {
     const { ask, sent } = fake({ specialist: { finding: 'All fine here.', mood: 'good' }, lead: { answer: 'Start with the cards.', steps: ['S1'] } })
     const r = await checkup(w, quiet, ask)
     expect(r.findings).toHaveLength(4)
-    expect(sent.find((s) => s.input.agent === 'report')!.input.facts).not.toMatch(/score today|Card A/)
+    // With no report open there is nothing to ask the model about.
+    expect(sent.some((s) => s.input.agent === 'report')).toBe(false)
+    expect(r.findings.find((f) => f.agent === 'report')).toMatchObject({ by: 'us', mood: 'watch' })
+    const opened = fake({ specialist: { finding: 'All fine here.', mood: 'good' } })
+    await checkup({ ...w, reports: [{ accounts: [], enquiries: [] } as unknown as (typeof w.reports)[number]] }, quiet, opened.ask)
+    expect(opened.sent.find((s) => s.input.agent === 'report')!.input.facts).not.toMatch(/score today|Card A/)
+    expect(guess('Home loan now, or wait?')[0]).toBe('now_or_wait')
     expect(r.lead.actions).toHaveLength(1)
     const off = await checkup(w, quiet, fake({}).ask)
     expect(off.findings.every((f) => f.by === 'us' && f.text)).toBe(true)

@@ -49,9 +49,9 @@ const FIXED: Record<Exclude<Topic, 'credit'> | 'blocked', string> = {
 const HINTS: [RegExp, string][] = [
   [/suicid|kill myself|end my life|marna chaht|jeena nahi|आत्महत्या|मरना/i, 'distress'],
   [/mistake|wrong|error|galat|dispute|complain|report/i, 'report_mistakes'], [/ombudsman|rule|right|settled|free report|rbi|minimum due|bureau|agency/i, 'rules'],
-  [/why|low|holding|hurt|kam (?:hai|kyu)|kyu|kyon/i, 'holding_back'], [/what if|if i|agar|miss|wait/i, 'what_if'],
+  [/why|low|holding|hurt|kam (?:hai|kyu)|kyu|kyon/i, 'holding_back'], [/now,? or|or wait|should i wait|abhi|apply now|later/i, 'now_or_wait'], [/what if|if i|agar|miss/i, 'what_if'],
   [/bonus|extra|spare|which card|kaunsa card/i, 'spare_money'], [/surprise|emergenc|hospital|medical|repair|safe/i, 'surprises'],
-  [/now or|should i wait|abhi|apply now|later/i, 'now_or_wait'], [/bank|rate|home loan|car loan|personal loan|interest/i, 'bank_rates'],
+  [/bank|rate|home loan|car loan|personal loan|interest/i, 'bank_rates'],
   [/when.*apply|new card|apply/i, 'when_to_apply'], [/this month|what should i|do first|next|kya karu/i, 'next_steps'], [/card|limit|emi|due/i, 'my_cards'], [/score|reach|target/i, 'score_now'],
 ]
 /** Plain signs that a question belongs here, for when the small model wrongly turns one away. */
@@ -138,10 +138,12 @@ export async function checkup(w: World, tell: (done: Finding[]) => void, ask: Se
   const findings = await Promise.all(ids.map(async (agent): Promise<Finding> => {
     const facts = DESK[agent].flatMap((t) => RUN[t](w, NO_INPUTS).facts)
     let one: Finding = { agent, text: facts[0].text, mood: 'watch', facts, by: 'us' }
+    if (agent === 'report' && !w.reports.length) { done.push(one); tell([...done]); return one }
     try {
       const r = await ask('specialist', { agent, facts: mask.out(numbered(facts)).slice(0, 2900) })
-      const { text } = check(mask.back(String(r.finding ?? '')), facts.map((f) => f.text))
-      if (text.length >= SHORT) one = { ...one, text, mood: r.mood === 'good' || r.mood === 'act' ? r.mood : 'watch', by: 'ai' }
+      const { text, removed } = check(mask.back(String(r.finding ?? '')), facts.map((f) => f.text))
+      // Half a finding can miss the point, so our own first fact is better than what is left of it.
+      if (text.length >= SHORT && !removed.length) one = { ...one, text, mood: r.mood === 'good' || r.mood === 'act' ? r.mood : 'watch', by: 'ai' }
     } catch { /* our own first fact stands in */ }
     done.push(one); tell([...done])
     return one

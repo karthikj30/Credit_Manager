@@ -1,7 +1,7 @@
 import { useMemo, useState, type CSSProperties } from 'react'
 import { BANKS, CHECKED, enough, isOld, ladder, offers, rateAt, rowsFor, UNREAD, VAGUE, type Kind, type Loan, type Offer } from '../engine/banks'
 import { emi } from '../engine/whatif'
-import { useCursor, useWidth } from './Charts'
+import { shortRupees, useCursor, useWidth } from './Charts'
 import { Chip, type Tone } from './CreditCard'
 import type { Formulas } from '../engine/formulas'
 import { Num } from './Details'
@@ -66,6 +66,7 @@ export function BanksPage({ score: known, from, seen, when, aim, later, formulas
             <h2>What a better score is worth</h2>
             <RateChart loan={loan} score={score} />
           </section>
+          {ok && <section><CostChart loan={loan} score={score} /></section>}
           <section>
             <h2>Where to aim</h2>
             <p>{score >= goal.from ? `You are past ${goal.from}, where nearly all of the saving is done. Chasing a higher score would change little here.` : `Aim for ${goal.from}. It earns at least nine tenths of all a better score can save on this loan. Going higher adds little.`}</p>
@@ -120,9 +121,9 @@ export function Feed() {
 }
 
 /** One credit card per bank, cheapest on top. They change places as the score slides. */
-export function Deck({ list, ok }: { list: Offer[]; ok: boolean }) {
+export function Deck({ list, ok, wide }: { list: Offer[]; ok: boolean; /** Side by side on big screens. */ wide?: boolean }) {
   return (
-    <div className="bank-deck" style={{ '--n': list.length } as CSSProperties} role="img" aria-label={`Banks from cheapest: ${list.map((o) => `${o.bank.name} ${o.rate === null ? 'no published rate' : pc(o.rate)}`).join(', ')}`}>
+    <div className={wide ? 'bank-deck wide' : 'bank-deck'} style={{ '--n': list.length } as CSSProperties} role="img" aria-label={`Banks from cheapest: ${list.map((o) => `${o.bank.name} ${o.rate === null ? 'no published rate' : pc(o.rate)}`).join(', ')}`}>
       {BANKS.filter((b) => list.some((o) => o.bank === b)).map((b) => {
         const rank = list.findIndex((o) => o.bank === b), o = list[rank]
         return (
@@ -156,6 +157,23 @@ function Bands({ o, loan, score }: { o: Offer; loan: Loan; score: number }) {
 function Compare({ list }: { list: Offer[] }) {
   const max = Math.max(...list.map((o) => o.rate ?? 0), 1)
   return <div className="bars rate-bars">{list.map((o, i) => <div key={o.bank.id} className={i === 0 && o.rate !== null ? 'main' : ''}><span>{o.bank.name}</span><span className="bar"><i style={{ width: `${((o.rate ?? 0) / max) * 100}%` }} /></span><b>{o.rate === null ? 'none' : pc(o.rate)}</b></div>)}</div>
+}
+
+/** Total interest over the whole loan at the cheapest rate, for each score group. Bars start at zero. */
+export function CostChart({ loan, score }: { loan: Loan; score: number }) {
+  const rungs = ladder(loan), at = rungs.findLastIndex((r) => r.from <= score), goal = enough(rungs)
+  const bars = rungs.map((r) => ({ ...r, interest: emi(loan.amount, loan.months, r.rate) * loan.months - loan.amount }))
+  const max = Math.max(...bars.map((b) => b.interest)), mine = bars[at], aim = bars[rungs.indexOf(goal)]
+  const years = +(loan.months / 12).toFixed(1)
+  return (
+    <div className="cost">
+      <h3>Interest over the whole loan</h3>
+      <p>{!mine ? `No published rate below ${rungs[0].from}.` : mine.interest > aim.interest ? <>{shortRupees(mine.interest)} at {score}, or {shortRupees(aim.interest)} from {goal.from}. That is about <b>{shortRupees(mine.interest - aim.interest)} less</b> on {shortRupees(loan.amount)} over {years} years.</> : <>{shortRupees(mine.interest)} at {score}. There is little left to save.</>}</p>
+      <ol className="cost-bars" aria-label="Total interest at the cheapest published rate, by score">{bars.map((b, i) => (
+        <li key={b.from} className={i === at ? 'here' : ''} title={`${b.bank.name}, ${pc(b.rate)}`}><b>{shortRupees(b.interest)}</b><i style={{ '--h': b.interest / max, '--i': i } as CSSProperties} /><span>{b.from <= 300 && bars[i + 1] ? `<${bars[i + 1].from}` : `${b.from}+`}</span></li>))}</ol>
+      <p className="key"><span><i className="k-box" style={{ background: 'var(--line)' }} />Your score</span><span><i className="k-box" style={{ background: 'var(--muted-line)' }} />Other scores</span></p>
+    </div>
+  )
 }
 
 const STEP = 5, FROM = 600

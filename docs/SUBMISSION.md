@@ -19,7 +19,7 @@ Most credit apps show a score and general tips. CreditManager gives a person the
 5. **Room above the target.** Works out how far above 750 to aim, so that one application or one expensive month does not undo the work.
 6. **Shock test.** Puts the payment plan through 1,000 possible futures with surprise bills and finds how much to keep aside so that no payment is missed.
 7. **What if.** Sliders show how paying, waiting or applying would move the score, and why.
-8. **Ask AI.** Four specialist agents answer in English, Hindi or Hinglish. The app's own code does every sum, and a checker drops any sentence with a number it does not know.
+8. **Ask AI.** A chatbot in the corner of every page. Four specialist agents answer in English, Hindi or Hinglish. The app's own code does every sum, and a checker drops any sentence with a number it does not know.
 
 ## How it works
 

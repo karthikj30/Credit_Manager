@@ -13,7 +13,8 @@ import { ReportPage } from './Report'
 import { useReports } from './useReports'
 import type { World } from '../ai/tools'
 import { useAccount } from './account'
-import { AskPage, type Turn } from './Ask'
+import { ChatBox, type Turn } from './Ask'
+import { ThemeSwitch } from './theme'
 import { Home } from './Home'
 import { Landing } from './Landing'
 import { WhatIfPage } from './Simulator'
@@ -41,7 +42,7 @@ const LIKELY = 0.7
 const PARTS = [['todo', 'To do'], ['outlook', 'Predictions'], ['shock', 'Shock test'], ['checkin', 'Check in'], ['proof', 'Does it work?']] as const
 
 /** Name in the bar, and a short one for phones. */
-const TABS = [['home', 'Dashboard', 'Home'], ['report', 'Fix my report', 'Report'], ['plan', 'Action plan', 'Plan'], ['whatif', 'What if', 'What if'], ['ahead', 'See ahead', 'Ahead'], ['banks', 'Compare banks', 'Banks'], ['ask', 'Ask AI', 'Ask AI']] as const
+const TABS = [['home', 'Dashboard', 'Home'], ['report', 'Fix my report', 'Report'], ['plan', 'Action plan', 'Plan'], ['whatif', 'What if', 'What if'], ['ahead', 'See ahead', 'Ahead'], ['banks', 'Compare banks', 'Banks']] as const
 export type Tab = (typeof TABS)[number][0]
 type Screen = Tab | 'welcome'
 /** Other addresses belong to the sign-in service, so they change nothing. */
@@ -71,6 +72,8 @@ export function App() {
     return () => removeEventListener('popstate', follow)
   }, [])
   const [log, setLog] = useState<Turn[]>([])
+  /** The chat sits over every page. `question` is one pressed on the dashboard. */
+  const [chat, setChat] = useState(() => location.hash === '#ask')
   const [question, setQuestion] = useState('')
   const [part, setPart] = useState<(typeof PARTS)[number][0]>('todo')
   const [letter, setLetter] = useState<Step | null>(null)
@@ -117,13 +120,12 @@ export function App() {
             : <nav aria-label="Sections">
               {TABS.map(([id, name, short]) => <button type="button" key={id} aria-label={name} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon name={id} /><span className="long">{name}</span><span className="short">{short}</span></button>)}
             </nav>}
-          <div className="who-am-i">{account.menu ?? (account.state === 'out' ? <button type="button" onClick={account.signIn}>Sign in</button> : tab === 'welcome' && open && <button type="button" onClick={() => go('home')}>Dashboard</button>)}</div>
+          <div className="who-am-i"><ThemeSwitch />{account.menu ?? (account.state === 'out' ? <button type="button" onClick={account.signIn}>Sign in</button> : tab === 'welcome' && open && <button type="button" onClick={() => go('home')}>Dashboard</button>)}</div>
         </div>
       </header>
       {tab === 'welcome' ? <Landing plan={plan} current={current} onDemo={demo} onOpen={() => go('home')} />
-        : tab === 'home' ? (plan && current ? <Home plan={plan} current={current} formulas={store.formulas} reports={reports} likely={LIKELY} hello={hello} go={go} onExport={() => exportCalendar(plan.ctx.profile, current)} ask={(q) => { setQuestion(q); go('ask') }} /> : waiting)
+        : tab === 'home' ? (plan && current ? <Home plan={plan} current={current} formulas={store.formulas} reports={reports} likely={LIKELY} hello={hello} go={go} onExport={() => exportCalendar(plan.ctx.profile, current)} ask={(q) => { setQuestion(q); setChat(true) }} /> : waiting)
         : tab === 'whatif' ? (plan ? <WhatIfPage key={saved.sample} plan={plan} whose={whose} /> : waiting)
-        : tab === 'ask' ? (world ? <AskPage world={world} who={whose} log={log} setLog={setLog} first={question} go={(t) => { setQuestion(''); go(t) }} onProfile={(profile) => { store.replace({ ...freshState(), sample: 'mine', profile }); go('plan') }} /> : waiting)
         : tab === 'report' ? <ReportPage store={reports} onPlan={planMine} />
         : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} later={later} formulas={store.formulas} rent={samePerson ? saved.profile.bills.find((b) => /rent/i.test(b.name))?.amount ?? 0 : 0} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
       <div className="wrap">{hello}</div>
@@ -146,6 +148,7 @@ export function App() {
         </main>
       ) : waiting}
       </>}
+      {open && world && <ChatBox world={world} who={whose} log={log} setLog={setLog} open={chat} setOpen={setChat} first={question} onFirst={() => setQuestion('')} go={go} onProfile={(profile) => { store.replace({ ...freshState(), sample: 'mine', profile }); go('plan') }} />}
       <Footer onWelcome={() => go('welcome')} />
       {letter && <Letter step={letter} store={store} onClose={() => setLetter(null)} />}
     </>

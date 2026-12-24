@@ -36,7 +36,7 @@ I did not find any of the three in an Indian app. Say it that way.
 
 9. **Scroll to "Apply now, or wait?"** Set the rent to 0 and the answer changes to waiting. Then open the **Shock test** in the action plan and move the surprise bills.
 
-10. **Finish on "Ask AI".** Ask "I got ₹40,000. Which card first?" and open "How we worked it out". Say: "The AI chose the tool and wrote the sentence. My code did the sum." If the internet or the free limit fails, it still answers from code.
+10. **Finish on "Ask AI", the button in the corner.** Ask "I got ₹40,000. Which card first?" and open "How we worked it out". Say: "The AI chose the tool and wrote the sentence. My code did the sum." If the internet or the free limit fails, it still answers from code.
 
 If you have your own report, try it at home first. Do not show a real person's report in an interview.
 

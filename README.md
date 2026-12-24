@@ -21,7 +21,7 @@ Most credit apps show a score and general tips. CreditManager gives you the next
 - **When should I borrow, and from whom?** It looks at what real people with a file like yours score, then joins that to banks' live rates.
 - **Can someone just explain it?** Ask in English, Hindi or Hinglish. The AI explains, but our own code does every sum.
 
-The site opens on a landing page, then a dashboard with every tool in the bar at the top. You can look around with a sample person, Karthik, without an account. No report at hand? In **Fix my report**, press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
+The site opens on a landing page, then a dashboard with every tool in the bar at the top. Sign in, or look around with a sample person, Karthik, without an account. The sun and moon at the top switch between light and dark, and **Ask AI** waits in the corner of every page. No report at hand? In **Fix my report**, press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
 
 **On this page:** [MVP](#mvp) · [USP](#usp) · [Architecture](#architecture) · [Tour](#a-quick-tour) · [AI](#ask-ai) · [Algorithms](#algorithms) · [Results](#does-it-work) · [Limits](#limits) · [Run it](#run-it)
 
@@ -39,7 +39,7 @@ The site opens on a landing page, then a dashboard with every tool in the bar at
 | 🔭 **See ahead** | Score range from real borrowers, best dates to apply | Following the same people over time |
 | 🎚️ **What if** | Sliders for paying, waiting, a higher limit, a new card or a missed payment | Changes to loans |
 | 🏦 **Compare banks** | Live rates for seven banks, and apply now or wait | Every bank, through a rate feed or partnership |
-| 💬 **Ask AI** | Four specialists, a full check-up, a plan filled in by typing, and help with bureau replies | Voice, and more Indian languages |
+| 💬 **Ask AI** | A chatbot in the corner with four specialists, a full check-up, a plan filled in by typing, and help with bureau replies | Voice, and more Indian languages |
 
 **How I would know it works:** in a six-month pilot, count the mistakes fixed, the bills paid on time, the points gained against the forecast, and the rate saved.
 
@@ -167,6 +167,10 @@ What real people with the same file score, how that changes month by month, and 
 
 ### 5. Compare banks
 
+The front page already shows today's rates: the rate at each score, what the loan costs in interest at each score, and the banks in order.
+
+![At 690 the cheapest home loan is 8.75%. A second chart shows ₹39.2 lakh of interest at 690 against ₹35.3 lakh from 750. Six bank cards are in order below](docs/images/live-rates.png)
+
 The same score gets a different rate at each bank. Slide the score and the bank cards change places.
 
 ![At 668 the cheapest published home loan is 9.60%. Six bank cards are stacked from cheapest to dearest, above a chart of rate by score](docs/images/banks.png)
@@ -185,16 +189,18 @@ The same score gets a different rate at each bank. Slide the score and the bank 
 
 ## Ask AI
 
-![Two questions answered, one in English and one in Hinglish. Each shows which specialist answered, and links to the steps](docs/images/ask-ai.png)
+A chatbot in the corner of every page. It stays open while you move around the app.
+
+![The chat open over the dashboard. It splits ₹40,000 over three cards and shows the score going from 668 to 693](docs/images/ask-ai.png)
 
 | Part | What it does |
 |---|---|
 | **Ask** | A lead picks one of four specialists: score, payments, loans or report. Answers come in English, Hindi or Hinglish |
-| **Full check-up** | All four look at the file at the same time, each seeing only its own part. The lead then says what matters first |
-| **Fill my plan by typing** | "Salary 62,000, rent 16,000, HDFC card 48,000 of 1 lakh" becomes a plan. A number you did not type is thrown away |
-| **Understand a reply** | Paste an email from a bureau, a bank or a "score repair" company. It says what they mean and what to do next |
+| **Check-up** | All four look at the file at the same time, each seeing only its own part. The lead then says what matters first |
+| **Fill my plan** | "Salary 62,000, rent 16,000, HDFC card 48,000 of 1 lakh" becomes a plan. A number you did not type is thrown away |
+| **Read a reply** | Paste an email from a bureau, a bank or a "score repair" company. It says what they mean and what to do next |
 
-![A full check-up: four specialists, each with a short finding, then what matters first](docs/images/check-up.png)
+![Three views of the chat: an answer in Hinglish, the check-up, and a bureau's refusal explained](docs/images/check-up.png)
 
 **The guardrails**
 
@@ -282,6 +288,7 @@ The training data is in [`data/`](data/README.md): 51,336 real Indian borrowers 
 |---|---|
 | What is holding your score back | Five reasons, in points, averaged over 300 possible formulas |
 | Accounts | Optional sign-in through Clerk. Each account has its own plan in the browser |
+| Light and dark | A switch at the top. Until you use it, the app follows your device |
 | Got extra money? | Clears overdue bills, then compares most points, dearest card first and smallest card first |
 | Is it worth moving your loan? | Savings after fees, the interest paid year by year, and a letter asking your own lender to match the rate |
 | Before you pay | Checklist and letter to turn a Settled loan into Closed |

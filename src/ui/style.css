@@ -59,7 +59,7 @@ button.main { background: var(--gold); color: var(--on-gold); font-size: 18px; f
 .top nav button { display: flex; align-items: center; gap: 7px; background: none; color: var(--soft); padding-inline: 13px; border-radius: 11px; white-space: nowrap; font-size: 15.5px }
 .top .short { display: none }
 .top nav [aria-current] { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgb(13 24 51 / .16) }
-.who-am-i { display: flex; justify-content: end; min-width: 28px }
+.who-am-i { display: flex; align-items: center; justify-content: end; gap: 14px; min-width: 28px }
 button.logo { background: none; color: inherit; padding: 0; border-radius: 10px; letter-spacing: -.015em }
 button.logo:hover:not(:disabled, .text) { filter: none }
 .jumps { display: flex; gap: 28px }
@@ -602,23 +602,71 @@ button.cc:hover:not(:disabled, .text) { filter: none }
 .hold b { font-size: 24px }
 .road { display: grid; gap: 14px; padding: clamp(18px, 2.4vw, 30px); align-content: start }
 .landing .score-slider b { color: var(--line) }
-.landing .bank-deck { align-self: start }
+@media (min-width: 961px) {
+  .bank-deck.wide { max-width: none; height: 172px }
+  .bank-deck.wide .face { --w: calc((100% - (var(--n) - 1) * 12px) / var(--n)); width: var(--w); inset: 0 auto auto 0; height: 172px; padding: 16px 16px; align-content: space-between; transform: translateX(calc(var(--rank) * (100% + 12px))); animation: up .6s calc(var(--rank) * 80ms) cubic-bezier(.2, .9, .3, 1) backwards }
+  .bank-deck.wide .face-top { display: grid; justify-content: stretch; gap: 6px; white-space: normal }
+  .bank-deck.wide .face-top > b { font-size: 16.5px; min-height: 2.3em }
+  .bank-deck.wide .chip { display: none }
+}
 .trust ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; font-size: 20px; font-weight: 600 }
 .trust li { display: flex; gap: 14px; align-items: center }
 .trust .icon { color: var(--gold); width: 30px; height: 30px }
 
-/* Ask AI */
-.ask-page { display: grid; gap: 20px; padding-block: 34px 40px; max-width: 920px }
-.ask-page > * { animation: up .45s cubic-bezier(.2, .9, .3, 1) both }
-.ask-head { display: grid; gap: 10px }
-.ask-page .card { padding: clamp(20px, 2.6vw, 30px); display: grid; gap: 12px; align-content: start }
-.chat { display: grid; gap: 18px }
+/* Light and dark */
+.theme { position: relative; flex: none; width: 66px; min-height: 36px; padding: 0 9px; display: flex; justify-content: space-between; align-items: center; border-radius: 18px; background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule) }
+.theme::after { content: ''; position: absolute; inset: -5px 0 }
+.theme svg { position: relative; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+.theme .knob { position: absolute; top: 4px; left: 4px; width: 28px; height: 28px; border-radius: 50%; background: var(--card); box-shadow: 0 1px 4px rgb(4 10 40 / .3); transition: transform .3s cubic-bezier(.3, 1.4, .4, 1) }
+.theme[aria-checked='true'] .knob { transform: translateX(30px); background: #2f63e6 }
+
+/* Interest by score */
+.cost { display: grid; gap: 14px; align-content: start }
+.cost h3 { font-size: 22px }
+.cost-bars { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(5px, 1.2vw, 14px); height: 290px; text-align: center }
+.cost-bars li { display: flex; flex-direction: column; justify-content: end; font-variant-numeric: tabular-nums }
+.cost-bars li > b { margin-bottom: 6px; font-size: 15.5px; font-weight: 600; white-space: nowrap }
+.cost-bars li > i { flex: none; align-self: center; width: min(100%, 54px); height: calc(var(--h) * (100% - 60px)); border-radius: 6px 6px 0 0; background: var(--muted-line); transition: background .3s; animation: rise .7s calc(var(--i) * 60ms) cubic-bezier(.2, .9, .3, 1) both }
+.cost-bars li > span { flex: none; border-top: 1px solid var(--edge); padding-top: 6px; font-size: 14px; color: var(--soft) }
+.cost-bars .here > i { background: var(--line) }
+.cost-bars .here > b, .cost-bars .here > span { font-weight: 700; color: var(--ink) }
+
+/* Ask AI: a chat in the corner of every page */
+[hidden] { display: none !important }
+.chat-door { position: fixed; z-index: 7; right: 26px; bottom: 26px; display: flex; align-items: center; gap: 10px; min-height: 58px; padding-inline: 20px 24px; border-radius: 29px; font-size: 18px; font-weight: 700; background: var(--gold); color: var(--on-gold); box-shadow: 0 12px 32px rgb(4 10 40 / .32); animation: up .5s .4s cubic-bezier(.2, .9, .3, 1) both }
+.chat-box { position: fixed; z-index: 8; right: 24px; bottom: 24px; width: min(440px, calc(100vw - 48px)); height: min(720px, calc(100dvh - 112px)); display: flex; flex-direction: column; overflow: hidden; background: var(--bg); border: 1px solid var(--rule); border-radius: 24px; box-shadow: 0 24px 70px rgb(4 10 40 / .4); animation: chat-in .32s cubic-bezier(.2, .9, .3, 1) both; transform-origin: 90% 100% }
+@keyframes chat-in { from { opacity: 0; transform: translateY(24px) scale(.95) } }
+.chat-box > header { flex: none; display: flex; align-items: center; gap: 12px; padding: 14px 14px 14px 18px; color: #ffffff; background: linear-gradient(120deg, #0d2578, #1f5eea) }
+.chat-box > header > div { flex: 1 }
+.chat-box > header h2 { font-size: 20px }
+.chat-box > header p { font-size: 14.5px; line-height: 1.3; color: #d3dfff }
+.bot { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; background: var(--gold); color: var(--on-gold) }
+.ai-on { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 15px; min-height: 44px; cursor: pointer }
+.ai-on input { appearance: none; position: relative; margin: 0; width: 40px; height: 24px; border-radius: 12px; background: rgb(255 255 255 / .3); cursor: pointer; transition: background .2s }
+.ai-on input::before { content: ''; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: #ffffff; transition: transform .2s }
+.ai-on input:checked { background: var(--gold) }
+.ai-on input:checked::before { transform: translateX(16px); background: #12296f }
+.chat-box header :focus-visible { outline-color: #ffffff }
+.shut { flex: none; width: 44px; padding: 0; display: grid; place-items: center; background: none; color: inherit }
+.chat-box .parts { flex: none; gap: 20px; padding-inline: 18px; background: var(--card) }
+.chat-box .parts button { font-size: 16px; padding-block: 11px }
+.box-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 18px }
+.pane { min-height: 100%; display: grid }
+.consent, .chat-box .card { display: grid; gap: 12px; align-content: start }
+.chat-box .card { padding: 18px }
+.chat-box h2 { font-size: 21px }
+.consent .row { margin-top: 6px }
+.chat { display: grid; gap: 16px; align-content: start }
+.asking { align-content: stretch; grid-template-rows: 1fr auto }
+.asking .talk { align-content: start }
+.chat-box .desks { grid-template-columns: minmax(0, 1fr); gap: 10px }
+.chat-box .asks { gap: 8px }
+.chat-box .asks button { background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); font-size: 15.5px }
 .talk, .turn-pair { display: grid; gap: 14px }
-.talk:empty { display: none }
 .mine-said { justify-self: end; max-width: min(560px, 88%); background: var(--button); color: var(--on-button); border-radius: 20px 20px 5px 20px; padding: 11px 18px; overflow-wrap: anywhere }
-.said { display: grid; gap: 12px; justify-items: start; background: var(--card); border: 1px solid var(--rule); border-radius: 20px 20px 20px 5px; box-shadow: var(--lift); padding: 20px 24px }
+.said { display: grid; gap: 12px; justify-items: start; background: var(--card); border: 1px solid var(--rule); border-radius: 20px 20px 20px 5px; padding: 15px 18px }
 .said > * { max-width: 100% }
-.says { font-size: 18px }
+.says { font-size: 17px }
 .said .next, .said details { width: 100% }
 .said .next .text { min-height: 0; padding-block: 2px }
 .proofs { margin: 0; padding-inline-start: 20px; display: grid; gap: 6px; font-size: 15.5px }
@@ -635,7 +683,8 @@ button.cc:hover:not(:disabled, .text) { filter: none }
 .move-line i { position: absolute; inset-block: 0; border-radius: 5px; background: color-mix(in srgb, var(--line) 30%, transparent) }
 .move-line em { position: absolute; top: -4px; width: 18px; height: 18px; margin-inline-start: -9px; border-radius: 50%; background: var(--line); border: 3px solid var(--card) }
 .move-line .from { background: var(--muted-line) }
-.say { position: sticky; bottom: 16px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px; background: var(--card); border: 1px solid var(--edge); border-radius: 20px; box-shadow: var(--lift) }
+.say-bar { position: sticky; z-index: 1; bottom: -18px; margin: 0 -18px -18px; padding: 8px 18px 18px; background: var(--bg) }
+.say { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; padding: 8px; background: var(--card); border: 1px solid var(--edge); border-radius: 20px; box-shadow: var(--lift) }
 .say:focus-within { outline: 3px solid var(--line) }
 .say input { font: 500 17px var(--font); border: 0; background: none; color: inherit; padding-inline: 12px; outline: 0 }
 .paste { display: grid; gap: 10px; justify-items: start }
@@ -699,14 +748,17 @@ textarea { width: 100%; font: 400 17px/1.5 var(--font); color: inherit; backgrou
   .top .long { display: none }
   .top .short { display: inline }
   .jumps { display: none }
-  .top nav { justify-self: stretch; position: fixed; z-index: 6; inset: auto 0 0; display: grid; grid-template-columns: repeat(7, 1fr); gap: 0; border-radius: 0; background: var(--card); border-top: 1px solid var(--rule); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) }
+  .top nav { justify-self: stretch; position: fixed; z-index: 6; inset: auto 0 0; display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; border-radius: 0; background: var(--card); border-top: 1px solid var(--rule); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)) }
   .top nav button { flex-direction: column; gap: 3px; font-size: 11.5px; padding: 8px 0; min-height: 56px; justify-content: center }
   .aims .who { display: none }
   .pages, .usps, .desks { grid-template-columns: minmax(0, 1fr) }
   .shift > div { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px }
   .shift .two-bars { grid-column: 1 / -1; grid-row: 2 }
-  .say { bottom: calc(80px + env(safe-area-inset-bottom)) }
-  .said { padding: 16px 18px }
+  .chat-door { right: 14px; bottom: calc(88px + env(safe-area-inset-bottom)); min-height: 52px; font-size: 16.5px; padding-inline: 16px 19px }
+  .chat-box { inset: 0; width: auto; height: auto; border: 0; border-radius: 0 }
+  .cost-bars { height: 240px }
+  .cost-bars li > b { font-size: 12.5px }
+  .cost-bars li > span { font-size: 12px }
   .huge { font-size: 84px }
   .clash .cc { width: 80% }
   .clash .two { margin-top: 3% }
