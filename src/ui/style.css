@@ -613,6 +613,134 @@ button.cc:hover:not(:disabled, .text) { filter: none }
 .trust li { display: flex; gap: 14px; align-items: center }
 .trust .icon { color: var(--gold); width: 30px; height: 30px }
 
+.card.slim, .dash .card.slim { padding-block: 8px }
+
+/* Hello, and what to do first */
+.home > .greet { grid-column: 1 / -1 }
+.greet { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 28px; align-items: center; padding-top: 22px }
+.greet p:not(.hi) { grid-column: 1; color: var(--soft) }
+.hi { font-size: clamp(30px, 3.4vw, 42px); font-weight: 680; line-height: 1.1; letter-spacing: -.025em }
+.hello-go { grid-column: 2; grid-row: 1 / span 2; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px }
+.hello-go .main { min-height: 48px; font-size: 17px; padding-inline: 22px }
+.quiet { background: var(--panel); color: var(--ink) }
+.account { display: grid; width: 28px; min-height: 28px }
+
+/* Coming back from Google */
+.signing { min-height: 90vh; display: grid; align-content: center; justify-items: center; gap: 24px; padding: 20px }
+.signing .thinking { padding-block: 20px 0 }
+/* If Google did not finish the job, the sign-in form shows up and speaks for itself. */
+.signing:has(form) .thinking { display: none }
+
+/* Asking for the person's own details */
+.setup { padding-block: 26px 60px }
+.stages { list-style: none; display: flex; gap: 6px; margin: 0 0 20px; padding: 0; overflow-x: auto; scrollbar-width: none }
+.stages li { flex: 1 0 auto }
+.stages button { width: 100%; display: flex; align-items: center; gap: 10px; background: none; color: var(--soft); padding: 8px 6px 12px; border-radius: 0; border-bottom: 4px solid var(--rule); white-space: nowrap; opacity: 1 }
+.stages i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--panel); font-style: normal; font-size: 15px }
+.stages .here button { color: var(--ink); border-color: var(--gold) }
+.stages .here i { background: var(--gold); color: var(--on-gold) }
+.stages .done button { color: var(--ink); border-color: var(--line) }
+.stages .done i { background: var(--line); color: var(--card) }
+.setup-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 22px; align-items: start }
+.setup form { display: grid; gap: 20px; padding: clamp(20px, 3vw, 38px); animation: up .4s cubic-bezier(.2, .9, .3, 1) both }
+.setup h1 { font-size: clamp(28px, 3.2vw, 38px); outline: 0 }
+.setup form > .soft { margin-top: -10px }
+.setup .soft .text { display: inline; min-height: 0; padding: 0; font-size: inherit }
+.setup .fields { gap: 18px 16px }
+.setup .input input { height: 52px; font-size: 19px }
+.one-card { border: 1px solid var(--rule); border-radius: 18px; margin: 0; padding: 8px 20px 12px; display: grid; gap: 12px }
+.one-card legend { font-weight: 650; font-size: 18px; padding-inline: 8px; margin-inline-start: -8px }
+.one-card summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--edge) }
+.one-card details .soft { margin-top: 10px }
+.add { justify-self: start; background: var(--panel); color: var(--ink); min-height: 52px }
+.setup-go { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--rule); padding-top: 18px }
+.deep.so-far { grid-template-columns: minmax(0, 1fr); gap: 18px; padding: 28px; position: sticky; top: 92px; align-items: start }
+.so-far h2 { font-size: 21px; font-weight: 550 }
+.so-score { display: flex; align-items: center; gap: 16px; font-size: 56px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.so-score .goal { color: var(--gold) }
+.so-cards { display: grid }
+.so-cards .face { grid-area: 1 / 1; min-height: 112px; align-content: space-between; margin-top: calc(var(--n, 0) * 46px); padding: 12px 18px; border-radius: 16px; animation: deal .5s cubic-bezier(.2, .9, .3, 1) both }
+.so-cards .face:nth-child(2) { --n: 1 } .so-cards .face:nth-child(3) { --n: 2 } .so-cards .face:nth-child(4) { --n: 3 }
+.so-far dl { margin: 0; display: grid; gap: 16px }
+.so-far dl > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 14px; align-items: end }
+.so-far dt { color: var(--soft) } .so-far dd { margin: 0; font-weight: 700; font-size: 20px; font-variant-numeric: tabular-nums }
+.so-far .meter { grid-column: 1 / -1 } .so-far .meter i { background: var(--gold) } .so-far .meter em { background: #fff }
+
+/* Details in short, beside the plan */
+.my-details dl { margin: 0; display: grid }
+.my-details dl > div { display: flex; justify-content: space-between; gap: 14px; padding-block: 9px; border-top: 1px solid var(--rule) }
+.my-details dt { color: var(--soft) } .my-details dd { margin: 0; text-align: end; font-weight: 550; font-variant-numeric: tabular-nums }
+.after { padding: 20px clamp(16px, 3vw, 32px) 64px }
+.columns:has(+ .after) { padding-bottom: 0 }
+
+/* Where the points come from */
+.fall { display: grid; gap: 10px; margin-block: 6px }
+.card:has(> .fall) { grid-template-rows: auto auto 1fr auto }
+.fall > div { display: grid; grid-template-columns: minmax(0, 168px) minmax(0, 1fr) 46px; gap: 14px; align-items: center; min-height: 34px; font-size: 16px }
+.fall .track { position: relative; height: 34px; background: linear-gradient(var(--rule), var(--rule)) 0 100% / 100% 1px no-repeat }
+.fall .track i { position: absolute; inset-block: 0; border-radius: 4px; background: var(--c2); transform-origin: left; animation: grow-x .5s calc(var(--i) * 130ms) ease-out both }
+.fall .whole .track i { background: linear-gradient(90deg, transparent, var(--line) 34px); border-radius: 0 4px 4px 0 }
+.fall .down .track i { background: var(--bad) }
+.fall b { text-align: end; font-variant-numeric: tabular-nums }
+@keyframes grow-x { from { transform: scaleX(0) } }
+@keyframes grow-y { from { transform: scaleY(0) } }
+
+/* What the bureau sees */
+.look { fill: var(--c2); transform-box: fill-box; transform-origin: bottom; animation: grow-y .45s calc(var(--i) * 28ms) ease-out both }
+.look.good { fill: var(--line) }
+.look.on { stroke: var(--ink); stroke-width: 2 }
+.look-lazy { stroke: var(--muted-line); stroke-width: 3; stroke-linecap: round }
+.look-k { background: var(--c2) }
+.read-out { background: var(--panel); border-radius: 14px; padding: 12px 16px; max-width: none }
+
+/* Time machine */
+.machine .when-is { font-size: 26px; letter-spacing: -.02em; color: var(--line) }
+.machine .slider input { height: 44px }
+.then { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px }
+.then > div { border-radius: 18px; background: var(--panel); padding: 18px 20px; display: grid; gap: 6px; align-content: start }
+.then > .main { background: linear-gradient(118deg, #0d2578, #1747c4); color: #fff; --soft: #d3dfff; --rule: rgb(255 255 255 / .2) }
+.then p { font-weight: 600 } .then > div > b { font-size: 58px; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums }
+.then .main > b { color: var(--gold) }
+.then dl { margin: 6px 0 0 } .then dl > div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px solid var(--rule); padding-block: 7px }
+.then dt { color: var(--soft) } .then dd { margin: 0; font-weight: 600; text-align: end; font-variant-numeric: tabular-nums }
+.groups { display: grid; gap: 8px; border-top: 1px solid var(--rule); padding-top: 20px; margin-top: 6px }
+.lane { position: relative; height: 128px; margin-top: 4px }
+.lane > span { position: absolute; top: 42px; height: 48px; display: grid; place-content: center; justify-items: center; line-height: 1.1; border-inline: 1px solid var(--card); background: color-mix(in srgb, var(--heat) var(--k), var(--card)); overflow: hidden }
+.lane .g4 { --k: 12%; border-radius: 12px 0 0 12px } .lane .g3 { --k: 26% } .lane .g2 { --k: 44% } .lane .g1 { --k: 88%; color: #fff; border-radius: 0 12px 12px 0 }
+.lane > span { container-type: size } @container (max-width: 30px) { .lane em, .lane small { display: none } }
+.lane em { font-style: normal; font-weight: 650; font-size: 16px } .lane small { font-size: 12.5px }
+.lane > i { position: absolute; width: 3px; height: 16px; margin-inline-start: -1.5px; background: var(--ink); font-style: normal; border-radius: 2px }
+.lane > i b { position: absolute; left: 50%; transform: translateX(-50%); white-space: nowrap; font-size: 15px; background: var(--ink); color: var(--card); border-radius: 9px; padding: 3px 10px }
+.lane .you { top: 30px } .lane .you b { bottom: 100% }
+.lane .goal { top: 86px } .lane .goal b { top: 100%; background: var(--gold); color: var(--on-gold) } .lane .goal { background: var(--gold) }
+
+/* Map of futures */
+.map { min-width: 460px } .map thead td, .map tbody th { width: 118px }
+.map button { width: 100%; min-height: 50px; padding: 0; border-radius: 10px; font-size: 16.5px; font-weight: 650; font-variant-numeric: tabular-nums; color: var(--ink); background: color-mix(in srgb, var(--heat) var(--full), var(--panel)); animation: fade .4s calc(var(--i) * 40ms) ease-out both }
+.map .less { background: color-mix(in srgb, light-dark(#c8372d, #a63a32) var(--full), var(--panel)) }
+.map [data-strong] { color: #fff }
+.map .few { outline: 2px dashed var(--muted-line); outline-offset: -3px }
+.map [aria-pressed='true'] { box-shadow: 0 0 0 2px var(--card), 0 0 0 5px var(--gold) }
+
+/* How fast an application fades */
+.fade-bars { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 10px }
+.fade-bars > div > div { height: 211px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; align-items: end; border-bottom: 1px solid var(--edge) }
+.fade-bars span { display: flex; flex-direction: column; justify-content: flex-end; height: 210px; text-align: center; font-variant-numeric: tabular-nums }
+.fade-bars i { flex: none; border-radius: 4px 4px 0 0; transform-origin: bottom; animation: grow-y .5s calc(var(--i) * 70ms) ease-out both }
+.fade-bars p { text-align: center; font-size: 14.5px; line-height: 1.25; margin-top: 8px }
+.n1 { background: color-mix(in srgb, var(--heat) 42%, var(--card)) } .n2 { background: color-mix(in srgb, var(--heat) 68%, var(--card)) } .n3 { background: var(--heat) }
+
+/* Guided tour */
+.tour { position: fixed; inset: 0; z-index: 30 }
+.tour.dark { background: rgb(5 10 28 / .68) }
+.tour-lit { position: fixed; border-radius: 26px; box-shadow: 0 0 0 200vmax rgb(5 10 28 / .68), 0 0 0 3px var(--gold); transition: left .35s, top .35s, width .35s, height .35s }
+.tour-note { position: fixed; background: var(--card); color: var(--ink); border-radius: 22px; padding: 22px 24px; display: grid; gap: 12px; outline: 0; box-shadow: 0 24px 60px rgb(4 10 40 / .45); animation: pop .25s ease-out }
+.tour-note.middle { inset: 0; margin: auto; height: fit-content }
+.tour-note h2 { font-size: 23px }
+.tour-dots { display: flex; gap: 7px } .tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--rule) } .tour-dots .on { background: var(--gold); width: 24px; border-radius: 4px }
+.tour-go { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px } .tour-go > span { display: flex; gap: 8px }
+.tour-go .main { width: 100%; min-height: 50px }
+
 /* Light and dark */
 .theme { position: relative; flex: none; width: 66px; min-height: 36px; padding: 0 9px; display: flex; justify-content: space-between; align-items: center; border-radius: 18px; background: var(--panel); color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule) }
 .theme::after { content: ''; position: absolute; inset: -5px 0 }
@@ -741,7 +869,14 @@ textarea { width: 100%; font: 400 17px/1.5 var(--font); color: inherit; backgrou
   .ahead .details, .banks .details { order: -1; position: static }
   .details .fields { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)) }
 }
+@media (max-width: 960px) {
+  .setup-row { grid-template-columns: minmax(0, 1fr) } .deep.so-far { position: relative; top: 0 }
+}
 @media (max-width: 860px) {
+  .greet { grid-template-columns: minmax(0, 1fr) } .hello-go { grid-column: 1; grid-row: auto; margin-top: 8px }
+  .stages button { font-size: 0; gap: 0; justify-content: center } .stages .here button { font-size: 16px; gap: 9px }
+  .fall > div { grid-template-columns: minmax(0, 1fr) 46px; gap: 2px 10px } .fall .track { grid-column: 1 / -1; grid-row: 2 }
+  .lane em { font-size: 13.5px } .lane small { font-size: 11px }
   .top nav .icon { display: block }
   body { padding-bottom: calc(72px + env(safe-area-inset-bottom)) }
   .top .wrap { grid-template-columns: 1fr auto; min-height: 58px }

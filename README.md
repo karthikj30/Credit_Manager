@@ -5,7 +5,7 @@
 **Fix your credit report. Plan every rupee. Know when to borrow.**
 
 [![Live app](https://img.shields.io/badge/Live_app-creditmanager.vercel.app-1F5EEA?style=for-the-badge)](https://creditmanager.vercel.app)
-[![Slides](https://img.shields.io/badge/Slides-18_pages-8A3FD1?style=for-the-badge)](docs/CreditManager-presentation.pdf)
+[![Slides](https://img.shields.io/badge/Slides-20_pages-8A3FD1?style=for-the-badge)](docs/CreditManager-presentation.pdf)
 [![Research](https://img.shields.io/badge/Research-24_products,_40_papers-0E8FB3?style=for-the-badge)](docs/RESEARCH.md)
 
 ![React](https://img.shields.io/badge/React_19-0D2578?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-0D2578?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-0D2578?logo=vite&logoColor=white) ![Python](https://img.shields.io/badge/Model_trained_in_Python-0D2578?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-205_passing-1F5EEA) ![Private](https://img.shields.io/badge/your_report-never_leaves_the_browser-FFC531)
@@ -35,8 +35,8 @@ The site opens on a landing page, then a dashboard with every tool in the bar at
 | | In the MVP, and working | Left for later |
 |---|---|---|
 | 📄 **Fix my report** | Read the PDF, find mistakes, compare two bureaus, write the letter, run the 30-day clock | Sending the complaint for you |
-| 🗓️ **Action plan** | A dated plan, calendar, score forecast, shock test, PDF | Reading your bank balance by itself |
-| 🔭 **See ahead** | Score range from real borrowers, best dates to apply | Following the same people over time |
+| 🗓️ **Action plan** | A dated plan, calendar, score forecast, where each point comes from, shock test, PDF with charts | Reading your bank balance by itself |
+| 🔭 **See ahead** | Score range from real borrowers, a time machine, a map of futures, best dates to apply | Following the same people over time |
 | 🎚️ **What if** | Sliders for paying, waiting, a higher limit, a new card or a missed payment | Changes to loans |
 | 🏦 **Compare banks** | Live rates for seven banks, and apply now or wait | Every bank, through a rate feed or partnership |
 | 💬 **Ask AI** | A chatbot in the corner with four specialists, a full check-up, a plan filled in by typing, and help with bureau replies | Voice, and more Indian languages |
@@ -50,6 +50,7 @@ The site opens on a landing page, then a dashboard with every tool in the bar at
 | | What makes it different | In numbers |
 |---|---|---|
 | 🧬 **It asks real people, not a guessed formula** | Bureaus keep their formula secret. CreditManager ages your file month by month and reads what real borrowers with that file score | Learned from **44,990** people. The range held **79.6%** of **9,128** unseen people, against an aim of 80% |
+| 🗺️ **It maps your possible futures** | Pick how often you apply and how long you wait, and see where real people with that file stand | One application goes with **13** fewer points for 3 months, then **6**, then **2** |
 | 🌩️ **It tests your plan against bad luck** | It lives through 1,000 futures with surprise bills and finds how much to keep aside | For the sample person, **62** of 100 futures pay every bill. Keeping ₹31,000 aside makes it **90** |
 | 🛟 **It asks if the score will last** | Just touching 750 is fragile. It works out how far above to aim so that one application and one expensive month do not undo it | **76%** chance of 750 drops to **51%** after both slips, so aim for about **785** |
 | ⚖️ **It says apply now, wait, or move later** | It joins the score forecast to live bank rates and counts what waiting costs in rent | About **₹7.6 lakh** less over 20 years for the sample person |
@@ -99,6 +100,16 @@ The first page after the landing page. Pressing the logo always brings you back 
 
 ![Dashboard: score dial, four key numbers, what a better score saves on a home loan, the road to 750, what holds the score back, cards by month and the best steps](docs/images/dashboard.png)
 
+### Your own details
+
+The app starts with a sample person. Press **Type my details** and five short pages ask about you, your money, your cards, your loans and your history. The panel on the right fills up as you type. At the end every page and chart changes to match you.
+
+![Page 3 of 5, Your credit cards. Two cards are typed in, and a panel shows them at 54% of their limits with ₹23,950 left each month](docs/images/your-details.png)
+
+After the first sign-in, a one-minute tour shows what each page does and where your numbers go. It can be replayed from the dashboard.
+
+![The tour lights up the calendar, with a note that explains it](docs/images/tour.png)
+
 ### 1. Fix my report
 
 ![Two demo reports opened. Three entries look wrong and six need a check](docs/images/fix-my-report.png)
@@ -133,6 +144,10 @@ Your score, your month and your numbers on one screen.
 
 ![The steps for one month, each with a date, an amount and a Done box](docs/images/steps.png)
 
+**Where your points come from, and what the bureau sees.** The first chart splits the whole gain fairly over five reasons. The second shows how full your cards look on every date that banks report them.
+
+![Of 109 points, 71 come from fuller cards being paid down, 35 from older applications and 3 from credit age. Beside it, card use falls below 30% from 9 March](docs/images/points-and-bureau.png)
+
 Your own cards turn over when pressed.
 
 ![Three credit cards. One is turned over, showing its due date, least payment and interest](docs/images/cards.png)
@@ -155,15 +170,21 @@ Move a slider and the score, the reasons and the cards all move. Keep ideas side
 
 ![₹25,000 split for the most points, on the dearest card first, or on the smallest card first, with bars for each card](docs/images/three-ways.png)
 
-**Download as a PDF**, on the action plan, gives the whole plan on paper: chart, steps to tick, due dates and bank rates. It is made in the browser.
+**Download as a PDF**, on the action plan, gives the whole plan on paper. It has a score dial, eight charts, a mini calendar, steps to tick, due dates, and a table to write in your real score. It is made in the browser.
 
-![Three printed pages of the sample plan](docs/images/pdf.png)
+![Three of the five printed pages of the sample plan, with the dial, forecast, spending ring, bank balance, card grid and bank rates](docs/images/pdf.png)
 
 ### 4. See ahead
 
 What real people with the same file score, how that changes month by month, and when to apply.
 
-![People with this file typically score 678. A chart shows the next 12 months with two good dates to apply](docs/images/see-ahead.png)
+**The time machine** moves to any month in the next two years. It shows your score if you only wait and with your plan, the cheapest published loan rate, and the group a bank might put you in.
+
+![People with this file typically score 678. In June 2027 the sample person would be at 686 by waiting or 774 with the plan](docs/images/see-ahead.png)
+
+**A map of your futures** answers "what if I apply for two cards now?" from real people, not a formula. Beside it is what one application costs over time, measured straight from the data.
+
+![A grid of points by number of applications and months of waiting. After 3 months every row is the same. Beside it, bars fall from 13 to 6 to 2 points](docs/images/futures-map.png)
 
 ### 5. Compare banks
 
@@ -230,7 +251,7 @@ That is a small test. The checker catches wrong numbers, not every wrong sentenc
 - In a [US government study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf), 129 of 1,001 people saw their score change after disputing mistakes.
 - [RBI's rules](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554) give a 30-day deadline and ₹100 a day after it. In August 2026 it [fined CIBIL ₹26.8 lakh](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63520) for paying that late.
 
-For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 18 slides in [docs/CreditManager-presentation.pdf](docs/CreditManager-presentation.pdf). The research behind the choice, covering 24 products and 40 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
+For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 20 slides in [docs/CreditManager-presentation.pdf](docs/CreditManager-presentation.pdf). The research behind the choice, covering 24 products and 40 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## Algorithms
 
@@ -248,6 +269,8 @@ For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 18 sli
 | Age a file and read real scores | Exact ageing rules, then a table learned from 44,990 people | `src/engine/future.ts` |
 | Pick dates to apply | Dynamic programming over a 12-bit history, with a binary search on the answer | `src/engine/future.ts` |
 | Cheapest bank at every score | Sweep line over the banks' score cut-offs, and binary search in one bank's table | `src/engine/banks.ts` |
+| Where the points come from | Shapley values over five reasons: every order counted with a 5-bit set, so the parts add up exactly | `src/engine/explain.ts` |
+| What the bureau sees | A running balance for each day, read on every reporting date | `src/engine/explain.ts` |
 | Survive bad months | Monte Carlo over 1,000 futures that all cushions share, then binary search for the smallest safe one | `src/engine/shock.ts` |
 | Room above the target | Small slips put on top of the plan, then a weighted quantile over 300 formulas | `src/engine/durable.ts` |
 | Apply now, wait or move | Expected cost over 300 formulas, with binary search on the rate ladder | `src/engine/when.ts` |
@@ -267,6 +290,7 @@ Checked on 23 December 2026. "Not found" means it did not turn up in a search, n
 | Ageing a credit file and reading what real borrowers with it score, with a checked range | **Not found** |
 | Best dates to apply for several loans or cards | **Not found** |
 | Comparing two bureaus' reports to prove a mistake | **Not found as a tool** |
+| A map of futures: how often you apply against how long you wait, read from real borrowers | **Not found**, checked on 24 December 2026 |
 | Testing a payment plan against surprise bills, and finding the cushion that keeps it safe | **Not found** |
 | Working out how far above the target to aim so that the score lasts | **Not found** |
 | Joining a score forecast to banks' rates to say apply now, wait, or move later | **Not found** |
@@ -287,7 +311,7 @@ The training data is in [`data/`](data/README.md): 51,336 real Indian borrowers 
 | Tool | What it does |
 |---|---|
 | What is holding your score back | Five reasons, in points, averaged over 300 possible formulas |
-| Accounts | Optional sign-in through Clerk. Each account has its own plan in the browser |
+| Accounts | Optional sign-in through Clerk. Each account has its own plan in the browser, and the dashboard greets you by name |
 | Light and dark | A switch at the top. Until you use it, the app follows your device |
 | Got extra money? | Clears overdue bills, then compares most points, dearest card first and smallest card first |
 | Is it worth moving your loan? | Savings after fees, the interest paid year by year, and a letter asking your own lender to match the rate |
@@ -342,6 +366,18 @@ This joins three research ideas: [advice that follows real people](https://arxiv
 | All just before the main loan | 676.6 | 680.5 |
 
 Scores come from our own table, so this tests the timing, not real-world gains.
+
+**How long an application shows.** Points below people of the same credit age who applied for nothing that year, from 16,368 applicants:
+
+| Applied | Last 3 months | 4 to 6 months ago | 7 to 12 months ago |
+|---|:-:|:-:|:-:|
+| Once | 12.6 | 6.0 | 2.3 |
+| Twice | 18.8 | 6.0 | 2.6 |
+| 3 times | 24.2 | 7.0 | 3.5 |
+
+These are different people, not the same people followed over time.
+
+**One bank's cut-offs.** The data also says which of four groups the bank put each person in. The lines sit at 659, 669 and 701, and they explain 98.9% of the 51,336 people. The exception is at the top: 9% of people at 701 or more were still put in the third group. Other banks draw other lines.
 
 **A trap in the data:** people last late 2 to 3 years ago score lower (664) than people late in the last 3 months (678). Copying that pattern would give backwards advice, so the app never promises points for an old late payment fading.
 

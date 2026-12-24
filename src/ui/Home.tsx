@@ -48,7 +48,7 @@ export function Home({ plan, current, formulas, reports, likely, hello, onExport
         <div className="pair-row">
           <section className="card">
             <h2>Your road to {p.target}</h2>
-            <Trend tall={330} labels={labels} format={(v) => `${Math.round(v)}`} goal={{ value: p.target, name: `Target ${p.target}` }}
+            <Trend tall={430} labels={labels} format={(v) => `${Math.round(v)}`} goal={{ value: p.target, name: `Target ${p.target}` }}
               series={[{ name: 'With CreditManager', values: [p.score, ...months.map((m) => m.forecast.mean)], look: 'main' }, { name: 'Paying only minimums', values: [p.score, ...plan.rules[0].route.months.map((m) => m.forecast.mean)], look: 'muted' }]}
               band={{ low: [p.score, ...months.map((m) => m.forecast.low)], high: [p.score, ...months.map((m) => m.forecast.high)] }} bandName="8 in 10 formulas"
               summary={`Forecast from ${p.score} today to about ${Math.round(last.forecast.mean)} by ${labels.at(-1)}.`} />

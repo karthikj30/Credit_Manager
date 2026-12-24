@@ -42,3 +42,12 @@ export function pages(days: AgendaDay[]): MonthPage[] {
   }
   return out
 }
+
+const PARTS = [{ id: 'home', name: 'Rent and bills' }, { id: 'emi', name: 'EMIs' }, { id: 'minimum', name: 'Card minimums' }, { id: 'extra', name: 'Extra from your plan' }, { id: 'living', name: 'Everyday spending' }] as const
+
+/** Where the money of the first month goes. `place` keeps every part in its own colour, whatever else is there. */
+export function spending(p: Profile, current: PlannedRoute) {
+  const all = agenda(p, current), first = all[0].date
+  const events = all.filter((d) => d.date < new Date(first.getFullYear(), first.getMonth() + 1, first.getDate())).flatMap((d) => d.events)
+  return PARTS.map((x, place) => ({ ...x, place, value: x.id === 'living' ? p.living : events.reduce((a, e) => a + (e.part === x.id ? e.amount : 0), 0) })).filter((r) => r.value >= 1)
+}

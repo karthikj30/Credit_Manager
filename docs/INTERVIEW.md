@@ -10,7 +10,7 @@
 
 **Do not say "nobody has ever done this".** Say: "I did not find it in any Indian app. The closest is Equifax Optimal Path in the US, which also learns from similar consumers. Mine adds exact ageing, a checked range and the best dates to apply."
 
-## Three more ideas to lead with
+## Four more ideas to lead with
 
 **Shock test.** "A plan that spends every spare rupee looks best on paper, then one hospital bill makes you miss an EMI. So I put the plan through 1,000 possible futures. For the sample person, every bill gets paid in only 62 of 100. The app finds that keeping ₹31,000 aside raises it to 90." It builds on a paper about [spending a paycheck well](https://arxiv.org/abs/2403.06011), which leaves out surprise bills.
 
@@ -18,7 +18,9 @@
 
 **Apply now, or wait?** "Everyone says raise your score first. But waiting costs rent. The app joins the score forecast to seven banks' live rate tables. For the sample person the answer is: borrow now, then move the loan in July." This is the part closest to what Sure does.
 
-I did not find any of the three in an Indian app. Say it that way.
+**A map of your futures.** "People ask: if I apply for two cards now, how bad is it? I read the answer from real borrowers. One application goes with about 13 fewer points for three months, then 6, then 2. So waiting matters more than how often you applied." It builds on a paper about [advice that follows real people](https://arxiv.org/abs/1909.09369).
+
+I did not find any of the four in an Indian app. Say it that way.
 
 **If they ask for the MVP and USP:** both are at the top of the README. In one line: "The MVP takes one person from a wrong report to a dated plan to a bank. The USP is that it learns from real borrowers and tests its own advice before giving it."
 
@@ -29,7 +31,7 @@ I did not find any of the three in an Indian app. Say it that way.
 3. **The Sahyadri loan.** Experian says closed, CIBIL says open. Neither report shows the mistake alone. Press "Write the complaint" and show the proof and the rule. Then "I sent it, start the clock".
 4. **Press "Skip ahead a month".** The next report shows it was fixed, and what is owed for being a day late. The score change here is invented for the demo, so say so.
 5. **Press "Make my plan".** The balances come from the report. Press a few days on the calendar and show the balance staying above the money kept aside. Then open **Predictions** and show "Will 750 still hold when you apply?"
-6. **Open "See ahead".** Show the typical score for this file and its range. Move the "Main loan" slider and show how the dates to apply change. Compare the table rows: usual habits hurt either the main loan or the smaller ones.
+6. **Open "See ahead".** Drag the **time machine** and compare waiting with the plan. In the **map of futures**, press "Apply twice, 1 month" and then "Apply twice, 6 months". Then show the typical score for this file and its range. Move the "Main loan" slider and show how the dates to apply change. Compare the table rows: usual habits hurt either the main loan or the smaller ones.
 7. **Open "What if"**, move the sliders and let the dial move. Then scroll to **"Is it worth moving your loan?"** Change the cost of moving to ₹5,00,000 and show that CreditManager says no. This is closest to what Sure does.
 
 8. **Open "Compare banks".** Slide the score from 668 to 750 and let the cards change places. Say: "The same score is not worth the same at every bank, and after about 750 going higher saves little."
@@ -68,6 +70,8 @@ If you have your own report, try it at home first. Do not show a real person's r
 
 **Weighted quantile.** For each of the 300 formulas, work out how many points two ordinary slips would cost. Sort those losses and walk up until formulas holding 80% of the weight are covered. That loss is the room to keep above the target. The tests check that one point less is not enough.
 
+**Shapley values with a bitmask.** Five reasons change together, so who gets the credit? Put them in every possible order, and give each reason the average of what it adds. Five bits say which reasons have already changed, so there are only 32 cases to work out. The parts always add up to the whole gain, and a test checks that for every route.
+
 **Bayesian update.** Formulas that predicted your real score well gain weight.
 
 ## Hard questions
@@ -104,6 +108,9 @@ People last late 2 to 3 years ago score lower than people late in the last 3 mon
 
 **"Where did you get the training data?"**
 From Kaggle: "Leading Indian Bank & CIBIL Real-World Dataset", 51,336 borrowers with their scores. It is in the `data/` folder with a page on how I use it. I trained on 60%, used 20% to set the range and tested on the last 20%. The uploader says it came from a leading Indian bank but does not name it, and I could not confirm that. There are no names or phone numbers in it.
+
+**"Is the bank's group on See ahead a real approval rule?"**
+It is one unnamed bank's grouping, found in the dataset. The lines at 659, 669 and 701 fit 98.9% of people. It is a guide, not a promise: other banks draw other lines, and even at the top 9% were put in the third group.
 
 **"Is there bias in the model?"**
 I left gender, marital status and education out on purpose. That does not prove it is fair: 88% of the people in the data are men, so it may fit women less well. I would test that next.

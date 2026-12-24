@@ -29,9 +29,9 @@ export function Landing({ plan, current, onDemo, onOpen }: { plan: Plan | null; 
   const months = current?.route.months
   const p = plan?.ctx.profile
   const doors = <div className="doors">
-    {canSign && <button type="button" className="main" disabled={account.state === 'loading'} onClick={account.signUp}>Create a free account</button>}
+    {canSign && <button type="button" className="main" onClick={account.signUp}>Create a free account</button>}
     {inside && <button type="button" className="main" onClick={onOpen}>Open the dashboard</button>}
-    {canSign && <button type="button" disabled={account.state === 'loading'} onClick={account.signIn}>Sign in</button>}
+    {canSign && <button type="button" onClick={account.signIn}>Sign in</button>}
     {!inside && <button type="button" className={canSign ? 'text' : 'main'} onClick={onDemo}>Try the demo without an account</button>}
   </div>
   return (

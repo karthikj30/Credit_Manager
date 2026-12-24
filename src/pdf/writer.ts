@@ -59,6 +59,12 @@ export class Pdf {
   line(points: [number, number][], color: Rgb, width = 1, dash = '') {
     this.put(`q ${Pdf.ink(color, false)} ${n(width)} w 1 j ${dash ? `[${dash}] 0 d ` : ''}${points.map(([x, y], i) => `${n(x)} ${n(A4.h - y)} ${i ? 'l' : 'm'}`).join(' ')} S Q`)
   }
+  /** Part of a ring. Angles are in turns, clockwise from the top. */
+  arc(cx: number, cy: number, r: number, from: number, to: number, color: Rgb, width: number, round = false) {
+    const steps = Math.max(2, Math.ceil(Math.abs(to - from) * 90))
+    const at = (i: number): [number, number] => { const a = (from + ((to - from) * i) / steps) * 2 * Math.PI; return [cx + r * Math.sin(a), cy - r * Math.cos(a)] }
+    this.put(`q ${round ? 1 : 0} J`); this.line(Array.from({ length: steps + 1 }, (_, i) => at(i)), color, width); this.put('Q')
+  }
   area(points: [number, number][], color: Rgb) { this.put(`${Pdf.ink(color, true)} ${points.map(([x, y], i) => `${n(x)} ${n(A4.h - y)} ${i ? 'l' : 'm'}`).join(' ')} h f`) }
 
   bytes(): Uint8Array<ArrayBuffer> {

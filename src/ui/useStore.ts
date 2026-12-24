@@ -11,6 +11,8 @@ import PlannerWorker from './planner.worker?worker&inline'
 export interface CheckIn { when: string; expected: [number, number]; real: number; surprise: boolean }
 export interface Saved {
   sample: string
+  /** What to call the person, if they told us. */
+  name?: string
   profile: Profile
   limits: Limits
   route: RouteId
@@ -43,11 +45,16 @@ function load(): Saved {
   return freshState()
 }
 
+let last: { of: string; plan: Plan } | null = null
+/** Everything that a plan depends on. */
+const question = (s: Saved) => JSON.stringify([s.profile, s.limits, s.start, s.belief])
+
 export function useStore() {
   const [key] = useState(() => shelf(KEY))
   const [saved, setSaved] = useState(load)
   const [past, setPast] = useState<Saved[]>([])
-  const [plan, setPlan] = useState<Plan | null>(null)
+  // Signing in starts the app afresh. The last plan is kept, so the same person's dashboard is there at once.
+  const [plan, setPlan] = useState<Plan | null>(() => (last?.of === question(saved) ? last.plan : null))
   const [busy, setBusy] = useState(true)
   const [failed, setFailed] = useState(false)
 
@@ -56,7 +63,7 @@ export function useStore() {
     setSaved((s) => ({ ...s, ...(typeof next === 'function' ? next(s) : next) }))
   }, [saved])
   /** Someone else's plan: drop the old one at once, so it is never shown beside new details. */
-  const replace = (next: Saved) => { setPlan(null); change(next, true) }
+  const replace = (next: Saved) => { setPlan(null); change({ ...next, name: next.name ?? saved.name }, true) }
   const undo = () => { const last = past.at(-1); if (last) { if (last.sample !== saved.sample) setPlan(null); setSaved(last); setPast(past.slice(0, -1)) } }
 
   const formulas = useMemo<Formulas>(() => (saved.belief ? { ...FORMULAS, belief: Float64Array.from(saved.belief) } : FORMULAS), [saved.belief])
@@ -65,12 +72,14 @@ export function useStore() {
   // Planning runs in a background worker so typing and dragging stay smooth.
   const worker = useRef<Worker | null>(null)
   const latest = useRef(0)
+  const asked = useRef('')
   useEffect(() => {
     const w = new PlannerWorker()
     worker.current = w
     w.onmessage = (e: MessageEvent<{ id: number; plan: Plan }>) => {
       if (e.data.id !== latest.current) return
       setPlan(e.data.plan)
+      last = { of: asked.current, plan: e.data.plan }
       setBusy(false)
       setFailed(false)
     }
@@ -80,7 +89,7 @@ export function useStore() {
   useEffect(() => {
     setBusy(true)
     const id = ++latest.current
-    const t = setTimeout(() => worker.current?.postMessage({ id, input: { profile: clean(profile), limits, formulas, today: new Date(start) } }), 120)
+    const t = setTimeout(() => { asked.current = question(saved); worker.current?.postMessage({ id, input: { profile: clean(profile), limits, formulas, today: new Date(start) } }) }, 120)
     return () => clearTimeout(t)
   }, [profile, limits, start, formulas])
 

@@ -1,5 +1,5 @@
 import { useMemo, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { agenda, pages, type AgendaDay, type AgendaEvent, type EventKind } from '../engine/agenda'
+import { agenda, spending, pages, type AgendaDay, type AgendaEvent, type EventKind } from '../engine/agenda'
 import type { PlannedRoute } from '../engine/plan'
 import type { Profile } from '../engine/types'
 import { niceTicks, Ring, shortRupees, useCursor, useWidth } from './Charts'
@@ -8,7 +8,6 @@ import { describe } from './words'
 
 /** Each kind has its own shape as well as its own colour. */
 const KINDS: { id: EventKind; name: string }[] = [{ id: 'in', name: 'Money in' }, { id: 'bill', name: 'Bill' }, { id: 'step', name: 'Extra payment or step' }, { id: 'seen', name: 'Bureau snapshot' }]
-const PARTS = [{ id: 'home', name: 'Rent and bills' }, { id: 'emi', name: 'EMIs' }, { id: 'minimum', name: 'Card minimums' }, { id: 'extra', name: 'Extra from your plan' }, { id: 'living', name: 'Everyday spending' }] as const
 const label = (e: AgendaEvent, p: Profile) => (e.step ? describe(e.step, p).title : e.kind === 'seen' ? e.name : `${e.name}, ${rupees(e.amount)}`)
 const monthName = (y: number, m: number) => new Date(y, m, 1).toLocaleDateString('en-IN', { month: 'long' })
 const Mark = ({ kind }: { kind: EventKind }) => (
@@ -105,9 +104,7 @@ function DayChart({ days, buffer, chosen, onPick }: { days: AgendaDay[]; buffer:
 
 /** Where a typical month's money goes. */
 export function Spending({ p, current }: { p: Profile; current: PlannedRoute }) {
-  const days = useMemo(() => { const all = agenda(p, current); return all.filter((d) => d.date < new Date(all[0].date.getFullYear(), all[0].date.getMonth() + 1, all[0].date.getDate())) }, [p, current])
-  const events = days.flatMap((d) => d.events)
-  const rows = PARTS.map((x, i) => ({ id: x.id as string, name: x.name, colour: `var(--c${i + 1})`, value: x.id === 'living' ? p.living : events.filter((e) => e.part === x.id).reduce((a, e) => a + e.amount, 0) })).filter((r) => r.value >= 1)
+  const rows = useMemo(() => spending(p, current).map((r) => ({ ...r, id: r.id as string, colour: `var(--c${r.place + 1})` })), [p, current])
   if (!rows.length) return null
   const out = rows.reduce((a, r) => a + r.value, 0)
   return (

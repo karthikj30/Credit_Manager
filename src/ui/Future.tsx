@@ -6,13 +6,15 @@ import { FutureChart } from './Charts'
 import { Chip } from './CreditCard'
 import { Num } from './Details'
 import { date, shortDate } from './format'
+import { Fade, FutureMap, TimeMachine } from './TimeMachine'
+import type { Later } from './When'
 
 const count = (n: number) => n.toLocaleString('en-IN')
 const list = (x: string[]) => (x.length < 2 ? x.join('') : `${x.slice(0, -1).join(', ')} and ${x.at(-1)}`)
 /** A typed-in count is placed in the most recent month of its window, the careful choice. */
 const WINDOWS = [[0, 3], [3, 6], [6, 12]] as const
 
-export function FuturePage({ profile, from }: { profile: Profile; from: string }) {
+export function FuturePage({ profile, from, plan: road }: { profile: Profile; from: string; plan: Later[] | null }) {
   const [file, setFile] = useState<Credit>(() => toCredit(profile))
   const [score, setScore] = useState(profile.score)
   const [things, setThings] = useState(2)
@@ -55,6 +57,10 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
           </div>
         </div></div>
       </section>
+      <div className="wrap dash">
+        <TimeMachine file={file} score={score} plan={score === profile.score ? road : null} on={on} />
+        <div className="pair-row"><FutureMap file={file} on={on} /><Fade /></div>
+      </div>
       <div className="wrap columns">
         <div>
           <section>

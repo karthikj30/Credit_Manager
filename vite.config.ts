@@ -16,6 +16,10 @@ export function policy(single: boolean, clerk: string): string {
     `img-src 'self' data: blob:${extra && ' https://img.clerk.com'}`, `connect-src ${own}`, ...(extra ? ['frame-src https://challenges.cloudflare.com https://*.protect.clerk.com'] : []), "form-action 'none'", "base-uri 'none'",
   ].join('; ')
 }
+/** Opens the connection to the sign-in service while the page is still loading, which saves a trip later. */
+const early = (host: string): Plugin => ({
+  name: 'early', transformIndexHtml: () => (host ? [{ tag: 'link', attrs: { rel: 'preconnect', href: `https://${host}`, crossorigin: '' }, injectTo: 'head' as const }] : []),
+})
 const lock = (content: string): Plugin => ({
   name: 'lock', apply: 'build',
   transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content }, injectTo: 'head-prepend' }],
@@ -59,7 +63,7 @@ const functions = (): Plugin => {
 /** `vite build` makes the website. `vite build --mode single` makes one file that opens with a double-click. */
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), lock(policy(mode === 'single', clerkHost(loadEnv(mode, process.cwd(), 'VITE_').VITE_CLERK_PUBLISHABLE_KEY))), functions(), ...(mode === 'single' ? [singleFile()] : [])],
+  plugins: [react(), ...[clerkHost(loadEnv(mode, process.cwd(), 'VITE_').VITE_CLERK_PUBLISHABLE_KEY)].flatMap((host) => [lock(policy(mode === 'single', host)), early(mode === 'single' ? '' : host)]), functions(), ...(mode === 'single' ? [singleFile()] : [])],
   build: mode === 'single'
     ? { outDir: 'dist-single', rolldownOptions: { output: { codeSplitting: false } } }
     : { chunkSizeWarningLimit: 2500 },

@@ -83,10 +83,7 @@ export function Dial({ score, next, by, target }: { score: number; next: number;
 }
 
 /** ₹40K, ₹1.2L: short money for axes. */
-export const shortRupees = (v: number) => {
-  const n = Math.abs(v), sign = v < 0 ? '−' : ''
-  return n < 1 ? '₹0' : n >= 100_000 ? `${sign}₹${+(n / 100_000).toFixed(1)}L` : n >= 1000 ? `${sign}₹${+(n / 1000).toFixed(1)}K` : `${sign}₹${Math.round(n)}`
-}
+export { shortRupees } from './format'
 
 /** Round axis marks (1, 2, 2.5 or 5 times a power of ten) from low to high, about `count` of them. */
 export function niceTicks(low: number, high: number, count = 4): number[] {

@@ -1,6 +1,7 @@
-import { ClerkProvider, useClerk, UserButton, useUser } from '@clerk/react'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { AccountContext, type Account } from './account'
+import { ClerkProvider, SignIn, useClerk, UserButton, useUser } from '@clerk/react'
+import { useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { returning, type Account } from './account'
 import { useTheme } from './theme'
 
 const HOME = '/#home'
@@ -11,22 +12,24 @@ const LOOK = {
 }
 
 /** Sign-in by Clerk. It handles the password, codes and Google; this app only learns an id and a first name. */
-export default function WithClerk({ publicKey, children }: { publicKey: string; children: ReactNode }) {
+export default function Clerk({ publicKey, tell, menu, door }: { publicKey: string; tell: (a: Account) => void; menu: HTMLElement | null; door: HTMLElement | null }) {
   const look = LOOK[useTheme()]
-  return <ClerkProvider publishableKey={publicKey} appearance={{ variables: { ...look, borderRadius: '12px', fontFamily: "'Anek Latin', system-ui, sans-serif" } }} telemetry={false} afterSignOutUrl="/" signInFallbackRedirectUrl={HOME} signUpFallbackRedirectUrl={HOME}><Bridge>{children}</Bridge></ClerkProvider>
+  return <ClerkProvider publishableKey={publicKey} signInUrl="/" signUpUrl="/" appearance={{ variables: { ...look, borderRadius: '12px', fontFamily: "'Anek Latin', system-ui, sans-serif" } }} telemetry={false} afterSignOutUrl="/" signInFallbackRedirectUrl={HOME} signUpFallbackRedirectUrl={HOME}><Bridge tell={tell} menu={menu} door={door} /></ClerkProvider>
 }
 
-function Bridge({ children }: { children: ReactNode }) {
+/** Passes on who is signed in, and puts Clerk's own pieces where the page has room for them. */
+function Bridge({ tell, menu, door }: { tell: (a: Account) => void; menu: HTMLElement | null; door: HTMLElement | null }) {
   const clerk = useClerk()
   const { isLoaded, isSignedIn, user } = useUser()
   const [late, setLate] = useState(false)
   // A blocked or slow sign-in service must not lock anyone out of the demo.
   useEffect(() => { if (isLoaded) return; const t = setTimeout(() => setLate(true), 8000); return () => clearTimeout(t) }, [isLoaded])
-  const account = useMemo((): Account => ({
-    state: isLoaded ? (isSignedIn ? 'in' : 'out') : late ? 'failed' : 'loading',
-    id: isSignedIn ? user.id : '', name: (isSignedIn && user.firstName) || '',
-    signIn: () => clerk.openSignIn({}), signUp: () => clerk.openSignUp({}),
-    menu: isSignedIn ? <UserButton /> : null,
-  }), [clerk, isLoaded, isSignedIn, user, late])
-  return <AccountContext value={account}>{children}</AccountContext>
+  const id = isSignedIn ? user.id : '', name = (isSignedIn && user.firstName) || ''
+  useEffect(() => {
+    tell({ state: isLoaded ? (id ? 'in' : 'out') : late ? 'failed' : 'loading', id, name, signIn: () => clerk.openSignIn({}), signUp: () => clerk.openSignUp({}) })
+  }, [clerk, isLoaded, id, name, late, tell])
+  return <>
+    {id && menu && createPortal(<UserButton />, menu)}
+    {!id && door && returning() && createPortal(<SignIn routing="hash" withSignUp />, door)}
+  </>
 }

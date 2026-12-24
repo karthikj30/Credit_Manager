@@ -136,6 +136,23 @@ export function planApplications(f: Credit, count: number, loanMonth: number): S
   return scoreSchedule(f, at, loanMonth)
 }
 
+/**
+ * The four groups one Indian bank sorted these borrowers into, and the lowest score of groups 3, 2 and 1.
+ * In the data the cut-offs are exact, with one exception: some people at the top still went to group 3.
+ */
+export const groupOf = (score: number): 1 | 2 | 3 | 4 => (score >= data.groups.from[2] ? 1 : score >= data.groups.from[1] ? 2 : score >= data.groups.from[0] ? 3 : 4)
+/** Points to the next group up, or 0 at the top. */
+export const toNextGroup = (score: number) => { const next = data.groups.from.find((x) => x > score); return next === undefined ? 0 : next - score }
+
+export interface Cell { months: number; asks: number; mid: number; /** Points against today. */ change: number; /** Real people in this group, 0 if fewer than 20. */ people: number }
+/** Every mix of "apply this many times now" and "then wait this long", read from real people. */
+export function futureMap(f: Credit, months: number[], asks: number[]): Cell[][] {
+  const now = typical(f).mid
+  return asks.map((k) => months.map((m) => {
+    const then = later(f, m, Array<number>(k).fill(0)), { mid } = typical(then)
+    return { months: m, asks: k, mid, change: mid - now, people: peopleLike(then) }
+  }))
+}
 /** What people usually do, to compare with. */
 export function habits(f: Credit, count: number, loanMonth: number): { name: string; schedule: Schedule }[] {
   const n = Math.min(count, loanMonth)

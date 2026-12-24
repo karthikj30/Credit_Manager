@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { addDays, dayDiff } from '../engine/dates'
 import { chanceOf, FACTORS, factorBelief } from '../engine/formulas'
 import type { PlannedRoute } from '../engine/plan'
@@ -7,12 +7,15 @@ import { SAMPLES } from '../engine/samples'
 import { visibleOn, type Step } from '../engine/schedule'
 import { FuturePage } from './Future'
 import { Dial } from './Charts'
-import { Details } from './Details'
+import { MyDetails } from './Details'
+import { BureauLooks, PointsFrom } from './Explain'
+import { SetupPage } from './Setup'
+import { Tour, toured } from './Tour'
 import { RealData } from './RealData'
 import { ReportPage } from './Report'
 import { useReports } from './useReports'
 import type { World } from '../ai/tools'
-import { useAccount } from './account'
+import { firstName, returning, useAccount } from './account'
 import { ChatBox, type Turn } from './Ask'
 import { ThemeSwitch } from './theme'
 import { Home } from './Home'
@@ -44,9 +47,9 @@ const PARTS = [['todo', 'To do'], ['outlook', 'Predictions'], ['shock', 'Shock t
 /** Name in the bar, and a short one for phones. */
 const TABS = [['home', 'Dashboard', 'Home'], ['report', 'Fix my report', 'Report'], ['plan', 'Action plan', 'Plan'], ['whatif', 'What if', 'What if'], ['ahead', 'See ahead', 'Ahead'], ['banks', 'Compare banks', 'Banks']] as const
 export type Tab = (typeof TABS)[number][0]
-type Screen = Tab | 'welcome'
+type Screen = Tab | 'welcome' | 'details'
 /** Other addresses belong to the sign-in service, so they change nothing. */
-const inAddress = (otherwise: Screen): Screen => { const h = location.hash.slice(1); return h === 'welcome' ? h : TABS.find(([id]) => h === id)?.[0] ?? (h ? otherwise : 'welcome') }
+const inAddress = (otherwise: Screen): Screen => { const h = location.hash.slice(1); return h === 'welcome' || h === 'details' ? h : TABS.find(([id]) => h === id)?.[0] ?? (h ? otherwise : 'welcome') }
 const GUEST = 'creditmanager-guest'
 const wasGuest = () => { try { return localStorage.getItem(GUEST) === 'yes' } catch { return false } }
 
@@ -62,6 +65,9 @@ export function App() {
   /** With sign-in switched on, the tools open for people who signed in or chose the demo. */
   const open = signedIn || guest || account.state === 'off'
   const tab: Screen = open ? asked : 'welcome'
+  /** True for the first look at a dashboard made from the person's own details. */
+  const [fresh, setFresh] = useState(false)
+  const [touring, setTouring] = useState(() => signedIn && !toured())
   const go = (t: Screen) => { if (location.hash !== `#${t}`) history.pushState(null, '', `#${t}`); setAsked(t); scrollTo(0, 0) }
   const demo = () => { try { localStorage.setItem(GUEST, 'yes') } catch { /* private mode */ } setGuest(true); go('home') }
   const enter = () => (open ? go('home') : account.state === 'out' ? account.signIn() : demo())
@@ -86,7 +92,7 @@ export function App() {
   const hasReport = reports.reports.length > 0
   const ahead = hasReport ? toProfile(reports.reports, reports.cases.filter(reports.isWrong), new Set(), { cash: 0, salary: 0, salaryDay: 1, living: 0, rent: 0 }) : saved.profile
   const who = SAMPLES.find((s) => s.id === saved.sample)?.name
-  const aheadFrom = hasReport ? (reports.demo ? 'Using the demo reports.' : 'Using the report you opened.') : who ? `Using sample person ${who}. Open your report, or type your own details below.` : 'Using the details in your payment plan.'
+  const aheadFrom = hasReport ? (reports.demo ? 'Using the demo reports.' : 'Using the report you opened.') : who ? `Using sample person ${who}. Open your report or type your details to see yours.` : 'Using the details in your payment plan.'
   const current = plan?.routes.find((r) => r.route.id === saved.route)
   /** When the current plan is likely to reach a score. Only if the plan is about the same person. */
   const samePerson = !!plan && plan.ctx.profile.score === ahead.score && (!hasReport || saved.sample === 'mine')
@@ -100,15 +106,25 @@ export function App() {
   const world: World | null = plan && current ? { plan, current, formulas: store.formulas, today: new Date(), reports: reports.reports, cases: reports.cases, isWrong: reports.isWrong, claims: reports.claims } : null
   const mine = saved.sample === 'mine'
   const whose = mine ? (reports.demo ? 'This is the plan for the demo reports.' : 'This is your own plan.') : `This is a sample person, ${who ?? 'Karthik'}. All numbers are made up.`
+  const name = saved.name ?? firstName(account.name)
+  const greeting = <Greeting name={name}>
+    <p>{mine ? (fresh ? 'Your dashboard is ready. Everything here now comes from your own details.' : whose) : `These numbers belong to a made-up person${name === who ? '' : `, ${who}`}. Add yours to see your own plan.`}</p>
+    <div className="hello-go">
+      {mine ? <><button type="button" onClick={() => go('details')}>Edit my details</button><button type="button" className="text" onClick={() => { setFresh(false); store.replace(freshState()) }}>See the sample</button></>
+        : <><button type="button" className="main" onClick={() => go('details')}>Type my details</button><button type="button" onClick={() => go('report')}>Open my report PDF</button></>}
+      <button type="button" className="text" onClick={() => { go('home'); setTouring(true) }}>Take the tour</button>
+    </div>
+  </Greeting>
   const hello = <div className="samples">
-    <span>{mine ? `${account.name ? `Hello ${account.name}. ` : ''}${whose}` : whose}</span>
-    {mine ? <button type="button" className="text" onClick={() => store.replace(freshState())}>See the sample</button> : <>
+    <span>{whose}</span>
+    {mine ? <button type="button" className="text" onClick={() => go('details')}>Edit my details</button> : <>
       <button type="button" className="text" onClick={() => go('report')}>Start from my report</button>
-      <button type="button" className="text" onClick={() => go('plan')}>Type my details</button></>}
+      <button type="button" className="text" onClick={() => go('details')}>Type my details</button></>}
   </div>
   const waiting = failed ? <p className="wrap warn" role="alert">The planner hit a problem with these details. Undo your last change or go back to the sample.</p> : <Thinking>Working out your route…</Thinking>
 
   // Someone coming back to a page waits a moment for sign-in, instead of seeing the front page flash by.
+  if (returning() && account.state !== 'in' && account.state !== 'failed') return <main className="signing"><Thinking>Signing you in…</Thinking><div ref={account.door} /><button type="button" className="text" onClick={() => { location.hash = ''; location.reload() }}>Back to the front page</button></main>
   if (account.state === 'loading' && !guest && location.hash && location.hash !== '#welcome') return <Thinking>Opening your dashboard…</Thinking>
   return (
     <>
@@ -120,20 +136,21 @@ export function App() {
             : <nav aria-label="Sections">
               {TABS.map(([id, name, short]) => <button type="button" key={id} aria-label={name} aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon name={id} /><span className="long">{name}</span><span className="short">{short}</span></button>)}
             </nav>}
-          <div className="who-am-i"><ThemeSwitch />{account.menu ?? (account.state === 'out' ? <button type="button" onClick={account.signIn}>Sign in</button> : tab === 'welcome' && open && <button type="button" onClick={() => go('home')}>Dashboard</button>)}</div>
+          <div className="who-am-i"><ThemeSwitch />{account.id ? <span className="account" ref={account.menu} /> : (account.state === 'out' || account.state === 'loading' ? <button type="button" onClick={account.signIn}>Sign in</button> : tab === 'welcome' && open && <button type="button" onClick={() => go('home')}>Dashboard</button>)}</div>
         </div>
       </header>
       {tab === 'welcome' ? <Landing plan={plan} current={current} onDemo={demo} onOpen={() => go('home')} />
-        : tab === 'home' ? (plan && current ? <Home plan={plan} current={current} formulas={store.formulas} reports={reports} likely={LIKELY} hello={hello} go={go} onExport={() => exportCalendar(plan.ctx.profile, current)} ask={(q) => { setQuestion(q); setChat(true) }} /> : waiting)
+        : tab === 'home' ? (plan && current ? <Home plan={plan} current={current} formulas={store.formulas} reports={reports} likely={LIKELY} hello={greeting} go={go} onExport={() => exportCalendar(plan.ctx.profile, current)} ask={(q) => { setQuestion(q); setChat(true) }} /> : waiting)
+        : tab === 'details' ? <SetupPage start={mine ? saved.profile : null} name={name} onReport={() => go('report')} onCancel={() => go('home')} onDone={(profile, called) => { store.replace({ ...freshState(), sample: 'mine', profile, name: firstName(called) || undefined }); setFresh(true); go('home') }} />
         : tab === 'whatif' ? (plan ? <WhatIfPage key={saved.sample} plan={plan} whose={whose} /> : waiting)
         : tab === 'report' ? <ReportPage store={reports} onPlan={planMine} />
-        : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} later={later} formulas={store.formulas} rent={samePerson ? saved.profile.bills.find((b) => /rent/i.test(b.name))?.amount ?? 0 : 0} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
+        : tab === 'ahead' ? <FuturePage key={reports.reports.map((r) => r.id).join()} profile={ahead} from={aheadFrom} plan={later} /> : tab === 'banks' ? <BanksPage key={ahead.score} score={ahead.score} from={hasReport ? 'From the report you opened.' : who ? `Sample person ${who}’s score.` : 'From your payment plan.'} seen={seen} when={when} later={later} formulas={store.formulas} rent={samePerson ? saved.profile.bills.find((b) => /rent/i.test(b.name))?.amount ?? 0 : 0} aim={(target) => { change((s) => ({ profile: { ...s.profile, target } }), true); go('plan') }} /> : <>
       <div className="wrap">{hello}</div>
       {plan && current ? (
         <main className={busy ? 'busy' : ''} aria-busy={busy}>
-          <Hero store={store} current={current} />
+          <Hero store={store} current={current} name={mine ? name : who ?? ''} onDetails={() => go('details')} />
           <Overview store={store} current={current} />
-          <div className="wrap columns">
+          <div className="wrap columns" id="todo">
             <div>
               <div className="parts" role="tablist" aria-label="Parts of your plan">{PARTS.map(([id, name]) => <button type="button" role="tab" key={id} aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
               {part === 'todo' && <><MyCards cards={plan.ctx.profile.cards} after={current.route.months[0].facts.cardUse} by={visibleOn(current.route.months[0])} />
@@ -143,21 +160,29 @@ export function App() {
               {part === 'checkin' && <CheckIn store={store} current={current} />}
               {part === 'proof' && <><Compare store={store} /><RealData p={saved.profile} /><Method /></>}
             </div>
-            <div><Spending p={plan.ctx.profile} current={current} /><Details p={saved.profile} set={(p) => change((s) => ({ profile: { ...s.profile, ...p } }))} /></div>
+            <div><Spending p={plan.ctx.profile} current={current} /><MyDetails p={saved.profile} set={(p) => change((s) => ({ profile: { ...s.profile, ...p } }))} onEdit={() => go('details')} /></div>
           </div>
+          {part === 'todo' && <div className="wrap dash after"><div className="pair-row even"><PointsFrom plan={plan} current={current} /><BureauLooks plan={plan} current={current} /></div></div>}
         </main>
       ) : waiting}
       </>}
-      {open && world && <ChatBox world={world} who={whose} log={log} setLog={setLog} open={chat} setOpen={setChat} first={question} onFirst={() => setQuestion('')} go={go} onProfile={(profile) => { store.replace({ ...freshState(), sample: 'mine', profile }); go('plan') }} />}
+      {open && world && tab !== 'details' && <ChatBox world={world} who={whose} log={log} setLog={setLog} open={chat} setOpen={setChat} first={question} onFirst={() => setQuestion('')} go={go} onProfile={(profile) => { store.replace({ ...freshState(), sample: 'mine', profile }); setFresh(true); go('home') }} />}
+      {touring && open && tab !== 'welcome' && plan && <Tour name={name} mine={mine} go={go} onEnd={() => setTouring(false)} onType={() => go('details')} onReport={() => go('report')} />}
       <Footer onWelcome={() => go('welcome')} />
       {letter && <Letter step={letter} store={store} onClose={() => setLetter(null)} />}
     </>
   )
 }
 
+/** Says hello by name, and by the time of day where the person is. */
+function Greeting({ name, children }: { name: string; children: ReactNode }) {
+  const h = new Date().getHours()
+  return <div className="greet"><p className="hi">Good {h < 4 ? 'evening' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening'}{name && `, ${name}`}</p>{children}</div>
+}
+
 const exportCalendar = (p: Profile, current: PlannedRoute) => save('creditmanager-plan.ics', ics([...current.steps.map((x) => ({ id: `${x.id}-${x.month}`, on: x.date, text: describe(x, p).title })), ...dues(p, current.route)]), 'text/calendar')
 
-function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
+function Hero({ store, current, name, onDetails }: { store: Store; current: PlannedRoute; name: string; onDetails: () => void }) {
   const { saved, change, plan, formulas } = store
   const { profile: p } = plan!.ctx
   const months = current.route.months
@@ -178,8 +203,8 @@ function Hero({ store, current }: { store: Store; current: PlannedRoute }) {
           <p>{plan!.shortfall
             ? `Even with nothing extra paid, you would be up to ${rupees(plan!.shortfall.amount)} short. Before anything else, call your lenders and ask for a lower EMI or a payment break. Do not take a new loan to cover this. The route below only holds if the gap gets filled.`
             : <>By {date(end(last))} you would most likely be at about {Math.round(f.mean)}, somewhere from {Math.round(f.low)} to {Math.round(f.high)}. {hit < 0 && p.score < p.target && `The chance of ${p.target} by then is about ${percent(chance[last])}. `}
-              <span className="soft">{saved.log.length || !sample ? '' : `Sample person: ${sample.name}. ${sample.about}. `}</span><button type="button" className="text" onClick={() => document.getElementById('details')?.scrollIntoView({ behavior: 'smooth' })}>{saved.log.length || !sample ? 'Edit your details' : 'Use your own details'}</button></>}</p>
-          <button type="button" className="with-icon" onClick={() => save('creditmanager-plan.pdf', planPdf(plan!, current, formulas, saved.log.length ? undefined : sample?.name), 'application/pdf')}><Icon name="pdf" />Download the plan as a PDF</button>
+              <span className="soft">{saved.log.length || !sample ? '' : `Sample person: ${sample.name}. ${sample.about}. `}</span><button type="button" className="text" onClick={onDetails}>{saved.log.length || !sample ? 'Edit your details' : 'Use your own details'}</button></>}</p>
+          <button type="button" className="with-icon" onClick={() => save('creditmanager-plan.pdf', planPdf(plan!, current, formulas, name), 'application/pdf')}><Icon name="pdf" />Download the plan as a PDF</button>
           {hit < 0 && p.score < p.target && p.months < 12 && !plan!.shortfall &&
             <button type="button" onClick={() => change((s) => ({ profile: { ...s.profile, months: Math.min(12, s.profile.months + 3) } }))}>Give it {Math.min(3, 12 - p.months)} more months</button>}
         </div>
@@ -210,7 +235,7 @@ function Overview({ store, current }: { store: Store; current: PlannedRoute }) {
         })}
       </div>
       <MonthGlance p={p} current={current} onExport={() => exportCalendar(p, current)} />
-      <details className="table card"><summary>The forecast in numbers</summary>
+      <details className="table card slim"><summary>The forecast in numbers</summary>
         <div className="scroll"><table><thead><tr><th>By</th><th>Low</th><th>Likely</th><th>High</th><th>Chance of {p.target}</th><th>Limit used</th></tr></thead>
           <tbody>{months.map((m, i) => <tr key={i}><td>{shortDate(dates[i])}</td><td>{Math.round(m.forecast.low)}</td><td>{Math.round(m.forecast.mean)}</td><td>{Math.round(m.forecast.high)}</td><td>{percent(chanceOf(formulas, m.forecast, p.target))}</td><td>{percent(m.facts.totalUse)}</td></tr>)}</tbody></table></div>
       </details>

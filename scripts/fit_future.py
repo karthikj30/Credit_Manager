@@ -21,6 +21,29 @@ from sklearn.neighbors import NearestNeighbors
 
 folder = Path(sys.argv[1])
 people = pd.read_excel(folder / "Internal_Bank_Dataset.xlsx").merge(pd.read_excel(folder / "External_Cibil_Dataset.xlsx"), on="PROSPECTID")
+
+# The bank sorted everyone into four groups, P1 to P4. The cut-offs turn out to be exact scores.
+bank = people.groupby("Approved_Flag").Credit_Score
+FROM = [int(bank.max()["P4"]) + 1, int(bank.min()["P2"]), int(bank.max()["P2"]) + 1]
+where = np.digitize(people.Credit_Score, FROM)
+groups = {"from": FROM, "people": np.bincount(where, minlength=4)[::-1].tolist(),
+          "topInThird": round(float((people.Approved_Flag[where == 3] == "P3").mean()), 3),
+          "asExpected": round(float((people.Approved_Flag.str[1].astype(int) == 4 - where).mean()), 4)}
+
+# How long an application shows. People who applied 1, 2 or 3 times in one window only, against people who never
+# applied that year, compared inside bands of the same credit age and averaged by the number of applicants.
+known = people[(people.enq_L3m >= 0) & (people.enq_L12m >= 0)]
+win = [known.enq_L3m, known.enq_L6m - known.enq_L3m, known.enq_L12m - known.enq_L6m]
+band = pd.cut(known.Age_Oldest_TL, [0, 24, 60, 120, 1000], right=False)
+fade = {"gap": [], "people": []}
+for w, mine in enumerate(win):
+    alone = sum(x for i, x in enumerate(win) if i != w) == 0
+    middle = known[alone].groupby([band[alone], mine[alone]], observed=True).Credit_Score.agg(["median", "size"])
+    gaps, sizes = [], []
+    for k in (1, 2, 3):
+        pairs = [(middle.loc[(b, 0), "median"] - middle.loc[(b, k), "median"], middle.loc[(b, k), "size"]) for b in band.cat.categories if (b, k) in middle.index]
+        gaps.append(round(float(np.average([g for g, _ in pairs], weights=[n for _, n in pairs])), 1)); sizes.append(int(sum(n for _, n in pairs)))
+    fade["gap"].append(gaps); fade["people"].append(sizes)
 people = people.replace(-99999, np.nan)
 people = people[people.enq_L3m.notna() & people.Age_Oldest_TL.notna()].reset_index(drop=True)
 y = people.Credit_Score.to_numpy(float)
@@ -137,7 +160,7 @@ check = {
 }
 since = people.time_since_recent_deliquency
 out = {
-    "people": len(y), "tested": int(test.sum()),
+    "people": len(y), "tested": int(test.sum()), "groups": groups, "fade": fade,
     "typicalMiss": round(float(np.abs(seen[:, 1] - y[test]).mean()), 1),
     "missGuessing": round(float(np.abs(np.median(y[train]) - y[test]).mean()), 1),
     "inside": round(float(inside.mean()), 3), "width": round(float((seen[:, 2] - seen[:, 0]).mean()), 1),
