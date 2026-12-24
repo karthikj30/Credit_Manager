@@ -43,8 +43,8 @@ export function WhatIf({ plan }: { plan: Plan }) {
   const toggle = (id: ChangeId) => setOn((x) => (x.includes(id) ? x.filter((y) => y !== id) : [...x.filter((y) => !(id.startsWith('cards') && y.startsWith('cards'))), id]))
   return (
     <section>
-      <h2>What if?</h2>
-      <p>Tick one or more to see where your score could be soon after the bureau shows it.</p>
+      <h2>Quick changes, ranked</h2>
+      <p>Each one shows its own effect. Tick several to see them together, soon after the bureau shows it.</p>
       <div className="ifs">
         {each.map((c) => (
           <label key={c.id}>
@@ -128,7 +128,7 @@ export function SwitchLoan() {
         : r.monthly <= 0 ? 'The offered rate is not lower, so moving saves nothing.'
         : r.net <= 0 ? `Not worth it. Moving costs ${rupees(fees)}, but you would only save ${rupees(r.monthly * months)}.`
         : <><b>{rupees(r.net)} saved</b> after the cost of moving. Your EMI falls from {rupees(r.before)} to {rupees(r.after)}{fees > 0 ? `, and you are ahead after ${r.payback === 1 ? '1 month' : `${r.payback} months`}` : ''}.</>}</p>
-      <p className="soft">This keeps the same end date. Starting a new, longer loan can cost more even at a lower rate. Moving counts as a new application, so use the dates above. Ask your own lender to match the rate first.</p>
+      <p className="soft">This keeps the same end date. Starting a new, longer loan can cost more even at a lower rate. Moving counts as a new application, so pick the date in “See ahead”. Ask your own lender to match the rate first.</p>
       {ok && r.monthly > 0 && years >= 2 && <>
         <h3>Interest you will have paid</h3>
         <Trend labels={Array.from({ length: Math.ceil(years) + 1 }, (_, i) => (i ? `Year ${i}` : 'Today'))} from={0} tall={210} format={rupees} axis={shortRupees}
@@ -139,7 +139,7 @@ export function SwitchLoan() {
   )
 }
 
-export function Footer() {
+export function Footer({ onWelcome }: { onWelcome: () => void }) {
   const input = useRef<HTMLInputElement>(null)
   const [said, setSaid] = useState('')
   const open = async (f?: File) => {
@@ -149,7 +149,8 @@ export function Footer() {
   }
   return (
     <footer className="wrap foot">
-      <p className="soft">Your data lives only in this browser. A backup is not encrypted, so keep it somewhere private. Opening one replaces what is here.</p>
+      <p className="soft">Your report and plan are kept in this browser, not on a server. A backup is not encrypted, so keep it somewhere private. Opening one replaces what is here.</p>
+      <button type="button" className="text" onClick={onWelcome}>About CreditManager</button>
       <button type="button" className="text" onClick={() => save('creditmanager-backup.json', backup(), 'application/json')}>Save a backup</button>
       <button type="button" className="text" onClick={() => input.current?.click()}>Open a backup</button>
       <input ref={input} type="file" accept="application/json,.json" hidden aria-label="Backup file" onChange={(e) => { void open(e.target.files?.[0]); e.target.value = '' }} />

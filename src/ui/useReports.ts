@@ -4,6 +4,7 @@ import type { Claim } from '../report/claims'
 import { matchAccounts } from '../report/match'
 import type { Money } from '../report/profile'
 import { iso, type Report } from '../report/types'
+import { shelf } from './box'
 
 export interface News { bureau: string; from: string; to: string; change: Change; fixed: string[]; still: string[] }
 interface Saved {
@@ -20,7 +21,7 @@ const EMPTY: Saved = { reports: [], answers: {}, claims: [], money: null, news: 
 
 function load(): Saved {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null
+    const s = JSON.parse(localStorage.getItem(shelf(KEY)) ?? 'null') as Saved | null
     if (Array.isArray(s?.reports) && Array.isArray(s.claims)) return { ...EMPTY, ...s }
   } catch { /* storage is off or damaged: start fresh */ }
   return EMPTY
@@ -49,9 +50,10 @@ export function addReport(s: Saved, next: Report): Saved {
 }
 
 export function useReports() {
+  const [key] = useState(() => shelf(KEY))
   const [saved, setSaved] = useState(load)
   const change = (f: (s: Saved) => Partial<Saved>) => setSaved((s) => ({ ...s, ...f(s) }))
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch { /* private mode */ } }, [saved])
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(saved)) } catch { /* private mode */ } }, [saved, key])
 
   const cases = useMemo(() => toCases(audit(saved.reports).filter((f) => saved.answers[f.key] !== 'right')), [saved.reports, saved.answers])
   /** Confirmed by the person, or proved by the report itself. */

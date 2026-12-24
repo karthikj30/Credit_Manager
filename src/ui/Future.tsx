@@ -5,7 +5,6 @@ import type { Profile } from '../engine/types'
 import { FutureChart } from './Charts'
 import { Chip } from './CreditCard'
 import { Num } from './Details'
-import { SwitchLoan } from './Extras'
 import { date, shortDate } from './format'
 
 const count = (n: number) => n.toLocaleString('en-IN')
@@ -75,12 +74,11 @@ export function FuturePage({ profile, from }: { profile: Profile; from: string }
             </ol>
             {plan.at.length > 0 && <Table rows={[{ name: 'CreditManager', schedule: plan }, ...usual]} on={on} loan={loan} />}
           </section>
-          <SwitchLoan />
           <Why />
         </div>
         <form className="details" onSubmit={(e) => e.preventDefault()}>
           <h2>Your file</h2>
-          <p className="soft">Everything stays in this browser.</p>
+          <p className="soft">These details stay in this browser.</p>
           <h3>Times you applied for credit</h3>
           <div className="fields">
             {WINDOWS.map(([a, b], i) => <Num key={a} id={`asked-${i}`} label={i ? `${a + 1} to ${b} months ago` : 'Last 3 months'} value={file.asked.slice(a, b).reduce((x, y) => x + y, 0)} onChange={(n) => setWindow(i, n)} max={20} />)}

@@ -61,7 +61,7 @@ function applyTo(x: Facts, id: ChangeId, limits: number[], ctx: Context): Facts 
   }
 }
 
-const factsNow = (ctx: Context) => factsOf(ctx, startState(ctx.profile, ctx.tasks))
+export const factsNow = (ctx: Context) => factsOf(ctx, startState(ctx.profile, ctx.tasks))
 
 /** Where the score would be if all of these had happened and the bureau had just shown them. */
 export function whatIf(ctx: Context, ids: ChangeId[]): Forecast {

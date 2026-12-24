@@ -420,7 +420,26 @@ Read from the banks' own pages. The first seven are read again automatically.
 
 Loan comparison sites are common in India, so comparing banks is not claimed as new.
 
-## 4.6 Reading list, in order
+## 4.6 How AI can help, and where it fails
+
+Searched on 23 and 24 December 2026.
+
+**Products.** AI chat about credit already exists in India: CRED's AI coach, Paisabazaar's assistant, GoCredit, Oolka and others. This comes from search results and product pages, not from using them. So the chat in CreditManager is not claimed as new.
+
+**Papers**
+
+| Paper | What it found | How much was read | What the app took from it |
+|---|---|---|---|
+| [CIFQA](https://arxiv.org/abs/2608.26114), 2026 | On 126 questions about fixed deposits, agents that never do the sums scored 90.87%. Three strong models working alone, given the formulas, scored 45.05%, 70.30% and 83.66% | Nearly all the main text | The AI chooses a tool. Code does the sum |
+| [BankMathBench](https://arxiv.org/abs/2602.17072), 2026 | Models got about 67 to 71% of basic banking sums right, 10 to 14% of medium ones and 6 to 10% of hard ones. Tools added 57 to 75 points | Sections 1 to 3.1 | The same |
+| [Right Reason, Wrong Advice](https://arxiv.org/abs/2611.21545), 2026 | In 37% of explanations that named every cause correctly, the person following the advice would still be refused | Sections 1 to 7, part of 8 | List every reason, not only the biggest |
+| [People and AI money advice](https://arxiv.org/abs/2504.05862), SIGIR 2025 | In a study of 64 people, they could not tell good advice from bad, and liked a friendlier style that gave worse advice | Through the first result and the start of the second | A plain tone, and a "How we worked it out" on each answer |
+
+**What the app's own test showed.** The instructions were improved on two practice sets. Then 15 new questions were asked once, with no changes afterwards: 15 of 15 understood, 10 of 12 with the right tool, 1 sentence removed by the checker. The two misses were "my salary could be late" and "what must I pay apart from usual bills". It is a small test about one sample person.
+
+**Not read:** RBI's report on AI in finance (August 2025). Only search summaries were seen.
+
+## 4.7 Reading list, in order
 
 1. [FTC accuracy study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf) (summary): how often errors matter.
 2. [RBI compensation circular](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554): exactly who must fix what, and by when.

@@ -5,12 +5,12 @@
 **Fix your credit report. Plan every rupee. Know when to borrow.**
 
 [![Live app](https://img.shields.io/badge/Live_app-creditmanager.vercel.app-1F5EEA?style=for-the-badge)](https://creditmanager.vercel.app)
-[![Slides](https://img.shields.io/badge/Slides-16_pages-8A3FD1?style=for-the-badge)](docs/CreditManager-presentation.pdf)
-[![Research](https://img.shields.io/badge/Research-24_products,_36_papers-0E8FB3?style=for-the-badge)](docs/RESEARCH.md)
+[![Slides](https://img.shields.io/badge/Slides-18_pages-8A3FD1?style=for-the-badge)](docs/CreditManager-presentation.pdf)
+[![Research](https://img.shields.io/badge/Research-24_products,_40_papers-0E8FB3?style=for-the-badge)](docs/RESEARCH.md)
 
-![React](https://img.shields.io/badge/React_19-0D2578?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-0D2578?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-0D2578?logo=vite&logoColor=white) ![Python](https://img.shields.io/badge/Model_trained_in_Python-0D2578?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-184_passing-1F5EEA) ![Private](https://img.shields.io/badge/your_data-never_leaves_the_browser-FFC531)
+![React](https://img.shields.io/badge/React_19-0D2578?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-0D2578?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-0D2578?logo=vite&logoColor=white) ![Python](https://img.shields.io/badge/Model_trained_in_Python-0D2578?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-205_passing-1F5EEA) ![Private](https://img.shields.io/badge/your_report-never_leaves_the_browser-FFC531)
 
-[![CreditManager's home page: two credit cards show how bureaus disagree about one loan, above a calendar of the month](docs/images/fix-my-report.png)](https://creditmanager.vercel.app)
+[![CreditManager's landing page: a score dial at 668 with 777 likely by 5 July, three credit cards being paid down, and six tools](docs/images/landing.png)](https://creditmanager.vercel.app)
 
 </div>
 
@@ -19,10 +19,11 @@ Most credit apps show a score and general tips. CreditManager gives you the next
 - **Is my report right?** It reads the PDF from CIBIL, Experian, Equifax or CRIF High Mark, finds the mistakes, writes the complaint and tracks the ₹100 a day you are owed when a fix is late.
 - **What do I pay, and when?** It plans which bill to pay, how much and on which day, using only money you can spare.
 - **When should I borrow, and from whom?** It looks at what real people with a file like yours score, then joins that to banks' live rates.
+- **Can someone just explain it?** Ask in English, Hindi or Hinglish. The AI explains, but our own code does every sum.
 
-No report at hand? Press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
+The site opens on a landing page, then a dashboard with every tool in the bar at the top. You can look around with a sample person, Karthik, without an account. No report at hand? In **Fix my report**, press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
 
-**On this page:** [MVP](#mvp) · [USP](#usp) · [Architecture](#architecture) · [Tour](#a-quick-tour) · [Algorithms](#algorithms) · [Results](#does-it-work) · [Limits](#limits) · [Run it](#run-it)
+**On this page:** [MVP](#mvp) · [USP](#usp) · [Architecture](#architecture) · [Tour](#a-quick-tour) · [AI](#ask-ai) · [Algorithms](#algorithms) · [Results](#does-it-work) · [Limits](#limits) · [Run it](#run-it)
 
 ## MVP
 
@@ -34,9 +35,11 @@ No report at hand? Press **Try it with two demo reports**. They are PDFs about a
 | | In the MVP, and working | Left for later |
 |---|---|---|
 | 📄 **Fix my report** | Read the PDF, find mistakes, compare two bureaus, write the letter, run the 30-day clock | Sending the complaint for you |
-| 🗓️ **Plan my payments** | A dated plan, calendar, score forecast, shock test, PDF | Reading your bank balance by itself |
+| 🗓️ **Action plan** | A dated plan, calendar, score forecast, shock test, PDF | Reading your bank balance by itself |
 | 🔭 **See ahead** | Score range from real borrowers, best dates to apply | Following the same people over time |
+| 🎚️ **What if** | Sliders for paying, waiting, a higher limit, a new card or a missed payment | Changes to loans |
 | 🏦 **Compare banks** | Live rates for seven banks, and apply now or wait | Every bank, through a rate feed or partnership |
+| 💬 **Ask AI** | Four specialists, a full check-up, a plan filled in by typing, and help with bureau replies | Voice, and more Indian languages |
 
 **How I would know it works:** in a six-month pilot, count the mistakes fixed, the bills paid on time, the points gained against the forecast, and the rate saved.
 
@@ -51,13 +54,14 @@ No report at hand? Press **Try it with two demo reports**. They are PDFs about a
 | 🛟 **It asks if the score will last** | Just touching 750 is fragile. It works out how far above to aim so that one application and one expensive month do not undo it | **76%** chance of 750 drops to **51%** after both slips, so aim for about **785** |
 | ⚖️ **It says apply now, wait, or move later** | It joins the score forecast to live bank rates and counts what waiting costs in rent | About **₹7.6 lakh** less over 20 years for the sample person |
 | 🔍 **Two reports prove what one hides** | It matches accounts between bureaus and shows the contradiction | False late marks caught: **3%** with one report, **99%** with two |
-| 🔒 **Nothing leaves your browser** | The page is locked so it cannot send data. No login, no database, no AI chat | **0** bytes of your data sent |
+| 🧾 **The AI is not allowed to do sums** | Chatbots get money sums wrong. Here our own code works out every number on your device, and a checker drops any sentence with a number it does not know | On 15 new questions it understood all **15**, and picked the right tool for **10** of 12 |
+| 🔒 **Your report stays with you** | The PDF is read in the browser and never uploaded. The AI is optional and never sees the report file | **0** report files sent |
 
 Results for the sample person use our own estimates and assumptions, explained under [Does it work?](#does-it-work).
 
 ## Architecture
 
-![Architecture: four coloured lanes. Reports, income, training data and bank rates come in on the left. Everything personal is worked out in the browser. Letters, a dated plan, dates to apply and the best bank come out on the right](docs/images/architecture.svg)
+![Architecture: five coloured lanes. Reports, income, training data, bank rates and an AI model come in on the left. Everything personal is worked out in the browser. Letters, a dated plan, dates to apply, the best bank and checked answers come out on the right](docs/images/architecture.svg)
 
 **In plain words**
 
@@ -65,7 +69,8 @@ Results for the sample person use our own estimates and assumptions, explained u
 2. **Purple: plan the money.** Your real balances go into a planner. It first works out what is safe to spend each day, then searches for the best split over the coming months.
 3. **Teal: learn from people.** A model trained once in Python becomes a small table inside the app. The app ages your file and looks up what people like that score.
 4. **Orange: choose the bank.** One small function reads the banks' public rate pages. The forecast and the rates together say when to apply.
-5. **Pink: safety checks.** The shock test and the room above your target stop a plan that only works on paper.
+5. **Navy: explain it.** The AI decides which specialist should answer. The specialist's tools run on your device. The AI then puts the results in words, and a checker reads them before you do.
+6. **Pink: safety checks.** The shock test and the room above your target stop a plan that only works on paper.
 
 How a person moves through it:
 
@@ -88,7 +93,15 @@ flowchart LR
 
 Everyone in these pictures is made up.
 
+### The dashboard
+
+The first page after the landing page. Pressing the logo always brings you back here.
+
+![Dashboard: score dial, four key numbers, what a better score saves on a home loan, the road to 750, what holds the score back, cards by month and the best steps](docs/images/dashboard.png)
+
 ### 1. Fix my report
+
+![Two demo reports opened. Three entries look wrong and six need a check](docs/images/fix-my-report.png)
 
 CreditManager lists what looks wrong, with the proof from each bureau and the rule it breaks.
 
@@ -98,7 +111,7 @@ One press writes the complaint. Sending it starts the 30-day clock.
 
 ![A complaint letter to CIBIL, filled in with the report number, the lender and the evidence](docs/images/complaint.png)
 
-### 2. Plan my payments
+### 2. Action plan
 
 Your score, your month and your numbers on one screen.
 
@@ -132,21 +145,27 @@ Your own cards turn over when pressed.
 
 ![62 of 100 futures pay every bill. Keeping ₹31,000 aside raises that to 90 in 100](docs/images/shock-test.png)
 
+### 3. What if
+
+Move a slider and the score, the reasons and the cards all move. Keep ideas side by side.
+
+![Paying ₹50,000 and three months on time takes the sample score from 668 to 703. Charts show which reason moved and how full each card gets](docs/images/what-if.png)
+
 **Got extra money?** Compare three ways to split it.
 
 ![₹25,000 split for the most points, on the dearest card first, or on the smallest card first, with bars for each card](docs/images/three-ways.png)
 
-**Download as a PDF** gives the whole plan on paper: chart, steps to tick, due dates and bank rates. It is made in the browser.
+**Download as a PDF**, on the action plan, gives the whole plan on paper: chart, steps to tick, due dates and bank rates. It is made in the browser.
 
 ![Three printed pages of the sample plan](docs/images/pdf.png)
 
-### 3. See ahead
+### 4. See ahead
 
 What real people with the same file score, how that changes month by month, and when to apply.
 
 ![People with this file typically score 678. A chart shows the next 12 months with two good dates to apply](docs/images/see-ahead.png)
 
-### 4. Compare banks
+### 5. Compare banks
 
 The same score gets a different rate at each bank. Slide the score and the bank cards change places.
 
@@ -160,9 +179,44 @@ The same score gets a different rate at each bank. Slide the score and the bank 
 
 ### On a phone, and in the dark
 
-![Three phone screens: two bureau reports as cards, the calendar, and the road to 750](docs/images/phone.png)
+![Three phone screens: the landing page, the dashboard and What if](docs/images/phone.png)
 
-![The calendar, key numbers and routes in dark mode](docs/images/dark.png)
+![The dashboard in dark mode](docs/images/dark.png)
+
+## Ask AI
+
+![Two questions answered, one in English and one in Hinglish. Each shows which specialist answered, and links to the steps](docs/images/ask-ai.png)
+
+| Part | What it does |
+|---|---|
+| **Ask** | A lead picks one of four specialists: score, payments, loans or report. Answers come in English, Hindi or Hinglish |
+| **Full check-up** | All four look at the file at the same time, each seeing only its own part. The lead then says what matters first |
+| **Fill my plan by typing** | "Salary 62,000, rent 16,000, HDFC card 48,000 of 1 lakh" becomes a plan. A number you did not type is thrown away |
+| **Understand a reply** | Paste an email from a bureau, a bank or a "score repair" company. It says what they mean and what to do next |
+
+![A full check-up: four specialists, each with a short finding, then what matters first](docs/images/check-up.png)
+
+**The guardrails**
+
+1. **The AI never does the sums.** It can only choose from 14 tools. They are the same functions as the rest of the app, and they run on your device.
+2. **Every sentence is checked.** One with a number our code did not work out, or with a promise such as "guaranteed", is dropped, and you are told.
+3. **Private words are hidden first.** Lender names, phone numbers, email addresses, PAN and account numbers are swapped out before anything is sent.
+4. **Some questions get a fixed answer.** Faking documents, other topics and signs of distress never reach the writing step. Distress gets a helpline number.
+5. **Messages that try to trick the AI are blocked** by a separate small model.
+6. **There is an off switch.** With the AI off or out of its free limit, our own code answers in plainer words.
+
+**Which model?** Open models run by Groq: `gpt-oss-120b`, with two others ready if it is busy. **It is not trained on our data**, because Groq runs models and does not train them. The trained score model is still our own. The AI only chooses and explains.
+
+**How well does it work?** `npm run eval:ai` asks the real model fixed questions and marks it with code. On a last set of 15 new questions, asked once:
+
+| Check | Result |
+|---|---|
+| Knew what kind of question it was | **15 of 15** |
+| Picked the right tool | **10 of 12** |
+| Sentences removed for an unknown number | 1 |
+| Middle time to answer | 0.8 seconds |
+
+That is a small test. The checker catches wrong numbers, not every wrong sentence. The design follows research which found that models doing their own banking sums are often wrong, and that they do much better with a calculator ([BankMathBench](https://arxiv.org/abs/2602.17072), [CIFQA](https://arxiv.org/abs/2608.26114)). Details are in [docs/RESEARCH.md](docs/RESEARCH.md), section 4.6.
 
 ## Why this problem
 
@@ -170,7 +224,7 @@ The same score gets a different rate at each bank. Slide the score and the bank 
 - In a [US government study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf), 129 of 1,001 people saw their score change after disputing mistakes.
 - [RBI's rules](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554) give a 30-day deadline and ₹100 a day after it. In August 2026 it [fined CIBIL ₹26.8 lakh](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63520) for paying that late.
 
-For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 16 slides in [docs/CreditManager-presentation.pdf](docs/CreditManager-presentation.pdf). The research behind the choice, covering 24 products and 36 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
+For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 18 slides in [docs/CreditManager-presentation.pdf](docs/CreditManager-presentation.pdf). The research behind the choice, covering 24 products and 40 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## Algorithms
 
@@ -192,6 +246,7 @@ For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 16 sli
 | Room above the target | Small slips put on top of the plan, then a weighted quantile over 300 formulas | `src/engine/durable.ts` |
 | Apply now, wait or move | Expected cost over 300 formulas, with binary search on the rate ladder | `src/engine/when.ts` |
 | Live bank rates | One reader per bank, and a check that scores rise and rates do not | `api/rates.js` |
+| Check what the AI says | Pull every number out of each sentence and look it up in the set our code produced | `src/ai/numbers.ts` |
 | Plan as a PDF | A small PDF writer, no library | `src/pdf/writer.ts` |
 | Learn from real scores | Bayesian update over 300 possible formulas | `src/engine/formulas.ts` |
 
@@ -211,6 +266,7 @@ Checked on 23 December 2026. "Not found" means it did not turn up in a search, n
 | Joining a score forecast to banks' rates to say apply now, wait, or move later | **Not found** |
 | Counting the ₹100 a day you are owed | **Not found as a tool** |
 | Reading the report without uploading it | **Not found** |
+| AI chat about your score | Yes, common. Not claimed as new. I did not see another one say that code checks its numbers |
 | Finding mistakes on one report, and writing the letter | Yes |
 | "What if" score simulator | Yes, common |
 
@@ -225,14 +281,14 @@ The training data is in [`data/`](data/README.md): 51,336 real Indian borrowers 
 | Tool | What it does |
 |---|---|
 | What is holding your score back | Five reasons, in points, averaged over 300 possible formulas |
-| What if? | Combines changes, such as paying cards down, closing a card or missing a payment, and keeps ideas side by side |
+| Accounts | Optional sign-in through Clerk. Each account has its own plan in the browser |
 | Got extra money? | Clears overdue bills, then compares most points, dearest card first and smallest card first |
 | Is it worth moving your loan? | Savings after fees, the interest paid year by year, and a letter asking your own lender to match the rate |
 | Before you pay | Checklist and letter to turn a Settled loan into Closed |
 | Phone calendar | Exports every plan step, card minimum and EMI, and a free report from a different bureau every 3 months |
 | Backup | Saves everything to one file and opens it again |
 
-There is no AI chat, on purpose. It would send financial details to another company, and CreditManager's promise is that nothing leaves the browser.
+**What leaves the browser:** your sign-in, which Clerk handles, and AI questions with the few numbers they need, which go to Groq after you agree. The report file, the plan and the calendar stay on your device, so they do not follow you to another device. Use **Save a backup** for that.
 
 ## Does it work?
 
@@ -324,7 +380,9 @@ It ends about 73 points above paying minimums, but only about 3 above a good sim
 - Compare banks covers the seven banks found whose published tables tie a rate to a score. SBI does this only for car loans. HDFC, Axis and others give only a range, and 11 banks' pages would not open. A bank also looks at income, job and property.
 - The room above the target covers two ordinary slips that we chose. Asking for more room is safer but asks more of the person.
 - Apply now or wait assumes today's rates stay the same. Rates move, and a bank can refuse.
-- This is not legal advice.
+- The AI can still choose the wrong tool or word something badly. Its free plan allows about 100 questions a day per model, for all visitors together.
+- Accounts keep people's plans apart in one browser. They do not sync between devices.
+- This is not legal or financial advice.
 
 ## Run it
 
@@ -336,6 +394,13 @@ npm install
 npm run dev
 ```
 
+Two optional keys go in `.env.local`, or in the Vercel project settings:
+
+| Key | What it turns on | Without it |
+|---|---|---|
+| `GROQ_API_KEY` | Ask AI. Used only by `api/ask.js` on the server, never sent to the browser | Our own code answers |
+| `VITE_CLERK_PUBLISHABLE_KEY` | Sign-in. This one is made to be public | The dashboard opens without an account |
+
 `npm test` runs the tests. `npm run build:single` writes the whole app to one file, `dist-single/index.html`, which opens with a double-click.
 
 ## Sources
@@ -345,4 +410,5 @@ npm run dev
 - [One person's CIBIL mix-up](https://mrkaran.dev/posts/fixing-cibil-with-ai/), the reason for the birth-date check
 - Bank rates: [Union Bank of India](https://www.unionbankofindia.bank.in/pdf/retail_roi.pdf), [Punjab National Bank](https://pnb.bank.in/Retail-Advances-interst-rate-on-advances-linked-to-mclr.html), [UCO Bank](https://www.uco.bank.in/en/web/guest/repo), [ICICI Bank](https://www.icicibank.com/personal-banking/loans/home-loan/interest-rates), [Punjab & Sind Bank](https://punjabandsind.bank.in/content/prlr), [Indian Overseas Bank](https://www.iob.bank.in/en/lending-interest-rates), [State Bank of India](https://sbi.bank.in/web/interest-rates/interest-rates/loan-schemes-interest-rates/auto-loans)
 - Shock test and room above the target: [durable recourse](https://arxiv.org/abs/2509.22102), [paycheck optimisation](https://arxiv.org/abs/2403.06011)
+- AI helper: [CIFQA](https://arxiv.org/abs/2608.26114), [BankMathBench](https://arxiv.org/abs/2602.17072), [Right Reason, Wrong Advice](https://arxiv.org/abs/2611.21545), [people and AI money advice](https://arxiv.org/abs/2504.05862)
 - Planning ideas: [Equifax Optimal Path](https://developer.equifax.com/products/apiproducts/optimal-path), [GAM Coach](https://arxiv.org/abs/2302.14165), [Synthesizing Action Sequences](https://arxiv.org/abs/1910.00057)

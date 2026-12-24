@@ -58,8 +58,8 @@ function useCount(to: number) {
 }
 
 /** Half-circle score dial from 300 to 900: today solid, the forecast lighter, the target as a mark. */
-export function Dial({ score, next, by, target }: { score: number; next: number; by: Date; target: number }) {
-  const shown = useCount(score)
+export function Dial({ score, next, by, target }: { score: number; next: number; /** Left out when this is an idea being tried, not a forecast. */ by?: Date; target: number }) {
+  const shown = useCount(by ? score : Math.round(next))
   const r = 118, cx = 140, cy = 140, length = Math.PI * r
   const share = (s: number) => Math.min(1, Math.max(0, (s - 300) / 600))
   const arc = `M${cx - r} ${cy}A${r} ${r} 0 0 1 ${cx + r} ${cy}`
@@ -67,17 +67,17 @@ export function Dial({ score, next, by, target }: { score: number; next: number;
   const [x1, y1] = at(target, r - 15), [x2, y2] = at(target, r + 15)
   return (
     <div className="dial">
-      <svg viewBox="0 0 280 166" role="img" aria-label={`Score ${score} today, about ${Math.round(next)} by ${shortDate(by)}, target ${target}`}>
+      <svg viewBox="0 0 280 166" role="img" aria-label={`Score ${score} today, about ${Math.round(next)} ${by ? `by ${shortDate(by)}` : 'with these changes'}, target ${target}`}>
         <path d={arc} className="dial-track" />
         <path d={arc} className="dial-next" strokeDasharray={`${share(Math.max(next, score)) * length} ${length * 2}`} />
-        <path d={arc} className="dial-now" strokeDasharray={`${share(score) * length} ${length * 2}`} />
+        <path d={arc} className="dial-now" strokeDasharray={`${share(by ? score : Math.min(score, next)) * length} ${length * 2}`} />
         <line x1={x1} y1={y1} x2={x2} y2={y2} className="dial-goal" />
         <text x={cx} y={128} textAnchor="middle" className="dial-score">{shown}</text>
-        <text x={cx} y={152} textAnchor="middle" className="dial-text">your score today</text>
+        <text x={cx} y={152} textAnchor="middle" className="dial-text">{by ? 'your score today' : 'with these changes'}</text>
         <text x={cx - r} y={164} textAnchor="middle" className="dial-text">300</text>
         <text x={cx + r} y={164} textAnchor="middle" className="dial-text">900</text>
       </svg>
-      <dl><div><dt>Likely by {shortDate(by)}</dt><dd>{Math.round(next)}</dd></div><div><dt>Your target</dt><dd>{target}</dd></div></dl>
+      <dl>{by ? <div><dt>Likely by {shortDate(by)}</dt><dd>{Math.round(next)}</dd></div> : <div><dt>Score today</dt><dd>{score}</dd></div>}<div><dt>Your target</dt><dd>{target}</dd></div></dl>
     </div>
   )
 }

@@ -1,5 +1,5 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "regions": ["bom1"],
-  "functions": { "api/rates.js": { "maxDuration": 40 } }
+  "functions": { "api/rates.js": { "maxDuration": 40 }, "api/ask.js": { "maxDuration": 60 } }
 }

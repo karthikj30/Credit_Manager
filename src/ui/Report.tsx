@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties, type DragEvent, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type CSSProperties, type DragEvent } from 'react'
 import { RULES, showDate, type Case } from '../report/audit'
 import { letterPdf } from '../pdf/plan'
 import { calendar, clock, DESKS, letter, OMBUDSMAN, TOTAL_DAYS, LENDER_DAYS, type Claim, type LetterKind } from '../report/claims'
@@ -19,7 +19,7 @@ const FREE = [
   ['Equifax', 'https://www.equifax.co.in/en/support/free-credit-report'], ['CRIF High Mark', 'https://www.crifhighmark.com/'],
 ] as const
 
-export function ReportPage({ store, onPlan, preview }: { store: Reports; onPlan: (m: Money) => void; /** The plan's month, shown until a report is open. */ preview?: ReactNode }) {
+export function ReportPage({ store, onPlan }: { store: Reports; onPlan: (m: Money) => void }) {
   const [open, setOpen] = useState<{ claim: Claim; kind: LetterKind; filed: boolean } | null>(null)
   const { reports, cases, claims } = store
   const waiting = cases.filter((c) => !store.claimFor(c))
@@ -43,7 +43,6 @@ export function ReportPage({ store, onPlan, preview }: { store: Reports; onPlan:
         </div>
         {reports.length === 0 && <Why />}
       </section>
-      {reports.length === 0 && preview}
       {store.news && <NewsBox store={store} />}
       {claims.length > 0 && <section className="wrap"><h2>Your complaints</h2><ul className="cases">{claims.map((c) => <ClaimRow key={c.id} c={c} store={store} onLetter={(kind) => setOpen({ claim: c, kind, filed: true })} />)}</ul></section>}
       {wrong.length > 0 && <section className="wrap"><h2>Wrong entries</h2><ul className="cases">{wrong.map((c) => <CaseRow key={c.id} c={c}>
@@ -59,7 +58,7 @@ export function ReportPage({ store, onPlan, preview }: { store: Reports; onPlan:
 }
 
 /** The core idea in one picture. The names match the demo reports. */
-function Clash() {
+export function Clash() {
   return (
     <div className="clash" role="img" aria-label="Example: CIBIL says a loan is open with ₹18,250 owed, Experian says it was closed. The two reports disagree, so one proves the other wrong.">
       <div className="cc one" {...lean}><Face tone="midnight" name="CIBIL"><span>Sahyadri Finance loan</span><span className="full"><b>Open</b> ₹18,250 owed</span></Face></div>
@@ -79,7 +78,7 @@ const Wallet = ({ store }: { store: Reports }) => (
     </li>))}</ul>
 )
 
-function Why() {
+export function Why() {
   return (
     <div className="why">
       <p><b>35.8%</b> of the credit-report complaints in RBI’s 2025-26 Ombudsman sample were about closed loans or cards still shown as open. <a href="https://factly.in/loans-accounted-for-nearly-one-in-three-rbi-ombudsman-complaints/">Source</a></p>
@@ -130,7 +129,7 @@ function Upload({ store }: { store: Reports }) {
         <input ref={input} id="file" type="file" accept="application/pdf,.pdf" multiple hidden onChange={(e) => void take(e.target.files)} />
         <button type="button" className="main" disabled={busy} onClick={() => input.current?.click()}>{busy ? 'Reading…' : reports.length ? 'Add another report' : 'Open my report (PDF)'}</button>
         {reports.length === 0 && <button type="button" className="text" disabled={busy} onClick={() => void read(DEMOS.map((d) => ({ name: d.name, data: demoBytes(d.url) })), undefined, true)}>Try it with two demo reports</button>}
-        <p className="soft">Your file is read inside this browser and never uploaded. The page is locked so that it cannot send data anywhere.</p>
+        <p className="soft">Your file is read inside this browser and never uploaded, not even to our AI helper.</p>
       </div>
       {locked.length > 0 && <form className="lock" onSubmit={(e) => { e.preventDefault(); void read(locked, password) }}>
         <label className="field" htmlFor="pass"><span>{locked[0].wrong ? 'That password did not work. Try again' : `Password for ${locked.map((l) => l.name).join(', ')}`}</span>

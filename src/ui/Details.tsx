@@ -46,7 +46,7 @@ export function Details({ p, set }: { p: Profile; set: Set }) {
   return (
     <form id="details" className="details" onSubmit={(e) => e.preventDefault()}>
       <h2>Your details</h2>
-      <p className="soft">Everything stays in this browser. Nothing is sent anywhere.</p>
+      <p className="soft">Kept in this browser, not on a server.</p>
       <div className="fields">
         <Num id="score" label="Score today" value={p.score} onChange={(score) => set({ score })} max={900} />
         <Num id="target" label="Target" value={p.target} onChange={(target) => set({ target })} max={900} />

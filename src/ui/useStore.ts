@@ -5,6 +5,7 @@ import { drawFormulas, learn, type Formulas } from '../engine/formulas'
 import type { Plan, PlannedRoute } from '../engine/plan'
 import { SAMPLES } from '../engine/samples'
 import type { Limits, Profile, RouteId } from '../engine/types'
+import { shelf } from './box'
 import PlannerWorker from './planner.worker?worker&inline'
 
 export interface CheckIn { when: string; expected: [number, number]; real: number; surprise: boolean }
@@ -32,7 +33,7 @@ export const freshState = (sample = SAMPLES[0]): Saved => ({
 
 function load(): Saved {
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Saved | null
+    const saved = JSON.parse(localStorage.getItem(shelf(KEY)) ?? 'null') as Saved | null
     if (saved?.profile?.cards && saved.limits && saved.start) {
       // Nobody has checked in yet, so an old plan should simply start from today.
       if (saved.sample !== 'mine' && !saved.log.length && !SAMPLES.some((s) => s.id === saved.sample)) return freshState()
@@ -43,6 +44,7 @@ function load(): Saved {
 }
 
 export function useStore() {
+  const [key] = useState(() => shelf(KEY))
   const [saved, setSaved] = useState(load)
   const [past, setPast] = useState<Saved[]>([])
   const [plan, setPlan] = useState<Plan | null>(null)
@@ -82,7 +84,7 @@ export function useStore() {
     return () => clearTimeout(t)
   }, [profile, limits, start, formulas])
 
-  useEffect(() => { try { localStorage.setItem(KEY, JSON.stringify(saved)) } catch { /* private mode */ } }, [saved])
+  useEffect(() => { try { localStorage.setItem(key, JSON.stringify(saved)) } catch { /* private mode */ } }, [saved, key])
 
   const checkIn = (current: PlannedRoute, realScore: number) => {
     if (!plan) return

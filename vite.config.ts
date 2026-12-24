@@ -1,14 +1,24 @@
-import { defineConfig, type Plugin, type ViteDevServer } from 'vite'
+import { defineConfig, loadEnv, type Plugin, type ViteDevServer } from 'vite'
 import react from '@vitejs/plugin-react'
 
+/** The sign-in service's own address is written inside its public key. */
+export const clerkHost = (key = '') => { const m = key.match(/^pk_(?:test|live)_(.+)$/); const host = m ? Buffer.from(m[1], 'base64').toString().replace(/\$$/, '') : ''; return /^[a-z0-9.-]+$/.test(host) ? host : '' }
+
 /**
- * Locks the published page: the browser itself refuses any network request from it, so a report cannot leave the
- * device even if a library misbehaved. Only the Google Fonts style sheet and fonts are allowed.
+ * Locks the published page: the browser itself refuses to connect anywhere except our own site (for the AI helper) and,
+ * if sign-in is on, the sign-in service. The one-file copy may connect nowhere at all.
  */
-const POLICY = "default-src 'none'; script-src 'self' 'unsafe-inline' blob:; worker-src blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'"
-const lock = (): Plugin => ({
+export function policy(single: boolean, clerk: string): string {
+  const own = single ? "'none'" : ["'self'", ...(clerk ? [`https://${clerk}`, 'https://*.protect.clerk.com:*'] : [])].join(' ')
+  const extra = clerk && !single ? ` https://${clerk} https://challenges.cloudflare.com https://*.protect.clerk.com` : ''
+  return [
+    "default-src 'none'", `script-src 'self' 'unsafe-inline' blob:${extra}`, "worker-src 'self' blob:", "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com", 'font-src data: https://fonts.gstatic.com',
+    `img-src 'self' data: blob:${extra && ' https://img.clerk.com'}`, `connect-src ${own}`, ...(extra ? ['frame-src https://challenges.cloudflare.com https://*.protect.clerk.com'] : []), "form-action 'none'", "base-uri 'none'",
+  ].join('; ')
+}
+const lock = (content: string): Plugin => ({
   name: 'lock', apply: 'build',
-  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: POLICY }, injectTo: 'head-prepend' }],
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content }, injectTo: 'head-prepend' }],
 })
 
 /** Puts the script and styles inside index.html, so the whole app is one file you can email or double-click. */
@@ -37,16 +47,19 @@ function singleFile(): Plugin {
   }
 }
 
-/** Runs api/rates.js during `npm run dev` and `npm run preview`, the way Vercel does on the live site. */
-const rates = (): Plugin => {
-  const serve = (server: Pick<ViteDevServer, 'middlewares'>) => { server.middlewares.use('/api/rates', async (req, res) => { await (await import('./api/rates.js')).default(req, res) }) }
-  return { name: 'rates', configureServer: serve, configurePreviewServer: serve }
+/** Runs the functions in api/ during `npm run dev` and `npm run preview`, the way Vercel does on the live site. */
+const functions = (): Plugin => {
+  const serve = (server: Pick<ViteDevServer, 'middlewares'>) => {
+    server.middlewares.use('/api/rates', async (req, res) => { await (await import('./api/rates.js')).default(req, res) })
+    server.middlewares.use('/api/ask', async (req, res) => { await (await import('./api/ask.js')).default(req, res) })
+  }
+  return { name: 'functions', configureServer: serve, configurePreviewServer: serve }
 }
 
 /** `vite build` makes the website. `vite build --mode single` makes one file that opens with a double-click. */
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), lock(), rates(), ...(mode === 'single' ? [singleFile()] : [])],
+  plugins: [react(), lock(policy(mode === 'single', clerkHost(loadEnv(mode, process.cwd(), 'VITE_').VITE_CLERK_PUBLISHABLE_KEY))), functions(), ...(mode === 'single' ? [singleFile()] : [])],
   build: mode === 'single'
     ? { outDir: 'dist-single', rolldownOptions: { output: { codeSplitting: false } } }
     : { chunkSizeWarningLimit: 2500 },

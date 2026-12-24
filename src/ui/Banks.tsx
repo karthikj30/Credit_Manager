@@ -12,13 +12,13 @@ import { date, rupees, shortDate } from './format'
 const KINDS: { id: Kind; name: string; amount: number; years: number }[] = [
   { id: 'home', name: 'Home loan', amount: 3_500_000, years: 20 }, { id: 'car', name: 'Car loan', amount: 800_000, years: 5 }, { id: 'personal', name: 'Personal loan', amount: 300_000, years: 3 },
 ]
-const TONE: Record<string, Tone> = { union: 'royal', pnb: 'gold', uco: 'ice', icici: 'midnight', psb: 'violet', iob: 'slate', sbi: 'sky' }
+export const TONE: Record<string, Tone> = { union: 'royal', pnb: 'gold', uco: 'ice', icici: 'midnight', psb: 'violet', iob: 'slate', sbi: 'sky' }
 const pc = (r: number) => `${r.toFixed(2)}%`
 const LOW = 500, TOP = 900
 const SAVED_ON = date(new Date(`${CHECKED}T00:00`))
 
 export function BanksPage({ score: known, from, seen, when, aim, later, formulas, rent }: { later: Later[] | null; formulas: Formulas; rent: number; score: number; from: string; seen: { bureau: string; score: number }[]; when: (score: number) => Date | null; aim: (score: number) => void }) {
-  const rates = useRates()
+  useRates()
   const [score, setScore] = useState(Math.min(TOP, Math.max(300, known || 700)))
   const [kind, setKind] = useState<Kind>('home')
   const [amount, setAmount] = useState(KINDS[0].amount)
@@ -59,7 +59,7 @@ export function BanksPage({ score: known, from, seen, when, aim, later, formulas
       </section>
       <div className="wrap columns">
         <div>
-          <p className={`feed ${rates.status}`} role="status"><i />{rates.status === 'asking' ? 'Reading today’s rates from the banks’ own pages…' : rates.status === 'live' ? <span><b>Live.</b> Read from {rates.banks} of {BANKS.length} banks’ own pages on {shortDate(rates.read!)} at {rates.read!.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}.{rates.banks < BANKS.length && ` The others show our copy from ${SAVED_ON}.`}</span> : <span><b>Saved copy.</b> The banks’ pages could not be read just now, so these are from {SAVED_ON}.</span>}</p>
+          <Feed />
           {old && <p className="warn">An offer below has passed its end date, or our copy is over 45 days old. Check the bank’s page first.</p>}
           <When key={`${kind}-${rent}`} score={known} later={ok ? later : null} formulas={formulas} loan={loan} rent={kind === 'home' ? rent : 0} what={what} />
           <section>
@@ -113,8 +113,14 @@ export function BanksPage({ score: known, from, seen, when, aim, later, formulas
   )
 }
 
+/** Says whether the rates were just read, or are our saved copy. */
+export function Feed() {
+  const rates = useRates()
+  return <p className={`feed ${rates.status}`} role="status"><i />{rates.status === 'asking' ? 'Reading today’s rates from the banks’ own pages…' : rates.status === 'live' ? <span><b>Live.</b> Read from {rates.banks} of {BANKS.length} banks’ own pages on {shortDate(rates.read!)} at {rates.read!.toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}.{rates.banks < BANKS.length && ` The others show our copy from ${SAVED_ON}.`}</span> : <span><b>Saved copy.</b> The banks’ pages could not be read just now, so these are from {SAVED_ON}.</span>}</p>
+}
+
 /** One credit card per bank, cheapest on top. They change places as the score slides. */
-function Deck({ list, ok }: { list: Offer[]; ok: boolean }) {
+export function Deck({ list, ok }: { list: Offer[]; ok: boolean }) {
   return (
     <div className="bank-deck" style={{ '--n': list.length } as CSSProperties} role="img" aria-label={`Banks from cheapest: ${list.map((o) => `${o.bank.name} ${o.rate === null ? 'no published rate' : pc(o.rate)}`).join(', ')}`}>
       {BANKS.filter((b) => list.some((o) => o.bank === b)).map((b) => {
@@ -154,7 +160,7 @@ function Compare({ list }: { list: Offer[] }) {
 
 const STEP = 5, FROM = 600
 /** The cheapest published rate at each score, over a faint line for every bank. */
-function RateChart({ loan, score }: { loan: Loan; score: number }) {
+export function RateChart({ loan, score }: { loan: Loan; score: number }) {
   const [ref, w] = useWidth()
   const banks = BANKS.filter((b) => b.rates[loan.kind])
   const scores = Array.from({ length: (TOP - FROM) / STEP + 1 }, (_, i) => FROM + i * STEP)
