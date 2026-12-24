@@ -5,7 +5,7 @@
 **Fix your credit report. Plan every rupee. Know when to borrow.**
 
 [![Live app](https://img.shields.io/badge/Live_app-creditmanager.vercel.app-1F5EEA?style=for-the-badge)](https://creditmanager.vercel.app)
-[![Slides](https://img.shields.io/badge/Slides-20_pages-8A3FD1?style=for-the-badge)](docs/CreditManager-presentation.pdf)
+[![Slides](https://img.shields.io/badge/Slides-21_pages-8A3FD1?style=for-the-badge)](docs/CreditManager-presentation.pdf)
 [![Research](https://img.shields.io/badge/Research-24_products,_40_papers-0E8FB3?style=for-the-badge)](docs/RESEARCH.md)
 
 ![React](https://img.shields.io/badge/React_19-0D2578?logo=react&logoColor=white) ![TypeScript](https://img.shields.io/badge/TypeScript-0D2578?logo=typescript&logoColor=white) ![Vite](https://img.shields.io/badge/Vite-0D2578?logo=vite&logoColor=white) ![Python](https://img.shields.io/badge/Model_trained_in_Python-0D2578?logo=python&logoColor=white) ![Tests](https://img.shields.io/badge/tests-205_passing-1F5EEA) ![Private](https://img.shields.io/badge/your_report-never_leaves_the_browser-FFC531)
@@ -251,7 +251,7 @@ That is a small test. The checker catches wrong numbers, not every wrong sentenc
 - In a [US government study](https://ago.vermont.gov/sites/ago/files/wp-content/uploads/2018/02/2012-12-FTC-FACTA-report.pdf), 129 of 1,001 people saw their score change after disputing mistakes.
 - [RBI's rules](https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12554) give a 30-day deadline and ₹100 a day after it. In August 2026 it [fined CIBIL ₹26.8 lakh](https://www.rbi.org.in/scripts/BS_PressReleaseDisplay.aspx?prid=63520) for paying that late.
 
-For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 20 slides in [docs/CreditManager-presentation.pdf](docs/CreditManager-presentation.pdf). The research behind the choice, covering 24 products and 40 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
+For a short summary, see [docs/SUBMISSION.md](docs/SUBMISSION.md), or the 21 slides in [docs/CreditManager-presentation.pdf](docs/CreditManager-presentation.pdf). The research behind the choice, covering 24 products and 40 papers, is in [docs/RESEARCH.md](docs/RESEARCH.md).
 
 ## Algorithms
 
