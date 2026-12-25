@@ -23,7 +23,35 @@ Most credit apps show a score and general tips. CreditManager gives you the next
 
 The site opens on a landing page, then a dashboard with every tool in the bar at the top. Sign in, or look around with a sample person, Karthik, without an account. The sun and moon at the top switch between light and dark, and **Ask AI** waits in the corner of every page. No report at hand? In **Fix my report**, press **Try it with two demo reports**. They are PDFs about a made-up person and go through the same reader as a real file.
 
-**On this page:** [MVP](#mvp) · [USP](#usp) · [Architecture](#architecture) · [Tour](#a-quick-tour) · [AI](#ask-ai) · [Algorithms](#algorithms) · [Results](#does-it-work) · [Limits](#limits) · [Run it](#run-it)
+**On this page:** [Presentation](#presentation) · [MVP](#mvp) · [USP](#usp) · [Architecture](#architecture) · [Tour](#a-quick-tour) · [AI](#ask-ai) · [Algorithms](#algorithms) · [Results](#does-it-work) · [Limits](#limits) · [Run it](#run-it)
+
+## Presentation
+
+*The whole project in 21 slides: problem, solutions, USPs, data, algorithms, architecture, workflow and comparison.*
+
+**[▶ View the slides here on GitHub (PDF)](docs/CreditManager-presentation.pdf)** · **[⬇ Download the PowerPoint](https://github.com/karthikj30/Credit_Manager/raw/main/docs/CreditManager-presentation.pptx)**
+
+<table>
+<tr><td width="50%"><a href="docs/images/slides/slide-01.jpg"><img src="docs/images/slides/slide-01.jpg" alt="Slide 1. Cover: CreditManager, the live app and repo links, and contact details" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-02.jpg"><img src="docs/images/slides/slide-02.jpg" alt="Slide 2. Problem Statement: the core problem, why it is urgent, and the cost in numbers" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-18.jpg"><img src="docs/images/slides/slide-18.jpg" alt="Slide 18. Architecture diagram and tech stack" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-19.jpg"><img src="docs/images/slides/slide-19.jpg" alt="Slide 19. Workflow diagram" width="100%"></a></td></tr>
+</table>
+
+<details>
+<summary><b>See the other 17 slides</b></summary>
+
+<table>
+<tr><td width="50%"><a href="docs/images/slides/slide-03.jpg"><img src="docs/images/slides/slide-03.jpg" alt="Slide 3. Solutions: four steps from a wrong report to the right loan" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-04.jpg"><img src="docs/images/slides/slide-04.jpg" alt="Slide 4. Solutions: Fix my report" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-05.jpg"><img src="docs/images/slides/slide-05.jpg" alt="Slide 5. Solutions: the action plan calendar" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-06.jpg"><img src="docs/images/slides/slide-06.jpg" alt="Slide 6. Solutions: where every point comes from" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-07.jpg"><img src="docs/images/slides/slide-07.jpg" alt="Slide 7. Solutions: the dashboard and What if" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-08.jpg"><img src="docs/images/slides/slide-08.jpg" alt="Slide 8. MVP and USPs: what works today and what is different" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-09.jpg"><img src="docs/images/slides/slide-09.jpg" alt="Slide 9. USP 1: shock test" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-10.jpg"><img src="docs/images/slides/slide-10.jpg" alt="Slide 10. USP 2: room above the target" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-11.jpg"><img src="docs/images/slides/slide-11.jpg" alt="Slide 11. USP 3: apply now, or wait" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-12.jpg"><img src="docs/images/slides/slide-12.jpg" alt="Slide 12. USP 4: a map of your futures" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-13.jpg"><img src="docs/images/slides/slide-13.jpg" alt="Slide 13. USP 5: an AI helper that does not do the sums" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-14.jpg"><img src="docs/images/slides/slide-14.jpg" alt="Slide 14. What I did not find in any Indian app" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-15.jpg"><img src="docs/images/slides/slide-15.jpg" alt="Slide 15. Data: how the model learns" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-16.jpg"><img src="docs/images/slides/slide-16.jpg" alt="Slide 16. Data: the dataset and the results" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-17.jpg"><img src="docs/images/slides/slide-17.jpg" alt="Slide 17. Algorithms used, and where" width="100%"></a></td><td width="50%"><a href="docs/images/slides/slide-20.jpg"><img src="docs/images/slides/slide-20.jpg" alt="Slide 20. Comparison with existing apps" width="100%"></a></td></tr>
+<tr><td width="50%"><a href="docs/images/slides/slide-21.jpg"><img src="docs/images/slides/slide-21.jpg" alt="Slide 21. References and contact" width="100%"></a></td></tr>
+</table>
+
+</details>
 
 ## MVP
 
